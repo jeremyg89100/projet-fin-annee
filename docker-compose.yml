@@ -1,0 +1,53 @@
+# Lancer : docker compose up --build
+# Back (quand src/index.ts + script "dev" existeront) : docker compose --profile backend up
+name: projet-fin-annee
+
+x-app: &app
+  build: .
+  volumes:
+    - .:/app                       # code source en live (hot reload)
+    # On masque les node_modules de l'hôte (Windows/Mac) : binaires natifs incompatibles
+    - /app/node_modules
+    - /app/frontend/node_modules
+    - /app/backend/node_modules
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  frontend:
+    <<: *app
+    command: npm run dev --workspace=frontend -- --host 0.0.0.0
+    environment:
+      WATCH_POLLING: "true"        # nécessaire pour le hot reload avec bind mount Windows/WSL2
+    ports:
+      - "5173:5173"
+
+  backend:
+    <<: *app
+    profiles: ["backend"]          # désactivé tant que le back n'a pas de point d'entrée
+    command: npm run dev --workspace=backend
+    environment:
+      DATABASE_URL: postgresql://app:app@db:5432/app
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
