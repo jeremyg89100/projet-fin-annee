@@ -2,6 +2,8 @@
 # Contexte de build = racine du repo (un seul package-lock.json).
 FROM node:24-bookworm-slim
 
+RUN npm install -g npm@11.21.3
+
 RUN apt-get update && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/*
 
