@@ -20,10 +20,10 @@ jobs:
           node-version-file: .nvmrc # même version de Node que tout le monde
           cache: npm
 
+      - run: npm install -g npm@11.21.3
       - run: npm ci # échoue si package-lock.json n'est pas synchro
       - run: npm run lint:frontend
       - run: npm run build:frontend
-      - run: npm install -g npm@11.21.3
 
   docker:
     runs-on: ubuntu-latest
