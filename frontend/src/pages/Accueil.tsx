@@ -25,9 +25,18 @@ const logs = [
   },
 ]
 
-export default function Accueil() {
+interface AccueilProps {
+  onNavigateToLogin?: () => void
+  onNavigateToRegister?: () => void
+}
+
+export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: AccueilProps) {
   const [index, setIndex] = useState(0)
+  const [menuOuvert, setMenuOuvert] = useState(false)
+
   const log = logs[index]
+
+  // Modulo pour boucler en continu sur le carrousel des logs (évite les index négatifs)
   const precedent = () => setIndex((index - 1 + logs.length) % logs.length)
   const suivant = () => setIndex((index + 1) % logs.length)
 
@@ -35,12 +44,59 @@ export default function Accueil() {
     <div className="page">
       <header className="en-tete">
         <div className="logo">Logo</div>
-        <button className="menu" type="button">
-          menu déroulant
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M5 1 9 5 5 9 1 5Z" fill="#daa078" />
-          </svg>
-        </button>
+
+        {/* Menu déroulant permettant de naviguer vers Connexion et Inscription */}
+        <div className="menu-conteneur">
+          <button
+            className="menu"
+            type="button"
+            aria-expanded={menuOuvert}
+            aria-haspopup="menu"
+            aria-controls="accueil-menu-deroulant"
+            onClick={() => setMenuOuvert((prev) => !prev)}
+          >
+            menu déroulant
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M5 1 9 5 5 9 1 5Z" fill="#daa078" />
+            </svg>
+          </button>
+
+          {menuOuvert && (
+            <nav
+              id="accueil-menu-deroulant"
+              className="menu-liste"
+              aria-label="Navigation principale"
+            >
+              <button
+                type="button"
+                className="menu-liste__item"
+                onClick={() => setMenuOuvert(false)}
+              >
+                Accueil
+              </button>
+              <button
+                type="button"
+                className="menu-liste__item"
+                onClick={() => {
+                  setMenuOuvert(false)
+                  onNavigateToLogin?.()
+                }}
+              >
+                Se connecter
+              </button>
+              <button
+                type="button"
+                className="menu-liste__item"
+                onClick={() => {
+                  setMenuOuvert(false)
+                  onNavigateToRegister?.()
+                }}
+              >
+                Créer un compte
+              </button>
+            </nav>
+          )}
+        </div>
       </header>
       <hr className="filet" />
 
