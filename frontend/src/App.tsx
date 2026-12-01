@@ -1,9 +1,8 @@
+import Accueil from './pages/Accueil.tsx'
+import './styles/accueil.css'
+
 function App() {
-  return (
-    <main>
-      <h1>Cendres et Vapeur</h1>
-    </main>
-  );
+  return <Accueil />
 }
 
-export default App;
+export default App
