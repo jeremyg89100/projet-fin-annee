@@ -3,6 +3,44 @@
    (le reste vient de commun.css)
    ========================================================= */
 
+/* Panneau du menu déroulant de navigation */
+.menu-conteneur {
+  position: relative;
+}
+.menu-liste {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--cuivre-clair);
+  border-radius: var(--rayon);
+  background: var(--surface-haute);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 30;
+}
+.menu-liste__item {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--creme);
+  font-family: var(--police-titre);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-liste__item:hover,
+.menu-liste__item:focus-visible {
+  background: rgba(218, 160, 120, 0.18);
+  color: var(--cuivre-clair);
+  outline: none;
+}
+
 .intro {
   --taille-rouage: clamp(110px, 34vw, 160px);
   position: relative;

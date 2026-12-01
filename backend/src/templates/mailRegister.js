@@ -1,0 +1,44 @@
+// Échappe les caractères spéciaux pour éviter toute injection HTML dans le mail
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Construit le HTML du mail d'inscription en injectant nom, prenom et le lien (ou code).
+ */
+export function buildMailRegisterHtml({ nom, prenom, tokenOrCode }) {
+  const fullName = escapeHtml(`${prenom} ${nom}`.trim());
+  const verificationLink = escapeHtml(String(tokenOrCode).trim());
+
+  return `
+    <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
+      <table align="center" width="100%" style="max-width: 500px; background-color: #ffffff; border-radius: 8px; padding: 30px;">
+        <tr>
+          <td style="text-align: center;">
+            <h1 style="color: #333333; margin-bottom: 10px;">Hello, ${fullName}</h1>
+            <p style="color: #666666; font-size: 16px; margin-bottom: 30px;">
+              To access the website, please click on the button below.
+            </p>
+
+            <a href="${verificationLink}"
+               style="background-color: #4f46e5; color: #ffffff; padding: 14px 28px;
+                      text-decoration: none; border-radius: 6px; font-size: 16px;
+                      font-weight: bold; display: inline-block;">
+              Verify my email
+            </a>
+
+            <p style="color: #999999; font-size: 12px; margin-top: 30px;">
+              If the button doesn't work, copy and paste this link into your browser:<br>
+              <a href="${verificationLink}" style="color: #4f46e5;">${verificationLink}</a>
+            </p>
+          </td>
+        </tr>
+      </table>
+    </div>
+  `;
+}

@@ -29,5 +29,8 @@
   "engines": {
     "node": ">=24 <25",
     "npm": "11.21.3"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.2"
   }
 }

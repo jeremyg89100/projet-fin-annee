@@ -1,11 +1,11 @@
-# Lancer : docker compose up --build
-# Back (quand src/index.ts + script "dev" existeront) : docker compose --profile backend up
+# Lancer tout : docker compose up --build
+# Après un changement de dépendances : docker compose up --build --renew-anon-volumes
 name: projet-fin-annee
 
 x-app: &app
   build: .
   volumes:
-    - .:/app                       # code source en live (hot reload)
+    - .:/app # code source en live (hot reload)
     # On masque les node_modules de l'hôte (Windows/Mac) : binaires natifs incompatibles
     - /app/node_modules
     - /app/frontend/node_modules
@@ -32,15 +32,20 @@ services:
     <<: *app
     command: npm run dev --workspace=frontend -- --host 0.0.0.0
     environment:
-      WATCH_POLLING: "true"        # nécessaire pour le hot reload avec bind mount Windows/WSL2
+      WATCH_POLLING: "true" # nécessaire pour le hot reload avec bind mount Windows/WSL2
     ports:
       - "5173:5173"
 
   backend:
     <<: *app
-    profiles: ["backend"]          # désactivé tant que le back n'a pas de point d'entrée
-    command: npm run dev --workspace=backend
-    environment:
+    working_dir: /app/backend
+    # Le client Prisma est généré dans src/generated (gitignoré) : il doit l'être
+    # AU DÉMARRAGE, car le bind mount cache ce qui aurait été généré pendant le build.
+    command: sh -c "npm run db:generate && npm run db:deploy && npm run dev"
+    env_file:
+      - path: backend/.env # SMTP_PASS, etc. (optionnel)
+        required: false
+    environment: # prioritaire sur backend/.env
       DATABASE_URL: postgresql://app:app@db:5432/app
       PORT: "3000"
     ports:
