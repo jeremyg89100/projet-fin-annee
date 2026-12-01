@@ -11,7 +11,8 @@
     "lint:frontend": "npm run lint --workspace=frontend",
     "db:generate": "npm run db:generate --workspace=backend",
     "db:migrate": "npm run db:migrate --workspace=backend",
-    "db:studio": "npm run db:studio --workspace=backend"
+    "db:studio": "npm run db:studio --workspace=backend",
+    "dev:backend": "npm run dev --workspace=backend"
   },
   "devDependencies": {
     "typescript": "~6.0.3"
