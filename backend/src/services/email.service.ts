@@ -32,7 +32,9 @@ export async function sendVerificationEmail({
     throw new Error("[email.service] Adresse email destinataire manquante.");
   }
 
-  const from = (process.env.MAIL_FROM ?? "La Colonie <onboarding@resend.dev>").trim();
+  const from = (
+    process.env.MAIL_FROM ?? "La Colonie <onboarding@resend.dev>"
+  ).trim();
   const subject = "Verification email";
   const html = buildMailRegisterHtml({ nom, prenom, tokenOrCode });
 
