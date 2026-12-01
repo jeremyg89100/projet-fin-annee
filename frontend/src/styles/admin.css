@@ -1,0 +1,101 @@
+.admin {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.admin__bloc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px clamp(16px, 6vw, 32px) 22px;
+}
+
+.admin__titre {
+  margin: 0;
+  font-size: clamp(20px, 5.6vw, 24px);
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+}
+.admin__bloc--clair .admin__titre { color: var(--surface); }
+
+.admin__liste {
+  display: flex;
+  justify-content: space-around;
+  gap: 16px;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin__liste li { flex: 1; display: flex; justify-content: center; }
+
+.admin__etiquette {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 160px;
+  min-height: 62px;
+  padding: 8px;
+  border-radius: var(--rayon);
+  background: var(--cuivre-clair);
+  color: var(--fond);
+  font-size: clamp(16px, 4.6vw, 20px);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  transition: filter 0.2s;
+}
+.admin__etiquette:hover { color: var(--fond); filter: brightness(1.08); }
+.admin__etiquette--bordee { border: 2px solid #fff; }
+
+.admin__mini-produit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--surface);
+  font-size: 22px;
+}
+.admin__mini-produit:hover { color: var(--fond); }
+
+.admin__mini-image {
+  width: clamp(100px, 30vw, 127px);
+  aspect-ratio: 127 / 101;
+  border: 2px solid var(--surface);
+  border-radius: var(--rayon);
+  background: var(--creme);
+}
+
+.admin__liens {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin__lien {
+  font-size: clamp(16px, 4.6vw, 20px);
+  font-weight: 700;
+  text-align: center;
+  color: var(--creme);
+}
+.admin__bloc--clair .admin__lien { color: var(--surface); }
+.admin__lien:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 1024px) {
+  .admin {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 28px;
+    margin-top: 44px;
+  }
+  .admin__bloc { justify-content: space-between; padding: 28px 24px; }
+}
