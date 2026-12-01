@@ -1,6 +1,5 @@
 import { getEmailTransporter } from "../lib/mailer.js";
-// TODO [BACK-3] : remplacer cet import si le template final est dans un autre fichier
-import { renderVerificationEmail } from "../templates/verificationEmail.template.js";
+import { buildMailRegisterHtml } from "../templates/mailRegister.js";
 
 export interface SendVerificationEmailParams {
   nom: string;
@@ -8,7 +7,6 @@ export interface SendVerificationEmailParams {
   email: string;
   /** Lien de vérification complet ou code temporaire généré côté back ([BACK-5]) */
   tokenOrCode: string;
-  expiresInMinutes?: number;
 }
 
 export interface SendVerificationEmailResult {
@@ -19,14 +17,14 @@ export interface SendVerificationEmailResult {
 }
 
 /**
- * [BACK-7] Envoie l'email de vérification citoyenne via le transporteur SMTP (mailer.ts).
+ * [BACK-7] Envoie l'email de vérification via le transporteur SMTP (mailer.ts)
+ * en utilisant le template existant (templates/mailRegister.js).
  */
 export async function sendVerificationEmail({
   nom,
   prenom,
   email,
   tokenOrCode,
-  expiresInMinutes = 15,
 }: SendVerificationEmailParams): Promise<SendVerificationEmailResult> {
   const normalizedEmail = email.trim().toLowerCase();
 
@@ -35,13 +33,8 @@ export async function sendVerificationEmail({
   }
 
   const from = (process.env.MAIL_FROM ?? "La Colonie <onboarding@resend.dev>").trim();
-
-  const { subject, html, text } = renderVerificationEmail({
-    nom,
-    prenom,
-    tokenOrCode,
-    expiresInMinutes,
-  });
+  const subject = "Verification email";
+  const html = buildMailRegisterHtml({ nom, prenom, tokenOrCode });
 
   // Réutilise le singleton SMTP configuré dans lib/mailer.ts (TLS vérifié par défaut)
   const transporter = getEmailTransporter();
@@ -50,7 +43,6 @@ export async function sendVerificationEmail({
     from,
     to: normalizedEmail,
     subject,
-    text,
     html,
   });
 
