@@ -1,0 +1,36 @@
+.confidentialite { margin-top: 28px; }
+
+.confidentialite__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 30px clamp(18px, 5vw, 32px);
+}
+
+.confidentialite__section h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--cuivre-clair);
+}
+
+.confidentialite__section p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--creme);
+}
+
+.confidentialite__section + .confidentialite__section {
+  padding-top: 20px;
+  border-top: 1px solid var(--gris-ligne);
+}
+
+@media (min-width: 1024px) {
+  .confidentialite {
+    max-width: 820px;
+    margin: 40px auto 0;
+  }
+  .confidentialite__texte { padding: 44px 48px; }
+  .confidentialite__section h2 { font-size: 20px; }
+  .confidentialite__section p { font-size: 16px; }
+}

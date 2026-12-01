@@ -1,6 +1,7 @@
-import { useState } from "react";
-import rouage from "../assets/rouage.svg";
-import coeur from "../assets/coeur.svg";
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import CarteProduit from '../components/CarteProduit.tsx'
+import rouage from '../assets/rouage.svg'
 
 const nouveautes = [1, 2, 3, 4, 5, 6];
 
@@ -28,84 +29,19 @@ const logs = [
   },
 ];
 
-interface AccueilProps {
-  onNavigateToLogin?: () => void;
-  onNavigateToRegister?: () => void;
+type AccueilProps = {
+  onNavigateToLogin?: () => void
+  onNavigateToRegister?: () => void
 }
 
-export default function Accueil({
-  onNavigateToLogin,
-  onNavigateToRegister,
-}: AccueilProps) {
-  const [index, setIndex] = useState(0);
-  const [menuOuvert, setMenuOuvert] = useState(false);
-
-  const log = logs[index];
-
-  // Modulo pour boucler en continu sur le carrousel des logs (évite les index négatifs)
-  const precedent = () => setIndex((index - 1 + logs.length) % logs.length);
-  const suivant = () => setIndex((index + 1) % logs.length);
+export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: AccueilProps) {
+  const [index, setIndex] = useState(0)
+  const log = logs[index]
+  const precedent = () => setIndex((index - 1 + logs.length) % logs.length)
+  const suivant = () => setIndex((index + 1) % logs.length)
 
   return (
-    <div className="page">
-      <header className="en-tete">
-        <div className="logo">Logo</div>
-
-        {/* Menu déroulant permettant de naviguer vers Connexion et Inscription */}
-        <div className="menu-conteneur">
-          <button
-            className="menu"
-            type="button"
-            aria-expanded={menuOuvert}
-            aria-haspopup="menu"
-            aria-controls="accueil-menu-deroulant"
-            onClick={() => setMenuOuvert((prev) => !prev)}
-          >
-            menu déroulant
-            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-              <path d="M5 1 9 5 5 9 1 5Z" fill="#daa078" />
-            </svg>
-          </button>
-
-          {menuOuvert && (
-            <nav
-              id="accueil-menu-deroulant"
-              className="menu-liste"
-              aria-label="Navigation principale"
-            >
-              <button
-                type="button"
-                className="menu-liste__item"
-                onClick={() => setMenuOuvert(false)}
-              >
-                Accueil
-              </button>
-              <button
-                type="button"
-                className="menu-liste__item"
-                onClick={() => {
-                  setMenuOuvert(false);
-                  onNavigateToLogin?.();
-                }}
-              >
-                Se connecter
-              </button>
-              <button
-                type="button"
-                className="menu-liste__item"
-                onClick={() => {
-                  setMenuOuvert(false);
-                  onNavigateToRegister?.();
-                }}
-              >
-                Créer un compte
-              </button>
-            </nav>
-          )}
-        </div>
-      </header>
-      <hr className="filet" />
-
+    <main className="contenu-page">
       <div className="accueil-haut">
         <section className="intro">
           <img
@@ -150,7 +86,7 @@ export default function Accueil({
               aria-label="Log précédent"
               onClick={precedent}
             >
-              ‹
+              
             </button>
             <div className="journal__points">
               {logs.map((l, i) => (
@@ -183,37 +119,29 @@ export default function Accueil({
           <span className="rivets" aria-hidden="true" />
           <div className="grille-produits">
             {nouveautes.map((id) => (
-              <article key={id} className="produit">
-                <div className="produit__image">
-                  <span className="produit__likes">
-                    <img src={coeur} width={22} height={20} alt="" />
-                    9.3K
-                  </span>
-                </div>
-                <p className="produit__infos">
-                  <span className="produit__nom">Nom</span>
-                  <span className="produit__prix">$$$</span>
-                </p>
-              </article>
+              <CarteProduit key={id} nom="Nom" prix="$$$" likes="9.3K" />
             ))}
           </div>
         </div>
-      </section>
-
-      <footer className="pied">
-        <hr className="filet" />
-        <div className="pied__marque">
-          <div className="logo">Logo</div>
-          <div>
-            <p className="pied__nom">La Colonie</p>
-            <p className="pied__slogan">Le dernier refuge</p>
-          </div>
+        <div className="actions-page">
+          <Link to="/produits" className="bouton bouton--plein">Voir tous les produits</Link>
+          <Link to="/calendrier" className="bouton bouton--pointille">Voir l'agenda</Link>
         </div>
-        <ul className="pied__liens">
-          <li>Politiques de confidentialité</li>
-          <li>Nous Contacter</li>
-        </ul>
-      </footer>
-    </div>
-  );
+        {(onNavigateToLogin || onNavigateToRegister) && (
+          <div className="actions-page">
+            {onNavigateToLogin && (
+              <button type="button" className="bouton bouton--contour" onClick={onNavigateToLogin}>
+                Se connecter
+              </button>
+            )}
+            {onNavigateToRegister && (
+              <button type="button" className="bouton bouton--contour" onClick={onNavigateToRegister}>
+                Créer un compte
+              </button>
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  )
 }

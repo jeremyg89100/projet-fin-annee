@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { app } from "./app.js";
 import { verifyEmailTransporter } from "./lib/mailer.js";
+import { startVerificationEmailWorker } from "./queues/checkEmail.queue.js";
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -10,6 +11,16 @@ async function startServer(): Promise<void> {
   if (!isMailTransporterReady && process.env.SMTP_STRICT_STARTUP === "true") {
     throw new Error(
       "Démarrage annulé : le transporteur SMTP est indisponible.",
+    );
+  }
+
+  try {
+    startVerificationEmailWorker();
+    console.log("[queue] Worker BullMQ démarré.");
+  } catch (workerError) {
+    console.error(
+      "[queue] Impossible de démarrer le worker BullMQ :",
+      workerError,
     );
   }
 

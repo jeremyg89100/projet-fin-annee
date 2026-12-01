@@ -1,0 +1,106 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.chat__fil {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px clamp(12px, 4vw, 22px);
+}
+
+.chat__message {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.chat__message--droite { flex-direction: row-reverse; }
+
+.chat__auteur {
+  flex-shrink: 0;
+  width: 70px;
+  padding-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.chat__bulle {
+  flex: 1;
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed;
+  border-radius: 14px;
+  color: var(--creme);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.chat__message--admin .chat__auteur { color: var(--rouille); }
+.chat__message--admin .chat__bulle { border-color: var(--rouille); }
+.chat__message--gerant .chat__auteur { color: var(--or); }
+.chat__message--gerant .chat__bulle { border-color: var(--or); border-style: dotted; }
+.chat__message--moderateur .chat__auteur { color: var(--vert-de-gris); }
+.chat__message--moderateur .chat__bulle { border-color: var(--vert-de-gris); border-style: dotted; }
+
+.chat__sep { width: 60%; }
+
+.chat__frappe {
+  margin: 0;
+  padding-left: 80px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--texte-doux);
+}
+
+.chat__bouton {
+  align-self: center;
+  width: min(100%, 340px);
+  min-height: 58px;
+  color: var(--cuivre-clair);
+}
+
+.chat__fond {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 7, 6, 0.75);
+  backdrop-filter: blur(3px);
+}
+
+.chat__popup {
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px 22px 22px;
+  border-width: 3px;
+}
+
+.chat__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.chat__actions .bouton { padding: 12px 18px; font-size: 16px; }
+
+@media (min-width: 1024px) {
+  .chat {
+    max-width: 820px;
+    margin: 40px auto 0;
+  }
+  .chat__fil { padding: 28px 32px; gap: 18px; }
+  .chat__bulle { font-size: 16px; max-width: 560px; }
+  .chat__message--droite .chat__bulle { margin-left: auto; }
+  .chat__auteur { width: 100px; font-size: 13px; }
+  .chat__frappe { padding-left: 110px; }
+}
