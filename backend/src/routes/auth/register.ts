@@ -3,6 +3,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { registerSchema } from "../../schemas/auth.schema.js";
+import { verificationEmailQueue } from "../../queues/checkEmail.queue.js";
 import argon2 from "argon2";
 
 const router = Router();
@@ -36,6 +37,7 @@ router.post(
 
       const hashedPassword = await argon2.hash(password);
 
+      // 1. Création de l'utilisateur en base d'abord
       const createdUser = await prisma.user.create({
         data: {
           email: normalizedEmail,
@@ -54,6 +56,25 @@ router.post(
           updatedAt: true,
         },
       });
+
+      // Préparation du lien de vérification (à adapter si vous générez un token dédié)
+      const appBaseUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+      const verificationUrl = `${appBaseUrl}/api/auth/verify-email?userId=${encodeURIComponent(createdUser.id)}`;
+
+      // Ajout non bloquant dans la file BullMQ après création de createdUser
+      try {
+        await verificationEmailQueue.add("send-verification-email", {
+          recipientEmail: createdUser.email,
+          nom: createdUser.lastName,
+          prenom: createdUser.firstName,
+          tokenOrCode: verificationUrl,
+        });
+      } catch (queueError) {
+        console.error(
+          "[register] Impossible d’ajouter l’e-mail à la file BullMQ :",
+          queueError,
+        );
+      }
 
       return res.status(201).json({
         message: "Compte créé avec succès",
