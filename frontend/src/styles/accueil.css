@@ -1,0 +1,519 @@
+:root {
+  --fond: #111514;
+  --surface: #1b211f;
+  --surface-haute: #222a27;
+  --cuivre-clair: #daa078;
+  --cuivre: #b87333;
+  --bronze: #a9704d;
+  --brun: #945e38;
+  --creme: #f3ebdd;
+  --texte-doux: #c9bfae;
+  --gris-ligne: #4f5a52;
+  --police-titre: "Courier Prime", "Courier New", monospace;
+  --police-mono: "IBM Plex Mono", "Courier New", monospace;
+  --marge: clamp(16px, 6vw, 40px);
+  --rayon: 10px;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: #0b0d0c;
+  color: #fff;
+  font-family: var(--police-titre);
+  -webkit-font-smoothing: antialiased;
+}
+
+img { display: block; max-width: 100%; }
+
+.page {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(218, 160, 120, 0.07), transparent 60%),
+    radial-gradient(120% 50% at 100% 100%, rgba(184, 115, 51, 0.06), transparent 60%),
+    var(--fond);
+  overflow: hidden;
+}
+
+.filet {
+  height: 2px;
+  margin: 0 var(--marge);
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--bronze) 12%, var(--bronze) 88%, transparent);
+}
+
+.en-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: clamp(18px, 6vw, 27px) var(--marge) clamp(20px, 6vw, 28px);
+}
+
+.logo {
+  flex-shrink: 0;
+  width: clamp(48px, 14vw, 56px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--cuivre-clair);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px rgba(218, 160, 120, 0.35);
+  font-size: clamp(13px, 3.6vw, 16px);
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: clamp(150px, 42vw, 177px);
+  height: clamp(56px, 16vw, 73px);
+  padding: 0 12px;
+  border: 1px solid var(--cuivre-clair);
+  border-radius: var(--rayon);
+  background: linear-gradient(180deg, var(--surface-haute), var(--surface));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-family: var(--police-titre);
+  font-size: clamp(13px, 3.6vw, 16px);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.menu:hover {
+  border-color: var(--creme);
+  box-shadow: 0 0 0 3px rgba(218, 160, 120, 0.15);
+}
+.menu:focus-visible {
+  outline: 2px solid var(--cuivre-clair);
+  outline-offset: 3px;
+}
+
+/* Panneau du menu déroulant de navigation */
+.menu-conteneur {
+  position: relative;
+}
+.menu-liste {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 190px;
+  padding: 6px;
+  border: 1px solid var(--cuivre-clair);
+  border-radius: var(--rayon);
+  background: var(--surface-haute);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 30;
+}
+.menu-liste__item {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--creme);
+  font-family: var(--police-titre);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-liste__item:hover,
+.menu-liste__item:focus-visible {
+  background: rgba(218, 160, 120, 0.18);
+  color: var(--cuivre-clair);
+  outline: none;
+}
+
+.intro {
+  --taille-rouage: clamp(110px, 34vw, 160px);
+  position: relative;
+  min-height: calc(var(--taille-rouage) - 10px);
+  padding: 26px var(--marge) 0 calc(var(--taille-rouage) * 0.95);
+}
+.rouage {
+  position: absolute;
+  left: calc(var(--taille-rouage) * -0.2);
+  top: 10px;
+  width: var(--taille-rouage);
+  height: var(--taille-rouage);
+  pointer-events: none;
+}
+.intro__texte { position: relative; }
+.intro__surtitre {
+  margin: 0 0 8px;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--cuivre-clair);
+  text-transform: uppercase;
+}
+.intro__titre {
+  margin: 0;
+  font-size: clamp(25px, 7.8vw, 36px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--creme);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.panneau {
+  border: 3px solid var(--cuivre);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4), 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+.rivete { position: relative; }
+.rivete::before,
+.rivete::after,
+.rivete > .rivets::before,
+.rivete > .rivets::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--cuivre-clair), var(--brun));
+}
+.rivete::before { top: 8px; left: 8px; }
+.rivete::after { top: 8px; right: 8px; }
+.rivete > .rivets::before { bottom: 8px; left: 8px; }
+.rivete > .rivets::after { bottom: 8px; right: 8px; }
+
+.hero {
+  margin: 22px var(--marge) 0;
+}
+.filet--section { margin-top: 29px; }
+
+.nouveautes { padding: 18px var(--marge) 0; }
+.section-titre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: clamp(24px, 6.8vw, 28px);
+  font-weight: 700;
+  color: var(--creme);
+}
+.section-titre::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--bronze), transparent);
+}
+.nouveautes .panneau { margin-top: 20px; }
+
+.grille-produits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px clamp(14px, 6vw, 40px);
+  padding: clamp(16px, 5vw, 20px);
+}
+.produit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.produit__image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 127 / 101;
+  border-radius: var(--rayon);
+  background: linear-gradient(160deg, #f8f2e7, var(--creme) 60%, #e9dfcd);
+  box-shadow: inset 0 -3px 0 rgba(148, 94, 56, 0.18);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.produit:hover .produit__image {
+  transform: translateY(-3px);
+  box-shadow: inset 0 -3px 0 rgba(148, 94, 56, 0.18), 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+.produit__likes {
+  position: absolute;
+  right: 10px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brun);
+  font-size: clamp(15px, 4.2vw, 18px);
+}
+.produit__likes img {
+  width: clamp(18px, 5vw, 22px);
+  height: auto;
+}
+.produit__infos {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: clamp(19px, 5.4vw, 24px);
+  line-height: 1.05;
+}
+.produit__nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.produit__prix {
+  color: var(--cuivre-clair);
+  font-weight: 700;
+}
+
+.pied { padding: 32px 0 28px; }
+.pied__marque {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px var(--marge) 0;
+}
+.pied__nom {
+  margin: 0;
+  font-size: clamp(24px, 6.8vw, 28px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--creme);
+}
+.pied__slogan {
+  margin: 8px 0 0;
+  font-size: clamp(15px, 4.2vw, 18px);
+  color: var(--texte-doux);
+}
+.pied__liens {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 36px 0 0;
+  padding: 0 var(--marge);
+  list-style: none;
+  font-size: clamp(15px, 4.2vw, 18px);
+  color: var(--cuivre-clair);
+}
+
+/* ---------- Journal (slider des logs) ---------- */
+.hero.journal {
+  min-height: clamp(220px, 58vw, 260px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px clamp(18px, 5vw, 26px) 16px;
+}
+.journal__entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gris-ligne);
+  font-family: var(--police-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cuivre-clair);
+}
+.journal__voyant {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cuivre-clair);
+  box-shadow: 0 0 8px var(--cuivre-clair);
+}
+.journal__numero {
+  margin-left: auto;
+  color: var(--texte-doux);
+}
+.journal__corps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.journal__date {
+  margin: 0;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.journal__titre {
+  margin: 0;
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--creme);
+}
+.journal__texte {
+  margin: 0;
+  font-size: clamp(13px, 3.6vw, 15px);
+  line-height: 1.45;
+  color: var(--texte-doux);
+}
+.journal__pied {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.journal__fleche {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--cuivre-clair);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cuivre-clair);
+  font-size: 0;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.journal__fleche::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.journal__fleche[aria-label="Log suivant"]::before {
+  transform: translateX(-2px) rotate(45deg);
+}
+.journal__fleche[aria-label="Log précédent"]::before {
+  transform: translateX(2px) rotate(-135deg);
+}
+.journal__fleche:hover {
+  background: var(--cuivre-clair);
+  color: var(--fond);
+}
+.journal__points {
+  display: flex;
+  gap: 8px;
+}
+.journal__points button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid var(--cuivre-clair);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.journal__points button.actif { background: var(--cuivre-clair); }
+
+/* ---------- Tablette ---------- */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .page {
+    max-width: 760px;
+    border-left: 1px solid rgba(169, 112, 77, 0.25);
+    border-right: 1px solid rgba(169, 112, 77, 0.25);
+  }
+  .grille-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .pied__liens { flex-direction: row; gap: 40px; }
+}
+
+/* ---------- Ordinateur ---------- */
+@media (min-width: 1024px) {
+  :root { --marge: max(48px, calc((100vw - 1200px) / 2)); }
+
+  .page {
+    max-width: none;
+    background:
+      radial-gradient(60% 50% at 10% 0%, rgba(218, 160, 120, 0.08), transparent 60%),
+      radial-gradient(50% 50% at 100% 100%, rgba(184, 115, 51, 0.07), transparent 60%),
+      var(--fond);
+  }
+
+  .en-tete { padding-top: 28px; padding-bottom: 28px; }
+  .logo { width: 64px; font-size: 16px; }
+  .menu { width: 210px; height: 60px; font-size: 16px; }
+
+  .accueil-haut {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 56px;
+    padding: 56px var(--marge) 0;
+  }
+  .intro {
+    --taille-rouage: clamp(170px, 15vw, 220px);
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    padding: 0 0 0 calc(var(--taille-rouage) * 1.05);
+  }
+  .rouage {
+    left: calc(var(--taille-rouage) * -0.18);
+    top: 50%;
+    margin-top: calc(var(--taille-rouage) / -2);
+  }
+  .intro__surtitre { font-size: 13px; margin-bottom: 14px; }
+  .intro__titre { font-size: clamp(32px, 3.1vw, 50px); white-space: nowrap; }
+
+  .hero { margin: 0; }
+  .hero.journal {
+    min-height: 320px;
+    padding: 30px 36px 22px;
+    gap: 20px;
+  }
+  .journal__entete { font-size: 12px; }
+  .journal__titre { font-size: 26px; }
+  .journal__texte { font-size: 16px; max-width: 52ch; }
+
+  .filet--section { margin-top: 64px; }
+
+  .nouveautes { padding-top: 40px; }
+  .section-titre { font-size: 34px; }
+  .nouveautes .panneau { margin-top: 28px; }
+  .grille-produits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 24px;
+    padding: 32px;
+  }
+  .produit__likes { font-size: 16px; }
+  .produit__likes img { width: 20px; }
+  .produit__infos { font-size: 22px; }
+
+  .pied {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    row-gap: 28px;
+    padding: 72px 0 40px;
+  }
+  .pied .filet { grid-column: 1 / -1; }
+  .pied__marque { padding-top: 0; padding-right: 0; }
+  .pied__liens {
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 48px;
+    margin: 0;
+    padding-left: 0;
+  }
+  .pied__liens li { cursor: pointer; }
+  .pied__liens li:hover { color: var(--creme); }
+}
+
+@media (min-width: 1280px) {
+  .grille-produits { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .produit__image { transition: none; }
+}
