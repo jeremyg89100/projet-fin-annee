@@ -8,15 +8,31 @@ interface SmtpConfiguration {
   secure: boolean;
   user: string;
   pass: string;
+  connectionTimeoutMs: number; // [AJOUT] Timeout connexion TCP SMTP
+  greetingTimeoutMs: number; // [AJOUT] Timeout bannière d'accueil SMTP
+  socketTimeoutMs: number; // [AJOUT] Timeout inactivité socket SMTP
+}
+
+// [AJOUT] Structure d'erreur SMTP pour inspecter code réseau et responseCode (4xx / 5xx)
+export interface SmtpErrorLike {
+  code?: string;
+  responseCode?: number;
+  message?: string;
+}
+
+// [AJOUT] Parse un entier positif depuis l'environnement avec valeur de repli
+function parsePositiveInt(rawValue: string | undefined, fallbackValue: number): number {
+  if (!rawValue) {
+    return fallbackValue;
+  }
+  const parsed = Number(rawValue.trim());
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallbackValue;
 }
 
 function readSmtpConfiguration(): SmtpConfiguration {
   const host = (process.env.SMTP_HOST ?? 'smtp.resend.com').trim();
-  const rawPort = (process.env.SMTP_PORT ?? '465').trim();
-  const parsedPort = Number(rawPort);
-  const port = Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 465;
+  const port = parsePositiveInt(process.env.SMTP_PORT, 465); // [MODIF] Utilise parsePositiveInt
 
-  // Port 465 : TLS implicite (secure: true) ; ports 587 / 2587 : STARTTLS (secure: false)
   const secure =
     process.env.SMTP_SECURE !== undefined
       ? process.env.SMTP_SECURE.trim().toLowerCase() === 'true'
@@ -31,12 +47,18 @@ function readSmtpConfiguration(): SmtpConfiguration {
     );
   }
 
-  return { host, port, secure, user, pass };
+  return {
+    host,
+    port,
+    secure,
+    user,
+    pass,
+    connectionTimeoutMs: parsePositiveInt(process.env.SMTP_CONNECTION_TIMEOUT_MS, 10_000), // [AJOUT]
+    greetingTimeoutMs: parsePositiveInt(process.env.SMTP_GREETING_TIMEOUT_MS, 10_000), // [AJOUT]
+    socketTimeoutMs: parsePositiveInt(process.env.SMTP_SOCKET_TIMEOUT_MS, 15_000), // [AJOUT]
+  };
 }
 
-/**
- * Retourne une instance unique (singleton) du transporteur SMTP Nodemailer.
- */
 export function getEmailTransporter(): Transporter {
   if (cachedEmailTransporter) {
     return cachedEmailTransporter;
@@ -48,6 +70,9 @@ export function getEmailTransporter(): Transporter {
     host: smtpConfig.host,
     port: smtpConfig.port,
     secure: smtpConfig.secure,
+    connectionTimeout: smtpConfig.connectionTimeoutMs, // [AJOUT] Évite de bloquer si la connexion traîne
+    greetingTimeout: smtpConfig.greetingTimeoutMs, // [AJOUT] Évite de bloquer si le greeting SMTP traîne
+    socketTimeout: smtpConfig.socketTimeoutMs, // [AJOUT] Évite de bloquer si le socket devient inactif
     auth: {
       user: smtpConfig.user,
       pass: smtpConfig.pass,
@@ -57,9 +82,6 @@ export function getEmailTransporter(): Transporter {
   return cachedEmailTransporter;
 }
 
-/**
- * Vérifie la connexion et l'authentification auprès du serveur SMTP sans envoyer d'e-mail.
- */
 export async function verifyEmailTransporter(): Promise<boolean> {
   try {
     const transporter = getEmailTransporter();
@@ -70,4 +92,26 @@ export async function verifyEmailTransporter(): Promise<boolean> {
     console.error('[mailer] Échec de la vérification du transporteur SMTP :', error);
     return false;
   }
+}
+
+// [AJOUT] Identifie les erreurs temporaires (timeouts réseau ou réponses SMTP 4xx) pour déclencher un retry
+export function isTemporarySmtpError(error: unknown): boolean {
+  const smtpError = (error ?? {}) as SmtpErrorLike;
+  const code = (smtpError.code ?? '').toUpperCase();
+
+  if (
+    code === 'ETIMEDOUT' ||
+    code === 'ECONNRESET' ||
+    code === 'ECONNREFUSED' ||
+    code === 'EAI_AGAIN' ||
+    code === 'ESOCKET'
+  ) {
+    return true;
+  }
+
+  if (typeof smtpError.responseCode === 'number') {
+    return smtpError.responseCode >= 400 && smtpError.responseCode < 500;
+  }
+
+  return typeof smtpError.message === 'string' && /\b4\d{2}\b/.test(smtpError.message);
 }
