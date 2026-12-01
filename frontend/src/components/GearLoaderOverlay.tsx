@@ -15,7 +15,7 @@ interface GearLoaderOverlayProps {
 export function GearLoaderOverlay({
   visible,
   label = 'Synchronisation des rouages...',
-}: GearLoaderOverlayProps) {
+}: Readonly<GearLoaderOverlayProps>) {
   if (!visible) {
     return null;
   }

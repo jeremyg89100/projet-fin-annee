@@ -59,12 +59,15 @@ async function postJson<TResponse, TPayload>(
     return (data ?? {}) as TResponse;
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new Error('Le serveur met trop de temps à répondre. Réessaie dans un instant.');
+      throw new Error('Le serveur met trop de temps à répondre. Réessaie dans un instant.', {
+        cause: error,
+      });
     }
 
     if (error instanceof TypeError) {
       throw new Error(
-        'Impossible de joindre le serveur de la colonie. Vérifie que le back-end est lancé.'
+        'Impossible de joindre le serveur de la colonie. Vérifie que le back-end est lancé.',
+        { cause: error }
       );
     }
 
@@ -72,7 +75,9 @@ async function postJson<TResponse, TPayload>(
       throw error;
     }
 
-    throw new Error('Une erreur inattendue est survenue lors de la transmission.');
+    throw new Error('Une erreur inattendue est survenue lors de la transmission.', {
+      cause: error,
+    });
   } finally {
     window.clearTimeout(timeoutId);
   }

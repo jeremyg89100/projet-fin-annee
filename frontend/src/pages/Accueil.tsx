@@ -1,44 +1,50 @@
-import { useState } from 'react'
-import rouage from '../assets/rouage.svg'
-import coeur from '../assets/coeur.svg'
+import { useState } from "react";
+import rouage from "../assets/rouage.svg";
+import coeur from "../assets/coeur.svg";
 
-const nouveautes = [1, 2, 3, 4, 5, 6]
+const nouveautes = [1, 2, 3, 4, 5, 6];
 
 const logs = [
   {
     numero: 214,
-    date: 'Jour 214 · 06:42',
-    titre: 'Les chaudières du secteur Est sont relancées',
-    texte: 'La pression est revenue à la normale. Les équipes de maintenance restent mobilisées jusqu’à l’aube.',
+    date: "Jour 214 · 06:42",
+    titre: "Les chaudières du secteur Est sont relancées",
+    texte:
+      "La pression est revenue à la normale. Les équipes de maintenance restent mobilisées jusqu’à l’aube.",
   },
   {
     numero: 213,
-    date: 'Jour 213 · 21:15',
-    titre: 'Arrivée d’un convoi de ravitaillement',
-    texte: 'Trois wagons de charbon et de pièces détachées ont franchi la porte nord. Inventaire en cours.',
+    date: "Jour 213 · 21:15",
+    titre: "Arrivée d’un convoi de ravitaillement",
+    texte:
+      "Trois wagons de charbon et de pièces détachées ont franchi la porte nord. Inventaire en cours.",
   },
   {
     numero: 212,
-    date: 'Jour 212 · 14:03',
-    titre: 'Ouverture de la nouvelle boutique',
-    texte: 'Les premiers objets forgés par les artisans de la colonie sont disponibles dans les nouveautés.',
+    date: "Jour 212 · 14:03",
+    titre: "Ouverture de la nouvelle boutique",
+    texte:
+      "Les premiers objets forgés par les artisans de la colonie sont disponibles dans les nouveautés.",
   },
-]
+];
 
 interface AccueilProps {
-  onNavigateToLogin?: () => void
-  onNavigateToRegister?: () => void
+  onNavigateToLogin?: () => void;
+  onNavigateToRegister?: () => void;
 }
 
-export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: AccueilProps) {
-  const [index, setIndex] = useState(0)
-  const [menuOuvert, setMenuOuvert] = useState(false)
+export default function Accueil({
+  onNavigateToLogin,
+  onNavigateToRegister,
+}: AccueilProps) {
+  const [index, setIndex] = useState(0);
+  const [menuOuvert, setMenuOuvert] = useState(false);
 
-  const log = logs[index]
+  const log = logs[index];
 
   // Modulo pour boucler en continu sur le carrousel des logs (évite les index négatifs)
-  const precedent = () => setIndex((index - 1 + logs.length) % logs.length)
-  const suivant = () => setIndex((index + 1) % logs.length)
+  const precedent = () => setIndex((index - 1 + logs.length) % logs.length);
+  const suivant = () => setIndex((index + 1) % logs.length);
 
   return (
     <div className="page">
@@ -78,8 +84,8 @@ export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: Acc
                 type="button"
                 className="menu-liste__item"
                 onClick={() => {
-                  setMenuOuvert(false)
-                  onNavigateToLogin?.()
+                  setMenuOuvert(false);
+                  onNavigateToLogin?.();
                 }}
               >
                 Se connecter
@@ -88,8 +94,8 @@ export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: Acc
                 type="button"
                 className="menu-liste__item"
                 onClick={() => {
-                  setMenuOuvert(false)
-                  onNavigateToRegister?.()
+                  setMenuOuvert(false);
+                  onNavigateToRegister?.();
                 }}
               >
                 Créer un compte
@@ -102,14 +108,27 @@ export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: Acc
 
       <div className="accueil-haut">
         <section className="intro">
-          <img className="rouage" src={rouage} width={160} height={160} alt="" />
+          <img
+            className="rouage"
+            src={rouage}
+            width={160}
+            height={160}
+            alt=""
+          />
           <div className="intro__texte">
             <p className="intro__surtitre">Le dernier refuge</p>
-            <h1 className="intro__titre">La colonie<br />reste debout.</h1>
+            <h1 className="intro__titre">
+              La colonie
+              <br />
+              reste debout.
+            </h1>
           </div>
         </section>
 
-        <section className="hero panneau rivete journal" aria-label="Journal de la colonie">
+        <section
+          className="hero panneau rivete journal"
+          aria-label="Journal de la colonie"
+        >
           <span className="rivets" aria-hidden="true" />
 
           <div className="journal__entete">
@@ -125,19 +144,33 @@ export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: Acc
           </div>
 
           <div className="journal__pied">
-            <button type="button" className="journal__fleche" aria-label="Log précédent" onClick={precedent}>‹</button>
+            <button
+              type="button"
+              className="journal__fleche"
+              aria-label="Log précédent"
+              onClick={precedent}
+            >
+              ‹
+            </button>
             <div className="journal__points">
               {logs.map((l, i) => (
                 <button
                   key={l.numero}
                   type="button"
-                  className={i === index ? 'actif' : ''}
+                  className={i === index ? "actif" : ""}
                   aria-label={`Afficher le log ${l.numero}`}
                   onClick={() => setIndex(i)}
                 />
               ))}
             </div>
-            <button type="button" className="journal__fleche" aria-label="Log suivant" onClick={suivant}>›</button>
+            <button
+              type="button"
+              className="journal__fleche"
+              aria-label="Log suivant"
+              onClick={suivant}
+            >
+              ›
+            </button>
           </div>
         </section>
       </div>
@@ -182,5 +215,5 @@ export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: Acc
         </ul>
       </footer>
     </div>
-  )
+  );
 }
