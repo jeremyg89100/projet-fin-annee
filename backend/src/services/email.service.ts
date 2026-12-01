@@ -55,16 +55,3 @@ export async function sendVerificationEmail({
     subject,
   };
 }
-
-/*
- * TODO [BACK-5] : exemple d'appel dans src/routes/auth/register.ts après création du user + token :
- *
- * import { sendVerificationEmail } from "../../services/email.service.js";
- *
- * await sendVerificationEmail({
- *   nom: createdUser.lastName,
- *   prenom: createdUser.firstName,
- *   email: createdUser.email,
- *   tokenOrCode: verificationLinkOrCode,
- * });
- */
