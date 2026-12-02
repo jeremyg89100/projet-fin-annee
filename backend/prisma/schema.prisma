@@ -64,6 +64,7 @@ model User {
   passwordHash    String?  @db.VarChar(255)
   role            UserRole @default(USER)
   isEmailVerified Boolean  @default(false)
+  is2FA           Boolean  @default(false)
   isBanned        Boolean  @default(false)
   createdAt       DateTime @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime @updatedAt @db.Timestamptz(6)
