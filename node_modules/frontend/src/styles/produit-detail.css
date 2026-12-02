@@ -1,0 +1,63 @@
+.produit-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 24px;
+}
+
+.produit-detail__visuel {
+  padding: clamp(18px, 6vw, 28px);
+}
+
+.produit-detail__image {
+  aspect-ratio: 4 / 3;
+  font-size: clamp(20px, 6vw, 26px);
+}
+
+.produit-detail__details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px clamp(18px, 5vw, 26px) 24px;
+}
+
+.produit-detail__ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.produit-detail__prix,
+.produit-detail__stock {
+  color: var(--cuivre-clair);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.produit-detail__description,
+.produit-detail__proprietes {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--creme);
+}
+
+.produit-detail__label {
+  color: var(--texte-doux);
+  font-size: 16px;
+}
+
+@media (min-width: 1024px) {
+  .produit-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 40px;
+    margin-top: 36px;
+  }
+  .produit-detail__visuel { padding: 36px; }
+  .produit-detail__details { padding: 30px 32px; gap: 20px; }
+  .produit-detail__description,
+  .produit-detail__proprietes { font-size: 16px; }
+}
