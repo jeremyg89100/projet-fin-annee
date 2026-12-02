@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { AuthService } from "./auth.service.js";
-import { registerSchema } from "../schemas/auth.schema.js";
+import { registerSchema, loginSchema } from "../schemas/auth.schema.js";
 import { z } from "zod";
 
 export class AuthController {
@@ -29,6 +29,53 @@ export class AuthController {
     } catch (error: any) {
       if (error.message === "Un compte existe déjà avec cette adresse email") {
         return response.status(409).json({ error: error.message });
+      }
+
+      return next(error);
+    }
+  }
+
+  static async loginHandler(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const parsedInput = loginSchema.safeParse(request.body);
+
+      if (!parsedInput.success) {
+        return response.status(400).json({
+          error: "Données de connexion invalides",
+          details: z.treeifyError(parsedInput.error),
+        });
+      }
+
+      const result = await AuthService.login(parsedInput.data);
+
+      if (result.requires2FA) {
+        return response.status(200).json({
+          message:
+            "Un lien ou code de vérification vous a été envoyé par email",
+          ...result,
+        });
+      }
+
+      return response.status(200).json({
+        message: "Connexion réussie",
+        ...result,
+      });
+    } catch (error: any) {
+      if (error.message === "INVALID_CREDENTIALS") {
+        return response.status(401).json({
+          error: "Email ou mot de passe incorrect",
+        });
+      }
+
+      if (error.message === "EMAIL_NOT_VERIFIED") {
+        return response.status(403).json({
+          error:
+            "Veuillez vérifier votre adresse email avant de vous connecter",
+        });
       }
 
       return next(error);
