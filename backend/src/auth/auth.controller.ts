@@ -83,6 +83,28 @@ export class AuthController {
     }
   }
 
+  static async logoutHandler(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const userId = req.user?.userId;
+
+      if (!userId) {
+        return res.status(401).json({ error: "Non autorisé " });
+      }
+
+      await AuthService.logout(userId);
+
+      return res.status(200).json({
+        message: "Déconnexion réussie ",
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async getMeHandler(
     req: AuthenticatedRequest,
     res: Response,

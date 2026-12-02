@@ -113,6 +113,17 @@ export class AuthService {
     };
   }
 
+  static async logout(userId: string) {
+    await prisma.accessLog.create({
+      data: {
+        userId,
+        type: "LOGOUT",
+      },
+    });
+
+    return { success: true };
+  }
+
   static async getMe(userId: string) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
