@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { AuthService } from "./auth.service.js";
 import { registerSchema, loginSchema } from "../schemas/auth.schema.js";
 import { z } from "zod";
+import { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
 
 export class AuthController {
   static async registerHandler(
@@ -78,6 +79,31 @@ export class AuthController {
         });
       }
 
+      return next(error);
+    }
+  }
+
+  static async getMeHandler(
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const userId = req.user?.userId;
+
+      if (!userId) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const user = await AuthService.getMe(userId);
+
+      return res.status(200).json({
+        user,
+      });
+    } catch (error: any) {
+      if (error.message === "USER_NOT_FOUND") {
+        return res.status(404).json({ error: "Utilisateur non trouvé" });
+      }
       return next(error);
     }
   }

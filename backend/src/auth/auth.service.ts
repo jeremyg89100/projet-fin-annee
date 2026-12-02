@@ -113,6 +113,19 @@ export class AuthService {
     };
   }
 
+  static async getMe(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      omit: { passwordHash: true },
+    });
+
+    if (!user) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    return user;
+  }
+
   static async createChallenge(
     userId: string,
     userEmail: string,
