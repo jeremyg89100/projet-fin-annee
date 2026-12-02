@@ -6,6 +6,7 @@ import authRouter from "./auth/auth.routes.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
+app.set("trust proxy", 1);
 
 app.use(express.json());
 

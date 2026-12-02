@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { rateLimit } from "express-rate-limit";
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -13,7 +14,7 @@ export function authMiddleware(
   res: Response,
   next: NextFunction,
 ) {
-  let authHeader = req.headers.authorization;
+  const authHeader = req.headers.authorization;
 
   if (!authHeader?.startsWith("Bearer ")) {
     return res.status(401).json({ error: "Jeton d'accès manquant" });
@@ -36,3 +37,14 @@ export function authMiddleware(
     return res.status(401).json({ error: "Jeton invalide ou expiré" });
   }
 }
+
+export const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: {
+    error:
+      "Trop de tentatives de connexion. Veuillez réessayer dans 15 minutes.",
+  },
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
