@@ -141,6 +141,7 @@ export class AuthService {
   static async createChallenge(
     userId: string,
     userEmail: string,
+    path: string = "/verify-2fa",
   ): Promise<ChallengeResult> {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -167,7 +168,7 @@ export class AuthService {
     });
 
     const baseUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
-    const verificationUrl = `${baseUrl}/verify-2fa?token=${rawToken}`;
+    const verificationUrl = `${baseUrl}/${path}?token=${rawToken}`;
 
     // Intégration de la queue de manière non bloquante pour la réponse http
     try {
@@ -321,5 +322,54 @@ export class AuthService {
       userId: user.id,
       token,
     };
+  }
+
+  static async forgotPassword(email: string) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
+
+    // Réduire la surface d'attaque en ne permettant pas de savoir si le mail est deja sur le site
+    if (!existingUser) {
+      return { success: true };
+    }
+
+    return await AuthService.createChallenge(
+      existingUser.id,
+      normalizedEmail,
+      "/reset-password",
+    );
+  }
+
+  static async resetPassword(token: string, newPassword: string) {
+    const codeHash = crypto.createHash("sha256").update(token).digest("hex");
+
+    const challenge = await prisma.twoFactorChallenge.findFirst({
+      where: {
+        codeHash,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+    });
+
+    if (!challenge) {
+      throw new Error("INVALID_OR_EXPIRED_TOKEN");
+    }
+
+    await prisma.twoFactorChallenge.update({
+      where: { id: challenge.id },
+      data: { usedAt: new Date() },
+    });
+
+    const hashedPassword = await argon2.hash(newPassword);
+
+    await prisma.user.update({
+      where: { id: challenge.userId },
+      data: { passwordHash: hashedPassword },
+    });
+
+    return { success: true };
   }
 }

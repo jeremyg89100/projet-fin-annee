@@ -30,3 +30,19 @@ export const loginSchema = z.object({
     .pipe(z.email("Adresse email invalide")),
   password: z.string().min(1, "Le mot de passe est requis"),
 });
+
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .max(320, "Adresse email trop longue")
+    .pipe(z.email("Adresse email invalide")),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Le jeton est requis"),
+  newPassword: z
+    .string()
+    .min(8, "Le mot de passe doit contenir au moins 8 caractères")
+    .max(128, "Le mot de passe ne doit pas dépasser 128 caractères"),
+});
