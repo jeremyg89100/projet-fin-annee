@@ -151,6 +151,31 @@ export class AuthController {
     }
   }
 
+  static async verifyCodeHandler(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const { userId, code } = request.body;
+
+      if (!userId || typeof code !== "string" || code.length !== 6) {
+        return response
+          .status(400)
+          .json({ error: "Code à 6 chiffres requis." });
+      }
+
+      const result = await AuthService.verifyCodeChallenge(userId, code);
+
+      return response.status(200).json({
+        message: "2FA réussie avec succès",
+        ...result,
+      });
+    } catch (error: any) {
+      return response.status(400).json({ error: error.message });
+    }
+  }
+
   static async requestTwoFactorHandler(request: Request, response: Response) {
     try {
       const userId = request.body.userId;
@@ -171,6 +196,35 @@ export class AuthController {
       });
     } catch (error: any) {
       return response.status(500).json({ error: error.message });
+    }
+  }
+
+  static async resendCodeHandler(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const { userId } = request.body;
+
+      if (!userId || typeof userId !== "string") {
+        return response
+          .status(400)
+          .json({ error: "L'identifiant utilisateur est requis." });
+      }
+
+      const user = await AuthService.getMe(userId);
+
+      await AuthService.createCodeChallenge(userId, user.email);
+
+      return response.status(200).json({
+        message: "Un nouveau code de vérification a été envoyé par email ",
+      });
+    } catch (error: any) {
+      if (error.message === "USER_NOT_FOUND") {
+        return response.status(404).json({ error: "Utilisateur non trouvé " });
+      }
+      return next(error);
     }
   }
 }
