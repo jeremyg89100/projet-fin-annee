@@ -8,19 +8,19 @@ interface SmtpConfiguration {
   secure: boolean;
   user: string;
   pass: string;
-  connectionTimeoutMs: number; // [AJOUT] Timeout connexion TCP SMTP
-  greetingTimeoutMs: number; // [AJOUT] Timeout bannière d'accueil SMTP
-  socketTimeoutMs: number; // [AJOUT] Timeout inactivité socket SMTP
+  connectionTimeoutMs: number; // Timeout connexion TCP SMTP
+  greetingTimeoutMs: number; // Timeout bannière d'accueil SMTP
+  socketTimeoutMs: number; // Timeout inactivité socket SMTP
 }
 
-// [AJOUT] Structure d'erreur SMTP pour inspecter code réseau et responseCode (4xx / 5xx)
+// Structure d'erreur SMTP pour inspecter code réseau et responseCode
 export interface SmtpErrorLike {
   code?: string;
   responseCode?: number;
   message?: string;
 }
 
-// [AJOUT] Parse un entier positif depuis l'environnement avec valeur de repli
+// Parse un entier positif depuis l'environnement avec valeur de repli
 function parsePositiveInt(rawValue: string | undefined, fallbackValue: number): number {
   if (!rawValue) {
     return fallbackValue;
@@ -31,7 +31,7 @@ function parsePositiveInt(rawValue: string | undefined, fallbackValue: number): 
 
 function readSmtpConfiguration(): SmtpConfiguration {
   const host = (process.env.SMTP_HOST ?? 'smtp.resend.com').trim();
-  const port = parsePositiveInt(process.env.SMTP_PORT, 465); // [MODIF] Utilise parsePositiveInt
+  const port = parsePositiveInt(process.env.SMTP_PORT, 465);
 
   const secure =
     process.env.SMTP_SECURE !== undefined
@@ -53,9 +53,9 @@ function readSmtpConfiguration(): SmtpConfiguration {
     secure,
     user,
     pass,
-    connectionTimeoutMs: parsePositiveInt(process.env.SMTP_CONNECTION_TIMEOUT_MS, 10_000), // [AJOUT]
-    greetingTimeoutMs: parsePositiveInt(process.env.SMTP_GREETING_TIMEOUT_MS, 10_000), // [AJOUT]
-    socketTimeoutMs: parsePositiveInt(process.env.SMTP_SOCKET_TIMEOUT_MS, 15_000), // [AJOUT]
+    connectionTimeoutMs: parsePositiveInt(process.env.SMTP_CONNECTION_TIMEOUT_MS, 10_000),
+    greetingTimeoutMs: parsePositiveInt(process.env.SMTP_GREETING_TIMEOUT_MS, 10_000),
+    socketTimeoutMs: parsePositiveInt(process.env.SMTP_SOCKET_TIMEOUT_MS, 15_000),
   };
 }
 
@@ -70,9 +70,9 @@ export function getEmailTransporter(): Transporter {
     host: smtpConfig.host,
     port: smtpConfig.port,
     secure: smtpConfig.secure,
-    connectionTimeout: smtpConfig.connectionTimeoutMs, // [AJOUT] Évite de bloquer si la connexion traîne
-    greetingTimeout: smtpConfig.greetingTimeoutMs, // [AJOUT] Évite de bloquer si le greeting SMTP traîne
-    socketTimeout: smtpConfig.socketTimeoutMs, // [AJOUT] Évite de bloquer si le socket devient inactif
+    connectionTimeout: smtpConfig.connectionTimeoutMs, // Évite de bloquer si la connexion traîne
+    greetingTimeout: smtpConfig.greetingTimeoutMs, // Évite de bloquer si le greeting SMTP traîne
+    socketTimeout: smtpConfig.socketTimeoutMs, // Évite de bloquer si le socket devient inactif
     auth: {
       user: smtpConfig.user,
       pass: smtpConfig.pass,
@@ -94,7 +94,7 @@ export async function verifyEmailTransporter(): Promise<boolean> {
   }
 }
 
-// [AJOUT] Identifie les erreurs temporaires (timeouts réseau ou réponses SMTP 4xx) pour déclencher un retry
+// Identifie les erreurs temporaires (timeouts réseau ou réponses SMTP 4xx) pour déclencher un retry
 export function isTemporarySmtpError(error: unknown): boolean {
   const smtpError = (error ?? {}) as SmtpErrorLike;
   const code = (smtpError.code ?? '').toUpperCase();
