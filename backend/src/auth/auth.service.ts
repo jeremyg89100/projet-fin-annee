@@ -1,8 +1,7 @@
 import crypto from "node:crypto";
-import { prisma } from "../lib/prisma.js";
-import { sendVerificationEmail } from "../services/email.service.js";
-import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 import argon2 from "argon2";
+import { prisma } from "../lib/prisma.js";
+import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 
 export interface ChallengeResult {
   success: boolean;
@@ -86,12 +85,20 @@ export class AuthService {
     const baseUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
     const verificationUrl = `${baseUrl}/verify-2fa?token=${rawToken}`;
 
-    await sendVerificationEmail({
-      nom: user.lastName,
-      prenom: user.firstName,
-      email: userEmail,
-      tokenOrCode: verificationUrl,
-    });
+    // Intégration de la queue de manière non bloquante pour la réponse http
+    try {
+      await verificationEmailQueue.add("send-verification-email", {
+        recipientEmail: userEmail,
+        nom: user.lastName,
+        prenom: user.firstName,
+        tokenOrCode: verificationUrl,
+      });
+    } catch (queueError) {
+      console.error(
+        "[ AuthService ] Erreur lors de l'envoi du message dans la file d'attente BullMQ :",
+        queueError,
+      );
+    }
 
     return { success: true };
   }
