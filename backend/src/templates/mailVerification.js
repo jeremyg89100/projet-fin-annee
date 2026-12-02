@@ -34,7 +34,7 @@ export async function buildMailVerificationHtml({ email, tokenOrCode }) {
                     <td style="text-align: center;">
                         <h1 style="color: #333333; margin-bottom: 10px;">Hello, ${escapeHtml(fullName)}</h1>
                             <p style="color: #666666; font-size: 16px; margin-bottom: 30px;">
-                                Use the code below to verify your email address.
+                                Utilisez le code ci-dessous pour vérifier votre adresse e-mail.
                             </p>
                             <div style="background-color: #f0efff; border: 2px dashed #4f46e5; border-radius: 8px;
                                 padding: 18px 24px; display: inline-block;">
@@ -44,10 +44,10 @@ export async function buildMailVerificationHtml({ email, tokenOrCode }) {
                                 </span>
                             </div>
                             <p style="color: #666666; font-size: 14px; margin-top: 30px;">
-                                This code expires in <strong>10 minutes</strong>.
+                                Ce code expire dans <strong>10 minutes</strong>.
                             </p>
                             <p style="color: #999999; font-size: 12px; margin-top: 20px;">
-                                If you didn't request this code, you can safely ignore this email.
+                                Si vous n'avez pas demandé ce code, vous pouvez ignorer cet e-mail en toute sécurité.
                             </p>
                     </td>
                 </tr>
