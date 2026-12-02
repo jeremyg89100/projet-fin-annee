@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import argon2 from "argon2";
+import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 
@@ -13,6 +14,11 @@ export interface RegisterParams {
   email: string;
   firstName: string;
   lastName: string;
+  password: string;
+}
+
+export interface LoginParams {
+  email: string;
   password: string;
 }
 
@@ -52,6 +58,59 @@ export class AuthService {
     await AuthService.createChallenge(createdUser.id, createdUser.email);
 
     return createdUser;
+  }
+
+  static async login({ email, password }: LoginParams) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
+
+    if (!user) {
+      throw new Error("INVALID_CREDENTIALS");
+    }
+
+    if (!user.passwordHash) {
+      throw new Error("INVALID_CREDENTIALS");
+    }
+
+    const isPasswordValid = await argon2.verify(user.passwordHash, password);
+
+    if (!isPasswordValid) {
+      throw new Error("INVALID_CREDENTIALS");
+    }
+
+    if (!user.isEmailVerified) {
+      throw new Error("EMAIL_NOT_VERIFIED");
+    }
+
+    if (user.is2FA) {
+      await AuthService.createChallenge(user.id, user.email);
+
+      return {
+        requires2FA: true as const,
+        userId: user.id,
+      };
+    }
+
+    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
+
+    const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
+      expiresIn: "24h",
+    });
+
+    return {
+      requires2FA: false as const,
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+      },
+    };
   }
 
   static async createChallenge(

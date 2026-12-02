@@ -15,6 +15,7 @@
     "dev:backend": "npm run dev --workspace=backend"
   },
   "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
     "typescript": "~6.0.3"
   },
   "allowScripts": {
@@ -24,13 +25,15 @@
     "fsevents@2.3.3": true,
     "@swc/core@1.16.22": true,
     "@parcel/watcher@2.6.0": true,
-    "argon2@0.45.2": true
+    "argon2@0.45.2": true,
+    "jsonwebtoken@9.0.3": true
   },
   "engines": {
     "node": ">=24 <25",
     "npm": "11.21.3"
   },
   "dependencies": {
+    "jsonwebtoken": "^9.0.3",
     "nodemailer": "^10.6.2"
   }
 }
