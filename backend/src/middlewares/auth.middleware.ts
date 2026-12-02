@@ -38,6 +38,17 @@ export function authMiddleware(
   }
 }
 
+export function requireAdmin(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+) {
+  if (req.user?.role !== "ADMIN") {
+    return res.status(403).json({ error: "Accès interdit" });
+  }
+  next();
+}
+
 export const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
