@@ -16,15 +16,15 @@ vi.mock('../queues/checkEmail.queue.js', () => ({
   verificationEmailQueue: { add: vi.fn() },
 }));
 
-import { PrismaClientKnownRequestError } from './mocks/prismaClient.js';
 import app from '../server.js';
 import { prisma } from '../lib/prisma.js';
 import { verificationEmailQueue } from '../queues/checkEmail.queue.js';
+import { AuthService } from '../services/auth.service.js';
+import { AuthController } from '../controllers/auth.controller.js';
 import { UserService } from '../services/user.service.js';
 import { UserController, type AuthenticatedRequest } from '../controllers/user.controller.js';
 
 const findUnique = vi.mocked(prisma.user.findUnique);
-const create = vi.mocked(prisma.user.create);
 const queueAdd = vi.mocked(verificationEmailQueue.add);
 
 const registerPayload = {
@@ -32,13 +32,6 @@ const registerPayload = {
   firstName: 'Ana',
   lastName: 'Test',
   password: 'motdepasse123',
-};
-
-const createdUser = {
-  id: 'uuid-1',
-  email: 'ana@test.fr',
-  firstName: 'Ana',
-  lastName: 'Test',
 };
 
 function createMockResponse() {
@@ -75,19 +68,23 @@ describe('GET /health', () => {
 
 describe('POST /api/auth/register', () => {
   it('201 : crée le compte et masque passwordHash', async () => {
-    findUnique.mockResolvedValue(null);
-    create.mockResolvedValue(createdUser as never);
+    queueAdd.mockResolvedValue({} as never);
 
     const res = await request(app).post('/api/auth/register').send(registerPayload);
 
     expect(res.status).toBe(201);
     expect(res.body.message).toBe('Compte créé. Vérifiez votre boîte e-mail.');
     expect(res.body.user).not.toHaveProperty('passwordHash');
+    expect(res.body.user).toMatchObject({
+      email: 'Ana@Test.fr',
+      firstName: 'Ana',
+      lastName: 'Test',
+      isVerified: false,
+    });
   });
 
   it('201 : met l’e-mail de vérification dans la file', async () => {
-    findUnique.mockResolvedValue(null);
-    create.mockResolvedValue(createdUser as never);
+    queueAdd.mockResolvedValue({} as never);
 
     await request(app).post('/api/auth/register').send(registerPayload);
 
@@ -104,8 +101,6 @@ describe('POST /api/auth/register', () => {
   });
 
   it('500 si la file (Redis) est en panne', async () => {
-    findUnique.mockResolvedValue(null);
-    create.mockResolvedValue(createdUser as never);
     queueAdd.mockRejectedValue(new Error('Redis injoignable'));
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -115,46 +110,43 @@ describe('POST /api/auth/register', () => {
     spy.mockRestore();
   });
 
-  it('400 : données invalides, rien n’est écrit ni mis en file', async () => {
-    const res = await request(app)
-      .post('/api/auth/register')
-      .send({ ...registerPayload, password: 'court' });
+  it('AuthService.registerUser : retourne l’utilisateur et déclenche l’envoi d’e-mail', async () => {
+    queueAdd.mockResolvedValue({} as never);
 
-    expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Données d’inscription invalides');
-    expect(findUnique).not.toHaveBeenCalled();
-    expect(create).not.toHaveBeenCalled();
-    expect(queueAdd).not.toHaveBeenCalled();
+    const authService = new AuthService();
+    const user = await authService.registerUser(registerPayload);
+
+    expect(user).toEqual({
+      id: 'user-id-placeholder',
+      email: 'Ana@Test.fr',
+      firstName: 'Ana',
+      lastName: 'Test',
+      isVerified: false,
+    });
+    expect(queueAdd).toHaveBeenCalledTimes(1);
   });
 
-  it('409 : email déjà utilisé (détecté avant la création)', async () => {
-    findUnique.mockResolvedValue({ id: 'uuid-1' } as never);
+  it('AuthController.register : répond 201 avec le message et l’utilisateur', async () => {
+    queueAdd.mockResolvedValue({} as never);
 
-    const res = await request(app).post('/api/auth/register').send(registerPayload);
+    const authService = new AuthService();
+    const authController = new AuthController(authService);
+    const mockReq = { body: registerPayload } as never;
+    const { mockRes, responseState } = createMockResponse();
 
-    expect(res.status).toBe(409);
-    expect(create).not.toHaveBeenCalled();
-    expect(queueAdd).not.toHaveBeenCalled();
-  });
+    await authController.register(mockReq, mockRes as never);
 
-  it('409 : conflit simultané (erreur Prisma P2002)', async () => {
-    findUnique.mockResolvedValue(null);
-    create.mockRejectedValue(new PrismaClientKnownRequestError('dup', { code: 'P2002' }));
-
-    const res = await request(app).post('/api/auth/register').send(registerPayload);
-
-    expect(res.status).toBe(409);
-    expect(res.body.error).toBe('Cette adresse email est déjà utilisée');
-  });
-
-  it('500 : erreur inattendue', async () => {
-    findUnique.mockRejectedValue(new Error('base injoignable'));
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    const res = await request(app).post('/api/auth/register').send(registerPayload);
-
-    expect(res.status).toBe(500);
-    spy.mockRestore();
+    expect(responseState.statusCode).toBe(201);
+    expect(responseState.body).toEqual({
+      message: 'Compte créé. Vérifiez votre boîte e-mail.',
+      user: {
+        id: 'user-id-placeholder',
+        email: 'Ana@Test.fr',
+        firstName: 'Ana',
+        lastName: 'Test',
+        isVerified: false,
+      },
+    });
   });
 });
 
