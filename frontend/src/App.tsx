@@ -1,27 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { GearLoaderOverlay } from './components/GearLoaderOverlay';
+import Layout from './components/Layout';
 import Accueil from './pages/Accueil';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import Produits from './pages/Produits';
+import ProduitDetail from './pages/ProduitDetail';
+import Panier from './pages/Panier';
+import Chat from './pages/Chat';
+import Contact from './pages/Contact';
+import Calendrier from './pages/Calendrier';
+import Confidentialite from './pages/Confidentialite';
+import Admin from './pages/Admin';
+import AdminAjoutProduit from './pages/AdminAjoutProduit';
+import AdminUtilisateurs from './pages/AdminUtilisateurs';
+import AdminCommandes from './pages/AdminCommandes';
+import './styles/commun.css';
 import './styles/accueil.css';
 import './styles/FrontAuthTest.css';
-
-type AppPage = 'accueil' | 'login' | 'register';
+import VerificationEmail from './pages/VerificationEmail';
 
 // Durée du changement de page (échange au milieu du fondu, fin de l'overlay à 480ms)
 const SWAP_DELAY_MS = 220;
 const TOTAL_TRANSITION_MS = 480;
 
-const TRANSITION_LABELS: Record<AppPage, string> = {
-  accueil: 'Retour à la colonie...',
-  login: 'Accès aux portes de la colonie...',
-  register: 'Ouverture du registre...',
+const TRANSITION_LABELS: Record<string, string> = {
+  '/': 'Retour à la colonie...',
+  '/connexion': 'Accès aux portes de la colonie...',
+  '/inscription': 'Ouverture du registre...',
 };
 
 function App() {
-  const [page, setPage] = useState<AppPage>('accueil');
+  const location = useLocation();
+  const navigate = useNavigate();
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [transitionLabel, setTransitionLabel] = useState(TRANSITION_LABELS.accueil);
+  const [transitionLabel, setTransitionLabel] = useState(TRANSITION_LABELS['/']);
 
   // Refs pour nettoyer les timers si l'utilisateur change vite de page ou quitte le composant
   const swapTimerRef = useRef<number | null>(null);
@@ -35,17 +49,17 @@ function App() {
   }, []);
 
   // Lance l'overlay à rouages, change la vue au moment où l'écran est couvert, puis masque l'overlay
-  const navigateTo = (targetPage: AppPage) => {
-    if (isTransitioning || targetPage === page) return;
+  const navigateTo = (chemin: string) => {
+    if (isTransitioning || chemin === location.pathname) return;
 
     if (swapTimerRef.current !== null) window.clearTimeout(swapTimerRef.current);
     if (endTimerRef.current !== null) window.clearTimeout(endTimerRef.current);
 
-    setTransitionLabel(TRANSITION_LABELS[targetPage]);
+    setTransitionLabel(TRANSITION_LABELS[chemin] ?? 'Chargement...');
     setIsTransitioning(true);
 
     swapTimerRef.current = window.setTimeout(() => {
-      setPage(targetPage);
+      navigate(chemin);
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }, SWAP_DELAY_MS);
 
@@ -58,27 +72,51 @@ function App() {
     <>
       <GearLoaderOverlay visible={isTransitioning} label={transitionLabel} />
 
-      <div key={page} className="colony-page-enter">
-        {page === 'accueil' && (
-          <Accueil
-            onNavigateToLogin={() => navigateTo('login')}
-            onNavigateToRegister={() => navigateTo('register')}
+      <div key={location.pathname} className="colony-page-enter">
+        <Routes>
+          <Route
+            path="/connexion"
+            element={
+              <LoginPage
+                onNavigateToHome={() => navigateTo('/')}
+                onNavigateToRegister={() => navigateTo('/inscription')}
+              />
+            }
           />
-        )}
+          <Route
+            path="/inscription"
+            element={
+              <RegisterPage
+                onNavigateToHome={() => navigateTo('/')}
+                onNavigateToLogin={() => navigateTo('/connexion')}
+              />
+            }
+          />
 
-        {page === 'login' && (
-          <LoginPage
-            onNavigateToHome={() => navigateTo('accueil')}
-            onNavigateToRegister={() => navigateTo('register')}
-          />
-        )}
-
-        {page === 'register' && (
-          <RegisterPage
-            onNavigateToHome={() => navigateTo('accueil')}
-            onNavigateToLogin={() => navigateTo('login')}
-          />
-        )}
+          <Route element={<Layout />}>
+            <Route
+              path="/"
+              element={
+                <Accueil
+                  onNavigateToLogin={() => navigateTo('/connexion')}
+                  onNavigateToRegister={() => navigateTo('/inscription')}
+                />
+              }
+            />
+            <Route path="/verification" element={<VerificationEmail />} />
+            <Route path="/produits" element={<Produits />} />
+            <Route path="/produit" element={<ProduitDetail />} />
+            <Route path="/panier" element={<Panier />} />
+            <Route path="/chat" element={<Chat />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/calendrier" element={<Calendrier />} />
+            <Route path="/confidentialite" element={<Confidentialite />} />
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin/produits/ajouter" element={<AdminAjoutProduit />} />
+            <Route path="/admin/utilisateurs" element={<AdminUtilisateurs />} />
+            <Route path="/admin/commandes" element={<AdminCommandes />} />
+          </Route>
+        </Routes>
       </div>
     </>
   );

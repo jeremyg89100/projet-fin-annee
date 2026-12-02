@@ -1,0 +1,154 @@
+.panier {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.panier__articles,
+.panier__recap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px clamp(14px, 5vw, 24px) 24px;
+}
+
+.panier__vide {
+  margin: 0;
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+.panier__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panier__article {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.panier__miniature {
+  flex-shrink: 0;
+  width: 78px;
+  aspect-ratio: 1;
+}
+
+.panier__infos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.panier__nom {
+  margin: 0;
+  font-size: 17px;
+  color: var(--creme);
+}
+
+.panier__ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.panier__prix { font-size: 15px; color: var(--creme); }
+
+.panier__retirer {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cuivre-clair);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.panier__retirer:hover { color: var(--creme); }
+
+.panier__lignes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--creme);
+}
+.panier__lignes div {
+  display: flex;
+  justify-content: space-between;
+}
+.panier__lignes dd { margin: 0; }
+
+.panier__total {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--rayon);
+  background: var(--gris-clair);
+}
+
+.panier__total-ligne {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-weight: 700;
+  color: #111;
+  font-size: 18px;
+}
+.panier__total-ligne span:first-child { color: var(--brun); font-size: 20px; }
+
+.panier__promo-label {
+  text-align: center;
+  color: var(--brun);
+  font-size: 14px;
+}
+
+.panier__promo,
+.panier__appliquer {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--creme);
+  text-align: center;
+}
+.panier__promo { height: 42px; }
+.panier__appliquer {
+  height: 34px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.panier__appliquer:hover { background: var(--surface-haute); }
+
+.panier__retour {
+  align-self: center;
+  width: min(100%, 300px);
+}
+
+@media (min-width: 1024px) {
+  .panier {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: start;
+    gap: 32px;
+    margin-top: 36px;
+  }
+  .panier__articles,
+  .panier__recap { padding: 28px 32px; }
+  .panier__recap { position: sticky; top: 24px; }
+  .panier__miniature { width: 110px; }
+  .panier__nom { font-size: 20px; }
+  .panier__retour { grid-column: 1; justify-self: start; }
+}

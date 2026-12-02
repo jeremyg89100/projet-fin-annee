@@ -1121,3 +1121,31 @@ body,
     animation: none;
   }
 }
+
+/* ---------- Validation et erreurs des formulaires ---------- */
+.auth-field__error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e07a5f;
+}
+
+.auth-field__input[aria-invalid="true"] {
+  border-color: #b5532f;
+  box-shadow: 0 0 0 1px #b5532f;
+}
+
+.auth-server-error {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #b5532f;
+  border-radius: 10px;
+  background: rgba(181, 83, 47, 0.12);
+  color: #f2b8a8;
+  font-size: 14px;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
