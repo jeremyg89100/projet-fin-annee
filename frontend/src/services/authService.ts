@@ -4,13 +4,7 @@ import type {
   RegisterFormPayload,
   RegisterFormResponse,
 } from '../types/auth.types';
-
-/**
- * URL de base de l'API.
- * Configurable via VITE_API_URL dans un futur fichier .env côté front.
- * Si non définie, on appelle directement les routes relatives (pratique avec un proxy Vite).
- */
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? '';
+import { API_BASE_URL } from './apiConfig';
 
 interface ApiErrorPayload {
   message?: string;
@@ -84,26 +78,26 @@ async function postJson<TResponse, TPayload>(
 }
 
 /**
- * Envoie les données du formulaire d'inscription à l'endpoint POST /registerForm.
+ * Envoie les données du formulaire d'inscription à l'endpoint POST /api/v1/registerForm.
  */
 export async function submitRegisterForm(
   payload: RegisterFormPayload
 ): Promise<RegisterFormResponse> {
   return postJson<RegisterFormResponse, RegisterFormPayload>('/registerForm', payload, {
     400: 'Les informations saisies sont invalides. Vérifie tes champs.',
-    404: "L'endpoint /registerForm est introuvable côté serveur.",
+    404: "L'endpoint /api/v1/registerForm est introuvable côté serveur.",
     409: 'Cette adresse email est déjà enregistrée dans le registre de la colonie.',
   });
 }
 
 /**
- * Envoie les identifiants de connexion à l'endpoint POST /login.
+ * Envoie les identifiants de connexion à l'endpoint POST /api/v1/login.
  */
 export async function submitLoginForm(payload: LoginFormPayload): Promise<LoginFormResponse> {
   return postJson<LoginFormResponse, LoginFormPayload>('/login', payload, {
     400: 'Les informations saisies sont invalides. Vérifie tes champs.',
     401: 'Adresse email ou mot de passe incorrect.',
     403: 'Accès refusé. Ton compte est suspendu ou non vérifié.',
-    404: "L'endpoint /login est introuvable côté serveur.",
+    404: "L'endpoint /api/v1/login est introuvable côté serveur.",
   });
 }

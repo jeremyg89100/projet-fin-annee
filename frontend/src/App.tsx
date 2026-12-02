@@ -10,6 +10,7 @@ import ProduitDetail from './pages/ProduitDetail';
 import Panier from './pages/Panier';
 import Chat from './pages/Chat';
 import Contact from './pages/Contact';
+import Commande from './pages/Commande';
 import Calendrier from './pages/Calendrier';
 import Confidentialite from './pages/Confidentialite';
 import Admin from './pages/Admin';
@@ -20,6 +21,7 @@ import './styles/commun.css';
 import './styles/accueil.css';
 import './styles/FrontAuthTest.css';
 import VerificationEmail from './pages/VerificationEmail';
+
 
 // Durée du changement de page (échange au milieu du fondu, fin de l'overlay à 480ms)
 const SWAP_DELAY_MS = 220;
@@ -115,6 +117,7 @@ function App() {
             <Route path="/admin/produits/ajouter" element={<AdminAjoutProduit />} />
             <Route path="/admin/utilisateurs" element={<AdminUtilisateurs />} />
             <Route path="/admin/commandes" element={<AdminCommandes />} />
+            <Route path="/commande/:id" element={<Commande />} />
           </Route>
         </Routes>
       </div>
