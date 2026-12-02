@@ -9,6 +9,9 @@ vi.mock("../lib/prisma.js", () => ({
       findUnique: vi.fn(),
       create: vi.fn(),
     },
+    twoFactorChallenge: {
+      create: vi.fn(),
+    },
   },
 }));
 
@@ -53,13 +56,19 @@ describe("GET /health", () => {
 
 describe("POST /api/v1/auth/register", () => {
   it("201 : crée le compte, email normalisé, mot de passe haché", async () => {
-    findUnique.mockResolvedValue(null);
+    findUnique.mockImplementation((async ({ where }: any) => {
+      if (where.email) return null;
+      if (where.id) return createdUser;
+      return null;
+    }) as any);
     create.mockResolvedValue(createdUser as never);
 
     const res = await request(app).post("/api/v1/auth/register").send(body);
 
     expect(res.status).toBe(201);
-    expect(res.body.message).toBe("Compte créé avec succès");
+    expect(res.body.message).toBe(
+      "Compte créé avec succès. Un lien de vérification a été envoyé.",
+    );
     expect(res.body.user).not.toHaveProperty("passwordHash");
 
     const data = create.mock.calls[0]![0].data;
@@ -69,7 +78,11 @@ describe("POST /api/v1/auth/register", () => {
   });
 
   it("201 : met l’e-mail de vérification dans la file", async () => {
-    findUnique.mockResolvedValue(null);
+    findUnique.mockImplementation((async ({ where }: any) => {
+      if (where.email) return null;
+      if (where.id) return createdUser;
+      return null;
+    }) as any);
     create.mockResolvedValue(createdUser as never);
 
     await request(app).post("/api/v1/auth/register").send(body);
@@ -82,11 +95,15 @@ describe("POST /api/v1/auth/register", () => {
       nom: "Test",
       prenom: "Ana",
     });
-    expect(jobData.tokenOrCode).toContain("uuid-1");
+    expect(jobData.tokenOrCode).toContain("/verify-2fa?token=");
   });
 
   it("201 quand même si la file (Redis) est en panne", async () => {
-    findUnique.mockResolvedValue(null);
+    findUnique.mockImplementation((async ({ where }: any) => {
+      if (where.email) return null;
+      if (where.id) return createdUser;
+      return null;
+    }) as any);
     create.mockResolvedValue(createdUser as never);
     queueAdd.mockRejectedValue(new Error("Redis injoignable"));
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -99,7 +116,7 @@ describe("POST /api/v1/auth/register", () => {
 
   it("400 : données invalides, rien n’est écrit ni mis en file", async () => {
     const res = await request(app)
-      .post("/api/auth/register")
+      .post("/api/v1/auth/register")
       .send({ ...body, password: "court" });
 
     expect(res.status).toBe(400);
@@ -120,7 +137,11 @@ describe("POST /api/v1/auth/register", () => {
   });
 
   it("409 : conflit simultané (erreur Prisma P2002)", async () => {
-    findUnique.mockResolvedValue(null);
+    findUnique.mockImplementation((async ({ where }: any) => {
+      if (where.email) return null;
+      if (where.id) return createdUser;
+      return null;
+    }) as any);
     create.mockRejectedValue(
       new PrismaClientKnownRequestError("dup", { code: "P2002" }),
     );
