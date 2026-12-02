@@ -28,6 +28,16 @@ services:
       timeout: 3s
       retries: 10
 
+  redis:
+    image: redis:7-alpine          # file d'attente BullMQ (e-mails de vérification)
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   frontend:
     <<: *app
     command: npm run dev --workspace=frontend -- --host 0.0.0.0
@@ -48,10 +58,14 @@ services:
     environment: # prioritaire sur backend/.env
       DATABASE_URL: postgresql://app:app@db:5432/app
       PORT: "3000"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
     ports:
       - "3000:3000"
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
 volumes:
