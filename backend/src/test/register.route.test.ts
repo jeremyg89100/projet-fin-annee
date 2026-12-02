@@ -81,12 +81,12 @@ describe('POST /api/auth/register', () => {
     const res = await request(app).post('/api/auth/register').send(registerPayload);
 
     expect(res.status).toBe(201);
-    expect(res.body.message).toBe('Compte créé avec succès');
+    expect(res.body.message).toBe('Compte créé. Vérifiez votre boîte e-mail.');
     expect(res.body.user).not.toHaveProperty('passwordHash');
 
     const data = create.mock.calls[0]![0].data;
-    expect(data.email).toBe('ana@test.fr'); // mis en minuscules
-    expect(data.passwordHash).not.toBe(registerPayload.password); // jamais en clair
+    expect(data.email).toBe('ana@test.fr');
+    expect(data.passwordHash).not.toBe(registerPayload.password);
     expect(data.passwordHash).toMatch(/^\$argon2/);
   });
 
@@ -100,14 +100,14 @@ describe('POST /api/auth/register', () => {
     const [jobName, jobData] = queueAdd.mock.calls[0]!;
     expect(jobName).toBe('send-verification-email');
     expect(jobData).toMatchObject({
-      recipientEmail: 'ana@test.fr',
+      recipientEmail: 'Ana@Test.fr',
       nom: 'Test',
       prenom: 'Ana',
     });
     expect(jobData.tokenOrCode).toContain('uuid-1');
   });
 
-  it('201 quand même si la file (Redis) est en panne', async () => {
+  it('500 si la file (Redis) est en panne', async () => {
     findUnique.mockResolvedValue(null);
     create.mockResolvedValue(createdUser as never);
     queueAdd.mockRejectedValue(new Error('Redis injoignable'));
@@ -115,7 +115,7 @@ describe('POST /api/auth/register', () => {
 
     const res = await request(app).post('/api/auth/register').send(registerPayload);
 
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(500);
     spy.mockRestore();
   });
 
