@@ -33,8 +33,13 @@ export class AuthController {
         user: createdUser,
       });
     } catch (error: any) {
-      if (error.message === "Un compte existe déjà avec cette adresse email") {
-        return response.status(409).json({ error: error.message });
+      if (
+        error.message === "Un compte existe déjà avec cette adresse email" ||
+        error.code === "P2002"
+      ) {
+        return response.status(409).json({
+          error: "Cette adresse email est déjà utilisée",
+        });
       }
 
       return next(error);
