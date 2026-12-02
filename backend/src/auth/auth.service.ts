@@ -8,6 +8,7 @@ export interface ChallengeResult {
   success: boolean;
   message?: string;
   userId?: string;
+  token?: string;
 }
 
 export interface RegisterParams {
@@ -86,7 +87,7 @@ export class AuthService {
     }
 
     if (user.is2FA) {
-      await AuthService.createChallenge(user.id, user.email);
+      await AuthService.createCodeChallenge(user.id, user.email);
 
       return {
         requires2FA: true as const,
@@ -217,6 +218,108 @@ export class AuthService {
     return {
       success: true,
       userId: challenge.userId,
+    };
+  }
+
+  static async createCodeChallenge(
+    userId: string,
+    userEmail: string,
+  ): Promise<ChallengeResult> {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new Error(`Utilisateur avec l'ID "${userId}" introuvable `);
+    }
+
+    const otpCode = crypto.randomInt(100000, 1000000).toString();
+    const codeHash = crypto.createHash("sha256").update(otpCode).digest("hex");
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await prisma.twoFactorChallenge.create({
+      data: {
+        userId,
+        codeHash,
+        expiresAt,
+      },
+    });
+
+    try {
+      await verificationEmailQueue.add("send-verification-email", {
+        recipientEmail: userEmail,
+        nom: user.lastName,
+        prenom: user.firstName,
+        tokenOrCode: otpCode,
+      });
+    } catch (queueError) {
+      console.error("[ AuthService ] Erreur d'envoi OTP BullMQ :", queueError);
+    }
+
+    return { success: true };
+  }
+
+  static async verifyCodeChallenge(
+    userId: string,
+    code: string,
+  ): Promise<ChallengeResult> {
+    const codeHash = crypto.createHash("sha256").update(code).digest("hex");
+
+    const challenge = await prisma.twoFactorChallenge.findFirst({
+      where: {
+        userId,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    if (!challenge) {
+      throw new Error("Code de vérification expiré ou introuvable ");
+    }
+
+    if (challenge.attempts >= 5) {
+      await prisma.twoFactorChallenge.update({
+        where: { id: challenge.id },
+        data: { usedAt: new Date() },
+      });
+      throw new Error(
+        "Nombre maximal de tentatives atteint, demandez un nouveau code ",
+      );
+    }
+
+    if (challenge.codeHash !== codeHash) {
+      await prisma.twoFactorChallenge.update({
+        where: { id: challenge.id },
+        data: { attempts: challenge.attempts + 1 },
+      });
+      throw new Error(
+        `Code incorrect, il vous reste ${4 - challenge.attempts} tentatives`,
+      );
+    }
+
+    await prisma.twoFactorChallenge.update({
+      where: { id: challenge.id },
+      data: { usedAt: new Date() },
+    });
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new Error("Utilisateur non trouvé ");
+    }
+
+    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
+    const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
+      expiresIn: "24h",
+    });
+
+    return {
+      success: true,
+      userId: user.id,
+      token,
     };
   }
 }
