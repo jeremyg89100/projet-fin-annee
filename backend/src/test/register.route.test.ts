@@ -17,7 +17,7 @@ vi.mock('../queues/checkEmail.queue.js', () => ({
 }));
 
 import { PrismaClientKnownRequestError } from './mocks/prismaClient.js';
-import { app } from '../app.js';
+import app from '../server.js';
 import { prisma } from '../lib/prisma.js';
 import { verificationEmailQueue } from '../queues/checkEmail.queue.js';
 
