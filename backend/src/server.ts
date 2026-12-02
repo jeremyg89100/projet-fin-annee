@@ -3,8 +3,8 @@ import express from "express";
 import { verifyEmailTransporter } from "./lib/mailer.js";
 import { startVerificationEmailWorker } from "./queues/checkEmail.queue.js";
 import authRouter from "./auth/auth.routes.js";
+import { app } from "./app.js";
 
-const app = express();
 const port = Number(process.env.PORT) || 3000;
 app.set("trust proxy", 1);
 
@@ -17,6 +17,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/v1/auth", authRouter);
 
+// Test de fonctionnement au lancement
 async function startServer(): Promise<void> {
   const isMailTransporterReady = await verifyEmailTransporter();
 

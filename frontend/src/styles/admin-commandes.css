@@ -1,0 +1,58 @@
+.admin-commandes { margin-top: 22px; }
+
+.admin-commandes__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-commandes__carte {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 20px clamp(16px, 5vw, 26px) 18px;
+}
+
+.admin-commandes__haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-commandes__client {
+  margin: 0;
+  font-size: clamp(16px, 4.6vw, 20px);
+  color: var(--cuivre);
+}
+
+.admin-commandes__prix {
+  padding: 8px 12px;
+  border: 2px solid rgba(221, 186, 125, 0.96);
+  border-radius: var(--rayon-carte);
+  background: var(--gris-clair);
+  color: var(--cuivre);
+  font-size: clamp(15px, 4.4vw, 20px);
+  white-space: nowrap;
+}
+
+.admin-commandes__voir {
+  align-self: center;
+  color: var(--cuivre);
+  font-size: clamp(19px, 5.4vw, 24px);
+  font-weight: 700;
+}
+.admin-commandes__voir:hover { color: var(--cuivre-clair); }
+
+@media (min-width: 1024px) {
+  .admin-commandes { margin-top: 36px; padding: 32px; }
+  .admin-commandes__liste {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .admin-commandes__sep { display: none; }
+}

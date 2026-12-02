@@ -22,16 +22,14 @@ export function buildMailRegisterHtml({ nom, prenom, tokenOrCode }) {
           <td style="text-align: center;">
             <h1 style="color: #333333; margin-bottom: 10px;">Hello, ${fullName}</h1>
             <p style="color: #666666; font-size: 16px; margin-bottom: 30px;">
-              To access the website, please click on the button below.
+              Pour accéder au site, cliquez sur le bouton ci-dessous.
             </p>
-
             <a href="${verificationLink}"
                style="background-color: #4f46e5; color: #ffffff; padding: 14px 28px;
                       text-decoration: none; border-radius: 6px; font-size: 16px;
                       font-weight: bold; display: inline-block;">
-              Verify my email
+              Vérifier mon e-mail
             </a>
-
             <p style="color: #999999; font-size: 12px; margin-top: 30px;">
               If the button doesn't work, copy and paste this link into your browser:<br>
               <a href="${verificationLink}" style="color: #4f46e5;">${verificationLink}</a>

@@ -12,7 +12,8 @@
     "db:generate": "npm run db:generate --workspace=backend",
     "db:migrate": "npm run db:migrate --workspace=backend",
     "db:studio": "npm run db:studio --workspace=backend",
-    "dev:backend": "npm run dev --workspace=backend"
+    "dev:backend": "npm run dev --workspace=backend",
+    "test:backend": "npm test --workspace=backend"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.10",
