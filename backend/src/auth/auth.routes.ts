@@ -27,4 +27,11 @@ router.post(
 router.get("/me", authMiddleware, AuthController.getMeHandler);
 router.post("/logout", authMiddleware, AuthController.logoutHandler);
 
+router.post(
+  "/forgot-password",
+  resendCodeLimiter,
+  AuthController.forgotPasswordHandler,
+);
+router.post("/reset-password", AuthController.resetPasswordHandler);
+
 export default router;

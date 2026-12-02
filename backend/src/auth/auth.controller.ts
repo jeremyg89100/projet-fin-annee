@@ -1,6 +1,11 @@
 import { NextFunction, Request, Response } from "express";
 import { AuthService } from "./auth.service.js";
-import { registerSchema, loginSchema } from "../schemas/auth.schema.js";
+import {
+  registerSchema,
+  loginSchema,
+  resetPasswordSchema,
+  forgotPasswordSchema,
+} from "../schemas/auth.schema.js";
 import { z } from "zod";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
 
@@ -224,6 +229,64 @@ export class AuthController {
       if (error.message === "USER_NOT_FOUND") {
         return response.status(404).json({ error: "Utilisateur non trouvé " });
       }
+      return next(error);
+    }
+  }
+
+  static async forgotPasswordHandler(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const parsed = forgotPasswordSchema.safeParse(req.body);
+
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: "Email invalide",
+          details: z.treeifyError(parsed.error),
+        });
+      }
+
+      await AuthService.forgotPassword(parsed.data.email);
+
+      return res.status(200).json({
+        message:
+          "Si un compte est associé à cet email, un lien de réinitialisation a été envoyé ",
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async resetPasswordHandler(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const parsed = resetPasswordSchema.safeParse(req.body);
+
+      if (!parsed.success) {
+        return res.status(400).json({
+          error: "Données invalides",
+          details: z.treeifyError(parsed.error),
+        });
+      }
+
+      await AuthService.resetPassword(
+        parsed.data.token,
+        parsed.data.newPassword,
+      );
+
+      return res.status(200).json({
+        message: "Mot de passe réinitialisé avec succès ",
+      });
+    } catch (error: any) {
+      if (error.message === "INVALID_OR_EXPIRED_TOKEN") {
+        return res.status(400).json({ error: "Lien invalide ou expiré " });
+      }
+
       return next(error);
     }
   }
