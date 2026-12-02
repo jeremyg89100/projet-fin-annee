@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { Router, Request, Response, NextFunction } from "express";
-import { Prisma } from "../../generated/prisma/client.js";
-import { prisma } from "../../lib/prisma.js";
-import { registerSchema } from "../../schemas/auth.schema.js";
-import { verificationEmailQueue } from "../../queues/checkEmail.queue.js";
+import { Prisma } from "../generated/prisma/client.js";
+import { prisma } from "../lib/prisma.js";
+import { registerSchema } from "../schemas/auth.schema.js";
+import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 import argon2 from "argon2";
 
 const router = Router();
