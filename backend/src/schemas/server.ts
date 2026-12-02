@@ -1,24 +1,9 @@
 import 'dotenv/config';
-import express from 'express';
+import { app } from './app.js';
 import { verifyEmailTransporter } from './lib/mailer.js';
-import {
-  verificationEmailQueue,
-  startVerificationEmailWorker,
-} from './queues/checkEmail.queue.js';
-import router from './routes/auth/register.js';
+import { startVerificationEmailWorker } from './queues/checkEmail.queue.js';
 
-const app = express();
 const port = Number(process.env.PORT) || 3000;
-
-app.use(express.json());
-
-// Route de test
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok' });
-});
-
-// Montage des routes d'authentification
-app.use('/api/auth', router);
 
 // Test de fonctionnement au lancement
 async function startServer(): Promise<void> {
