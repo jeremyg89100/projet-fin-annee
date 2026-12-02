@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 // TODO BACKEND : réactiver l'import quand l'endpoint POST /login est prêt
 // import { submitLoginForm } from '../services/authService';
+import { simulateLogin } from '../services/authSimulation';
 import type { LoginFormPayload, LoginFormValues } from '../types/auth.types';
 
 interface LoginFormProps {
@@ -11,11 +12,27 @@ interface LoginFormProps {
   onForgotPassword?: () => void;
 }
 
+type LoginFormErrors = Partial<Record<'email' | 'password', string>>;
+
 const INITIAL_FORM: LoginFormValues = {
   email: '',
   password: '',
   rememberMe: false,
 };
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateLogin(values: LoginFormValues): LoginFormErrors {
+  const errors: LoginFormErrors = {};
+  const email = values.email.trim();
+
+  if (!email) errors.email = "L'adresse email est obligatoire.";
+  else if (!EMAIL_REGEX.test(email)) errors.email = "Le format de l'adresse email n'est pas valide.";
+
+  if (!values.password) errors.password = 'Le mot de passe est obligatoire.';
+
+  return errors;
+}
 
 export function LoginForm({
   onSuccess,
@@ -24,6 +41,9 @@ export function LoginForm({
 }: LoginFormProps) {
   const [formData, setFormData] = useState<LoginFormValues>(INITIAL_FORM);
   const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<LoginFormErrors>({});
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = event.target;
@@ -32,10 +52,17 @@ export function LoginForm({
       ...prev,
       [fieldName]: type === 'checkbox' ? checked : value,
     }));
+    setErrors((prev) => ({ ...prev, [fieldName]: undefined }));
+    setServerError(null);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
+    const validationErrors = validateLogin(formData);
+    setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
 
     const payload: LoginFormPayload = {
       email: formData.email.trim().toLowerCase(),
@@ -43,12 +70,19 @@ export function LoginForm({
       rememberMe: formData.rememberMe,
     };
 
-    // TODO BACKEND : réactiver la validation + l'appel POST /login (et gestion 2FA)
-    // if (!payload.email || !payload.password) return;
-    // await submitLoginForm(payload);
+    setIsSubmitting(true);
+    setServerError(null);
 
-    // Navigation front directe en attendant le back-end
-    onSuccess?.(payload);
+    try {
+      // TODO BACKEND : remplacer la simulation par l'appel POST /login (et gestion 2FA)
+      // await submitLoginForm(payload);
+      await simulateLogin(payload);
+      onSuccess?.(payload);
+    } catch (error) {
+      setServerError(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -74,6 +108,7 @@ export function LoginForm({
           onSubmit={handleSubmit}
           noValidate
           aria-label="Formulaire de connexion"
+          aria-busy={isSubmitting}
         >
           <div className="auth-field">
             <label htmlFor="login-email" className="auth-field__label">
@@ -90,8 +125,15 @@ export function LoginForm({
               value={formData.email}
               onChange={handleChange}
               aria-label="Adresse email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
               className="auth-field__input"
             />
+            {errors.email && (
+              <p id="login-email-error" className="auth-field__error">
+                {errors.email}
+              </p>
+            )}
           </div>
 
           <div className="auth-field">
@@ -108,6 +150,8 @@ export function LoginForm({
                 value={formData.password}
                 onChange={handleChange}
                 aria-label="Mot de passe"
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'login-password-error' : undefined}
                 className="auth-field__input auth-field__input--with-toggle"
               />
               <button
@@ -124,6 +168,11 @@ export function LoginForm({
                 )}
               </button>
             </div>
+            {errors.password && (
+              <p id="login-password-error" className="auth-field__error">
+                {errors.password}
+              </p>
+            )}
           </div>
 
           <div className="auth-options-row">
@@ -155,12 +204,19 @@ export function LoginForm({
             </a>
           </div>
 
+          {serverError && (
+            <p className="auth-server-error" role="alert">
+              {serverError}
+            </p>
+          )}
+
           <button
             type="submit"
             className="auth-submit"
             aria-label="Se connecter à la colonie"
+            disabled={isSubmitting}
           >
-            Se connecter
+            {isSubmitting ? 'Connexion en cours…' : 'Se connecter'}
           </button>
         </form>
       </section>
