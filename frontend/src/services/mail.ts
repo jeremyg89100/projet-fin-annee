@@ -1,3 +1,5 @@
+import { API_BASE_URL } from './apiConfig';
+
 export type DonneesMail = {
   nom: string
   email: string
@@ -23,7 +25,7 @@ async function envoyerMailSimule(donnees: DonneesMail): Promise<void> {
 }
 
 async function envoyerMailReel(donnees: DonneesMail): Promise<void> {
-  const reponse = await fetch('/send-mail', {
+  const reponse = await fetch(`${API_BASE_URL}/send-mail`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(donnees),

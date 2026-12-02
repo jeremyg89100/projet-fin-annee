@@ -1,0 +1,269 @@
+
+.commande-page {
+  width: 100%;
+  min-height: 75vh;
+  padding: 45px 20px 70px;
+  background: #0b0d0c;
+  color: #eee8dc;
+  font-family: "Courier New", monospace;
+  box-sizing: border-box;
+}
+
+.commande-shell {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.commande-title {
+  margin: 0 0 22px;
+  font-family: Georgia, serif;
+  font-size: 24px;
+  color: #f0ece5;
+}
+
+.commande-card {
+  padding: 24px;
+  border: 1px solid #b88a51;
+  border-radius: 9px;
+  background: #111513;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.commande-products {
+  display: grid;
+  gap: 12px;
+}
+
+.commande-product {
+  padding: 18px;
+  border: 1px solid #a87b45;
+  border-radius: 7px;
+  background: #171b18;
+}
+
+.commande-product h2 {
+  margin: 0 0 16px;
+  text-align: center;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  color: #f0e9dd;
+}
+
+.commande-product-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.commande-product-details p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #ded6c9;
+}
+
+.commande-product-details strong {
+  color: #e9d8c1;
+  font-weight: normal;
+}
+
+.commande-promo,
+.commande-payment {
+  padding: 16px;
+  border: 1px solid #a87b45;
+  border-radius: 7px;
+  background: #171b18;
+  text-align: center;
+}
+
+.commande-promo h2,
+.commande-payment h2 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  color: #c99a68;
+}
+
+.commande-promo p,
+.commande-payment span {
+  margin: 0;
+  color: #e5dfd4;
+  font-size: 12px;
+}
+
+.commande-total {
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #e8e0d4;
+  color: #22201c;
+  border: 1px solid #b88a51;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.commande-meta {
+  display: grid;
+  gap: 15px;
+  margin-top: 12px;
+}
+
+.commande-meta p {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  color: #e2d9cb;
+  font-size: 12px;
+}
+
+.commande-meta strong {
+  text-align: right;
+  font-weight: normal;
+}
+
+.commande-message {
+  max-width: 650px;
+  margin: 60px auto;
+  text-align: center;
+  color: #e8d9c4;
+}
+
+.commande-error {
+  color: #e5a18e;
+}
+
+@media (max-width: 600px) {
+  .commande-page {
+    padding: 25px 14px 40px;
+  }
+
+  .commande-title {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .commande-card {
+    padding: 13px;
+    gap: 11px;
+  }
+
+  .commande-product {
+    padding: 14px 10px;
+  }
+
+  .commande-product h2 {
+    font-size: 14px;
+  }
+
+  .commande-product-details {
+    gap: 8px;
+  }
+
+  .commande-product-details p {
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .commande-promo,
+  .commande-payment {
+    padding: 13px 9px;
+  }
+
+  .commande-total {
+    padding: 13px;
+    font-size: 12px;
+  }
+
+  .commande-meta p {
+    font-size: 10px;
+    flex-wrap: wrap;
+  }
+}
+/* Tous les éléments respectent les dimensions de leur container */
+* {
+  box-sizing: border-box;
+}
+
+/* Page principale */
+.commande-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 40px 5%;
+}
+
+/* Container principal */
+.commande-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Organisation du contenu */
+.commande-content {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+}
+
+/* Containers secondaires */
+.commande-produits-container,
+.commande-details-container {
+  width: 100%;
+  min-width: 0;
+  padding: 25px;
+  border-radius: 12px;
+}
+
+/* Tablette */
+@media screen and (max-width: 768px) {
+  .commande-page {
+    padding: 30px 5%;
+  }
+
+  .commande-produits-container,
+  .commande-details-container {
+    padding: 18px;
+  }
+
+  .commande-content {
+    gap: 20px;
+  }
+}
+
+/* Mobile */
+@media screen and (max-width: 480px) {
+  .commande-page {
+    padding: 20px 5%;
+  }
+
+  .commande-produits-container,
+  .commande-details-container {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .commande-product-details {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .commande-meta p {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .commande-meta strong {
+    text-align: left;
+  }
+}
