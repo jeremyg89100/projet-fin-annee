@@ -56,7 +56,7 @@ export class AuthService {
       },
     });
 
-    await AuthService.createChallenge(createdUser.id, createdUser.email);
+    await AuthService.createChallenge(createdUser.id);
 
     return createdUser;
   }
@@ -68,11 +68,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!user) {
-      throw new Error("INVALID_CREDENTIALS");
-    }
-
-    if (!user.passwordHash) {
+    if (!user?.passwordHash) {
       throw new Error("INVALID_CREDENTIALS");
     }
 
@@ -87,7 +83,7 @@ export class AuthService {
     }
 
     if (user.is2FA) {
-      await AuthService.createCodeChallenge(user.id, user.email);
+      await AuthService.createCodeChallenge(user.id);
 
       return {
         requires2FA: true as const,
@@ -96,7 +92,6 @@ export class AuthService {
     }
 
     const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
-
     const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
       expiresIn: "24h",
     });
@@ -140,7 +135,6 @@ export class AuthService {
 
   static async createChallenge(
     userId: string,
-    userEmail: string,
     path: string = "/verify-2fa",
   ): Promise<ChallengeResult> {
     const user = await prisma.user.findUnique({
@@ -148,16 +142,14 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new Error(
-        `[Double authentification] Utilisateur avec l'ID "${userId}" introuvable.`,
-      );
+      throw new Error(`Utilisateur avec l'ID "${userId}" introuvable.`);
     }
 
     const rawToken = crypto.randomBytes(32).toString("hex");
 
     const codeHash = crypto.createHash("sha256").update(rawToken).digest("hex");
 
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
     await prisma.twoFactorChallenge.create({
       data: {
@@ -168,21 +160,17 @@ export class AuthService {
     });
 
     const baseUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
-    const verificationUrl = `${baseUrl}/${path}?token=${rawToken}`;
+    const verificationUrl = `${baseUrl}${path}?token=${rawToken}`;
 
-    // Intégration de la queue de manière non bloquante pour la réponse http
     try {
       await verificationEmailQueue.add("send-verification-email", {
-        recipientEmail: userEmail,
+        recipientEmail: user.email,
         nom: user.lastName,
         prenom: user.firstName,
         tokenOrCode: verificationUrl,
       });
     } catch (queueError) {
-      console.error(
-        "[ AuthService ] Erreur lors de l'envoi du message dans la file d'attente BullMQ :",
-        queueError,
-      );
+      console.error("[ AuthService ] Erreur BullMQ :", queueError);
     }
 
     return { success: true };
@@ -195,15 +183,13 @@ export class AuthService {
       where: {
         codeHash: codeHash,
         usedAt: null,
-        expiresAt: {
-          // gt -> greater than -> expiresAt > new Date()
-          gt: new Date(),
-        },
+        // gt -> greater than -> expiresAt > new Date()
+        expiresAt: { gt: new Date() },
       },
     });
 
     if (!challenge) {
-      throw new Error("Lien de vérification invalide ou expiré.");
+      throw new Error("Lien de vérification invalide ou expiré ");
     }
 
     await prisma.twoFactorChallenge.update({
@@ -222,10 +208,7 @@ export class AuthService {
     };
   }
 
-  static async createCodeChallenge(
-    userId: string,
-    userEmail: string,
-  ): Promise<ChallengeResult> {
+  static async createCodeChallenge(userId: string): Promise<ChallengeResult> {
     const user = await prisma.user.findUnique({
       where: { id: userId },
     });
@@ -246,15 +229,16 @@ export class AuthService {
       },
     });
 
+    // Intégration de la queue de manière non bloquante pour la réponse http
     try {
       await verificationEmailQueue.add("send-verification-email", {
-        recipientEmail: userEmail,
+        recipientEmail: user.email,
         nom: user.lastName,
         prenom: user.firstName,
         tokenOrCode: otpCode,
       });
     } catch (queueError) {
-      console.error("[ AuthService ] Erreur d'envoi OTP BullMQ :", queueError);
+      console.error("[ AuthService ] Erreur BullMQ :", queueError);
     }
 
     return { success: true };
@@ -331,14 +315,12 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    // Réduire la surface d'attaque en ne permettant pas de savoir si le mail est deja sur le site
     if (!existingUser) {
       return { success: true };
     }
 
     return await AuthService.createChallenge(
       existingUser.id,
-      normalizedEmail,
       "/reset-password",
     );
   }

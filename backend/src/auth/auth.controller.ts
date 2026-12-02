@@ -61,26 +61,26 @@ export class AuthController {
       if (result.requires2FA) {
         return response.status(200).json({
           message:
-            "Un lien ou code de vérification vous a été envoyé par email",
+            "Un lien ou code de vérification vous a été envoyé par email ",
           ...result,
         });
       }
 
       return response.status(200).json({
-        message: "Connexion réussie",
+        message: "Connexion réussie ",
         ...result,
       });
     } catch (error: any) {
       if (error.message === "INVALID_CREDENTIALS") {
         return response.status(401).json({
-          error: "Email ou mot de passe incorrect",
+          error: "Email ou mot de passe incorrect ",
         });
       }
 
       if (error.message === "EMAIL_NOT_VERIFIED") {
         return response.status(403).json({
           error:
-            "Veuillez vérifier votre adresse email avant de vous connecter",
+            "Veuillez vérifier votre adresse email avant de vous connecter ",
         });
       }
 
@@ -129,30 +129,34 @@ export class AuthController {
       });
     } catch (error: any) {
       if (error.message === "USER_NOT_FOUND") {
-        return res.status(404).json({ error: "Utilisateur non trouvé" });
+        return res.status(404).json({ error: "Utilisateur non trouvé " });
       }
       return next(error);
     }
   }
 
-  static async verifyTwoFactorHandler(request: Request, response: Response) {
+  static async verifyTwoFactorHandler(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) {
     try {
       const token = request.query.token as string;
 
       if (!token || typeof token !== "string") {
         return response
           .status(400)
-          .json({ error: "Le token de vérification valide est requis." });
+          .json({ error: "Le token de vérification valide est requis " });
       }
 
       const result = await AuthService.verifyChallenge(token);
 
       return response.status(200).json({
-        message: "Double authentification validée avec succès.",
+        message: "Vérification effectuée avec succès ",
         ...result,
       });
     } catch (error: any) {
-      return response.status(400).json({ error: error.message });
+      return next(error);
     }
   }
 
@@ -167,40 +171,42 @@ export class AuthController {
       if (!userId || typeof code !== "string" || code.length !== 6) {
         return response
           .status(400)
-          .json({ error: "Code à 6 chiffres requis." });
+          .json({ error: "Code à 6 chiffres requis " });
       }
 
       const result = await AuthService.verifyCodeChallenge(userId, code);
 
       return response.status(200).json({
-        message: "2FA réussie avec succès",
+        message: "Authentification 2FA réussie ",
         ...result,
       });
     } catch (error: any) {
-      return response.status(400).json({ error: error.message });
+      return next(error);
     }
   }
 
-  static async requestTwoFactorHandler(request: Request, response: Response) {
+  static async requestTwoFactorHandler(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) {
     try {
-      const userId = request.body.userId;
+      const { userId } = request.body;
 
-      const email = request.body.email;
-
-      if (!userId || !email) {
+      if (!userId || typeof userId !== "string") {
         return response
           .status(400)
-          .json({ error: "L'email ou le userId nest pas présent." });
+          .json({ error: "L'identifiant utilisateur est requis " });
       }
 
-      const result = await AuthService.createChallenge(userId, email);
+      const result = await AuthService.createChallenge(userId);
 
-      return response.status(201).json({
-        message: "Double authentification crée avec succès !",
+      return response.status(200).json({
+        message: "Un nouveau lien de vérification a été envoyé par email ",
         ...result,
       });
     } catch (error: any) {
-      return response.status(500).json({ error: error.message });
+      return next(error);
     }
   }
 
@@ -215,20 +221,15 @@ export class AuthController {
       if (!userId || typeof userId !== "string") {
         return response
           .status(400)
-          .json({ error: "L'identifiant utilisateur est requis." });
+          .json({ error: "L'identifiant utilisateur est requis " });
       }
 
-      const user = await AuthService.getMe(userId);
-
-      await AuthService.createCodeChallenge(userId, user.email);
+      await AuthService.createCodeChallenge(userId);
 
       return response.status(200).json({
         message: "Un nouveau code de vérification a été envoyé par email ",
       });
     } catch (error: any) {
-      if (error.message === "USER_NOT_FOUND") {
-        return response.status(404).json({ error: "Utilisateur non trouvé " });
-      }
       return next(error);
     }
   }
