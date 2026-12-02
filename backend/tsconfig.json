@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "prisma7.config.ts", "src/schemas/auth.schema.js"]
+  "include": ["src/**/*.ts", "prisma7.config.ts", "src/schemas/auth.schema.js", "src/server.ts"]
 }
