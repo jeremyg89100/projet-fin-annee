@@ -1,0 +1,71 @@
+.verification { margin-top: 24px; }
+
+.verification__carte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 30px clamp(18px, 5vw, 32px) 28px;
+  text-align: center;
+}
+
+.verification__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border: 2px solid var(--cuivre);
+  border-radius: 50%;
+  background: var(--surface-haute);
+}
+
+.verification__texte {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--creme);
+}
+
+.verification__email {
+  color: var(--cuivre-clair);
+  overflow-wrap: anywhere;
+}
+
+.verification__aide {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--texte-doux);
+}
+
+.verification__renvoi {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.verification__erreur,
+.verification__succes {
+  margin: 0;
+  font-size: 14px;
+}
+.verification__erreur { color: #e07a5f; }
+.verification__succes { color: var(--vert-de-gris); }
+
+.verification__carte .separateur { width: 100%; }
+
+.verification .bouton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (min-width: 1024px) {
+  .verification { margin-top: 40px; }
+  .verification__carte {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 40px 44px 36px;
+  }
+}
