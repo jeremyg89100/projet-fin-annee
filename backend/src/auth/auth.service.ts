@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { prisma } from "../lib/prisma.js";
 import { sendVerificationEmail } from "../services/email.service.js";
+import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
+import argon2 from "argon2";
 
 export interface ChallengeResult {
   success: boolean;
@@ -8,7 +10,51 @@ export interface ChallengeResult {
   userId?: string;
 }
 
+export interface RegisterParams {
+  email: string;
+  firstName: string;
+  lastName: string;
+  password: string;
+}
+
 export class AuthService {
+  static async register(data: RegisterParams) {
+    const normalizedEmail = data.email.trim().toLowerCase();
+
+    const existingUser = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: { id: true },
+    });
+
+    if (existingUser) {
+      throw new Error("Un compte existe déjà avec cette adresse email");
+    }
+
+    const hashedPassword = await argon2.hash(data.password);
+
+    const createdUser = await prisma.user.create({
+      data: {
+        email: normalizedEmail,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        passwordHash: hashedPassword,
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        role: true,
+        isEmailVerified: true,
+        createdAt: true,
+      },
+    });
+
+    await AuthService.createChallenge(createdUser.id, createdUser.email);
+
+    return createdUser;
+  }
+
   static async createChallenge(
     userId: string,
     userEmail: string,
