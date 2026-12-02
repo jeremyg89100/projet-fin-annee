@@ -23,3 +23,11 @@ export async function simulateRegister(payload: RegisterFormPayload): Promise<vo
     throw new Error('Une erreur est survenue, réessaie plus tard.');
   }
 }
+
+export async function simulateResendMail(email: string): Promise<void> {
+  await wait(1000);
+
+  if (email === 'erreur@serveur.fr') {
+    throw new Error("Impossible de renvoyer le mail pour l'instant.");
+  }
+}

@@ -19,6 +19,7 @@ import AdminCommandes from './pages/AdminCommandes';
 import './styles/commun.css';
 import './styles/accueil.css';
 import './styles/FrontAuthTest.css';
+import VerificationEmail from './pages/VerificationEmail';
 
 // Durée du changement de page (échange au milieu du fondu, fin de l'overlay à 480ms)
 const SWAP_DELAY_MS = 220;
@@ -102,6 +103,7 @@ function App() {
                 />
               }
             />
+            <Route path="/verification" element={<VerificationEmail />} />
             <Route path="/produits" element={<Produits />} />
             <Route path="/produit" element={<ProduitDetail />} />
             <Route path="/panier" element={<Panier />} />
