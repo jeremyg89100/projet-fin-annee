@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { simulateResendMail } from '../services/authSimulation';
+import { resend2FA } from '../services/authService';
 import '../styles/verification-email.css';
 
 const RESEND_COOLDOWN_S = 30;
@@ -24,17 +24,26 @@ export default function VerificationEmail() {
   const handleResend = async () => {
     if (isResending || cooldown > 0) return;
 
+    if (!email) {
+      setResendError('Adresse email introuvable.');
+      return;
+    }
+
     setIsResending(true);
     setResendMessage(null);
     setResendError(null);
 
     try {
-      // TODO BACKEND : remplacer par l'appel POST /resend-mail
-      await simulateResendMail(email);
+      await resend2FA({ email });
+
       setResendMessage(`Un nouveau mail a été envoyé à ${email}.`);
       setCooldown(RESEND_COOLDOWN_S);
     } catch (error) {
-      setResendError(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+      setResendError(
+        error instanceof Error
+          ? error.message
+          : 'Erreur réseau, réessaie plus tard.'
+      );
     } finally {
       setIsResending(false);
     }

@@ -1,13 +1,20 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: true, // écoute sur 0.0.0.0 (obligatoire dans Docker)
+    host: true,
+    port: 5174,
+    strictPort: true,
     watch: {
       usePolling: process.env.WATCH_POLLING === 'true',
+    },
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+      },
     },
   },
 })
