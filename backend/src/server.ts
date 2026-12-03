@@ -3,6 +3,7 @@ import express from "express";
 import { verifyEmailTransporter } from "./lib/mailer.js";
 import { startVerificationEmailWorker } from "./queues/checkEmail.queue.js";
 import authRouter from "./auth/auth.routes.js";
+import userRouter from "./user/user.routes.js";
 import { app } from "./app.js";
 
 const port = Number(process.env.PORT) || 3000;
@@ -15,7 +16,8 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/api/v1/auth", authRouter);
+app.use("/api/v1", authRouter);
+app.use("/api/v1", userRouter);
 
 // Test de fonctionnement au lancement
 async function startServer(): Promise<void> {
