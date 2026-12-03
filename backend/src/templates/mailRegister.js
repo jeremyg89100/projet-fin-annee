@@ -31,7 +31,7 @@ export function buildMailRegisterHtml({ nom, prenom, tokenOrCode }) {
               Vérifier mon e-mail
             </a>
             <p style="color: #999999; font-size: 12px; margin-top: 30px;">
-              If the button doesn't work, copy and paste this link into your browser:<br>
+              Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur ::<br>
               <a href="${verificationLink}" style="color: #4f46e5;">${verificationLink}</a>
             </p>
           </td>
