@@ -38,5 +38,5 @@ app.use("api/v1/admin", adminRouter);
 
 //Routes products et productId
 app.use("api/v1/products", productRouter);
-// Routes utilisateur -> GET /api/v1/dashboard
-app.use("/api/v1", userRouter);
+
+app.use("/api/v1/users", userRouter);
