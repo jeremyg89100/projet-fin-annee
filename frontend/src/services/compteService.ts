@@ -1,6 +1,8 @@
 import { API_BASE_URL } from './apiConfig';
+import { authHeaders, clearToken } from './session';
 
 const ROUTE_DASHBOARD = '/dashboard';
+const ROUTE_ME = '/auth/me';
 const ROUTE_MODIFIER_EMAIL = '/auth/update-email';
 const ROUTE_MODIFIER_MOT_DE_PASSE = '/auth/update-password';
 const ROUTE_A2F = '/auth/toggle-2fa';
@@ -31,11 +33,12 @@ export class NonVerifieError extends Error {
 
 async function requete(chemin: string, options: RequestInit = {}): Promise<Response> {
   try {
-    return await fetch(`${API_BASE_URL}${chemin}`, {
-      credentials: 'include',
+    const res = await fetch(`${API_BASE_URL}${chemin}`, {
       ...options,
-      headers: { 'Content-Type': 'application/json', ...options.headers },
+      headers: { 'Content-Type': 'application/json', ...authHeaders(), ...options.headers },
     });
+    if (res.status === 401) clearToken();
+    return res;
   } catch {
     throw new Error('Impossible de joindre le serveur, réessaie plus tard.');
   }
@@ -53,17 +56,21 @@ async function lireMessage(res: Response, defaut: string): Promise<string> {
 export async function getDashboard(): Promise<Profil> {
   const res = await requete(ROUTE_DASHBOARD, { method: 'GET' });
   const data = await res.json().catch(() => ({}));
-  const utilisateur = data.user ?? data.data?.user ?? data.data ?? data;
 
   if (res.status === 401) throw new NonConnecteError();
-  if (res.status === 403 || utilisateur.isVerified === false) throw new NonVerifieError(utilisateur.email);
-  if (!res.ok) throw new Error(data.message ?? `Impossible de charger ton compte (erreur ${res.status}).`);
+  if (!res.ok) throw new Error(data.message ?? data.error ?? `Impossible de charger ton compte (erreur ${res.status}).`);
+
+  const resMe = await requete(ROUTE_ME, { method: 'GET' });
+  const dataMe = await resMe.json().catch(() => ({}));
+  const utilisateur = resMe.ok ? (dataMe.user ?? {}) : {};
+
+  if (utilisateur.isEmailVerified === false) throw new NonVerifieError(data.mail ?? utilisateur.email);
 
   return {
-    nom: utilisateur.nom ?? utilisateur.lastName ?? '',
-    prenom: utilisateur.prenom ?? utilisateur.firstName ?? '',
-    email: utilisateur.email ?? '',
-    a2fActive: Boolean(utilisateur.twoFactorEnabled ?? utilisateur.is2faEnabled ?? utilisateur.a2fActive ?? false),
+    nom: data.nom ?? utilisateur.lastName ?? '',
+    prenom: data.prenom ?? utilisateur.firstName ?? '',
+    email: data.mail ?? utilisateur.email ?? '',
+    a2fActive: Boolean(utilisateur.is2FA),
   };
 }
 

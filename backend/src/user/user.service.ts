@@ -1,20 +1,152 @@
-import { prisma } from '../lib/prisma.js';
+import argon2 from "argon2";
+import { prisma } from "../lib/prisma.js";
+import {
+  DeleteAccountDto,
+  Toggle2FaDto,
+  UpdatePasswordDto,
+  UpdateProfileDto,
+} from "../schemas/user.schema.js";
 
-export interface UserProfileData {
-  email: string;
-  firstName: string;
-  lastName: string;
+interface ValidateUserOptions {
+  requirePasswordHash?: boolean;
 }
 
 export class UserService {
-  async findUserProfileById(authenticatedUserId: string): Promise<UserProfileData | null> {
-    return prisma.user.findUnique({
-      where: { id: authenticatedUserId },
+  private static async getValidUser(
+    userId: string,
+    options: ValidateUserOptions = {},
+  ) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user || user.deletedAt !== null) {
+      throw { status: 404, message: "Utilisateur introuvable." };
+    }
+
+    if (user.isBanned) {
+      throw { status: 403, message: "Votre compte est banni." };
+    }
+
+    if (options.requirePasswordHash && !user.passwordHash) {
+      throw {
+        status: 400,
+        message: "Ce compte ne possède pas de mot de passe.",
+      };
+    }
+
+    return user;
+  }
+
+  static async getProfile(userId: string) {
+    const user = await this.getValidUser(userId);
+    const { passwordHash, ...safeUser } = user;
+    return safeUser;
+  }
+
+  static async updateProfile(userId: string, dto: UpdateProfileDto) {
+    await this.getValidUser(userId);
+
+    return await prisma.user.update({
+      where: { id: userId },
+      data: dto,
+      omit: { passwordHash: true },
+    });
+  }
+
+  static async updatePassword(userId: string, dto: UpdatePasswordDto) {
+    const user = await this.getValidUser(userId, {
+      requirePasswordHash: true,
+    });
+
+    const isPasswordValid = await argon2.verify(
+      user.passwordHash!,
+      dto.oldPassword,
+    );
+
+    if (!isPasswordValid) {
+      throw { status: 400, message: "L’ancien mot de passe est incorrect." };
+    }
+
+    const newPasswordHash = await argon2.hash(dto.newPassword);
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: newPasswordHash },
+    });
+
+    return { message: "Mot de passe mis à jour avec succès." };
+  }
+
+  static async toggle2fa(userId: string, dto: Toggle2FaDto) {
+    const user = await this.getValidUser(userId, {
+      requirePasswordHash: true,
+    });
+
+    const isPasswordValid = await argon2.verify(
+      user.passwordHash!,
+      dto.password,
+    );
+
+    if (!isPasswordValid) {
+      throw { status: 400, message: "Mot de passe incorrect." };
+    }
+
+    const COOLDOWN_MS = 15 * 60 * 1000;
+
+    if (user.last2FAChangedAt) {
+      const timePassed = Date.now() - user.last2FAChangedAt.getTime();
+
+      if (timePassed < COOLDOWN_MS) {
+        const remainingMinutes = Math.ceil((COOLDOWN_MS - timePassed) / 60000);
+        throw {
+          status: 429,
+          message: `Veuillez attendre ${remainingMinutes} minutes avant de pouvoir modifier la double authentification à nouveau.`,
+        };
+      }
+    }
+
+    const new2FAState = !user.is2FA;
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        is2FA: new2FAState,
+        last2FAChangedAt: new Date(),
+      },
       select: {
-        email: true,
-        firstName: true,
-        lastName: true,
+        is2FA: true,
+        last2FAChangedAt: true,
       },
     });
+
+    return {
+      message: new2FAState
+        ? "2FA activée avec succès."
+        : "2FA désactivée avec succès.",
+      is2FA: updatedUser.is2FA,
+    };
+  }
+
+  static async remove(userId: string, dto: DeleteAccountDto) {
+    const user = await this.getValidUser(userId, {
+      requirePasswordHash: true,
+    });
+
+    const isPasswordValid = await argon2.verify(
+      user.passwordHash!,
+      dto.password,
+    );
+
+    if (!isPasswordValid) {
+      throw { status: 400, message: "Mot de passe incorrect." };
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { deletedAt: new Date() },
+    });
+
+    return { message: "Compte supprimé avec succès !" };
   }
 }

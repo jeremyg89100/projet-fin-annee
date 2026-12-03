@@ -7,6 +7,17 @@ import type {
 } from '../types/auth.types';
 
 import { API_BASE_URL } from './apiConfig';
+import { authHeaders } from './session';
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 interface ApiErrorPayload {
   message?: string;
@@ -33,6 +44,7 @@ async function authRequest<TResponse = unknown>(
       credentials: 'include',
       headers: {
         Accept: 'application/json',
+        ...authHeaders(),
         ...(payload !== undefined && {
           'Content-Type': 'application/json',
         }),
@@ -52,11 +64,12 @@ async function authRequest<TResponse = unknown>(
     if (!response.ok) {
       const errorData = (data ?? {}) as ApiErrorPayload;
 
-      throw new Error(
+      throw new ApiError(
         errorData.message ??
           errorData.error ??
           statusMessages[response.status] ??
-          `Erreur serveur (${response.status}).`
+          `Erreur serveur (${response.status}).`,
+        response.status
       );
     }
 
@@ -121,13 +134,26 @@ export function verify2FA(
 }
 
 // VÉRIFICATION DU CODE 2FA
-export function verify2FACode(payload: { code: string }): Promise<unknown> {
-  return authRequest('/verify-2fa-code', 'POST', payload);
+export function verify2FACode(payload: {
+  userId: string;
+  code: string;
+}): Promise<{ token?: string; userId?: string }> {
+  return authRequest('/verify-2fa-code', 'POST', payload, {
+    400: 'Code à 6 chiffres requis.',
+    500: 'Code incorrect ou expiré.',
+  });
 }
 
 // RENVOI DU CODE 2FA
-export function resend2FA(): Promise<unknown> {
-  return authRequest('/resend-2fa-code', 'POST');
+export function resend2FA(payload: { userId: string }): Promise<unknown> {
+  return authRequest('/resend-2fa-code', 'POST', payload);
+}
+
+// RENVOI DU LIEN DE VÉRIFICATION DU MAIL
+export function resendVerificationLink(payload: {
+  userId: string;
+}): Promise<unknown> {
+  return authRequest('/resend-2fa', 'POST', payload);
 }
 
 export function resendVerificationEmail(
