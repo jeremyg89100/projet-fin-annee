@@ -1,14 +1,9 @@
-import { Router } from 'express';
-import type { Request, Response } from 'express';
-import { UserController } from './user.controller.js';
-import { UserService } from './user.service.js';
+import { Router } from "express";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { UserController } from "./user.controller.js";
 
 const userRouter = Router();
-const userService = new UserService();
-const userController = new UserController(userService);
 
-userRouter.get('/dashboard', (req: Request, res: Response) => {
-  return userController.getDashboard(req, res);
-});
+userRouter.get("/me", authMiddleware, UserController.getProfileHandler);
 
 export default userRouter;

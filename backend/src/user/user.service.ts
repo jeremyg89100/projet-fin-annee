@@ -1,20 +1,16 @@
-import { prisma } from '../lib/prisma.js';
-
-export interface UserProfileData {
-  email: string;
-  firstName: string;
-  lastName: string;
-}
+import { prisma } from "../lib/prisma.js";
 
 export class UserService {
-  async findUserProfileById(authenticatedUserId: string): Promise<UserProfileData | null> {
-    return prisma.user.findUnique({
-      where: { id: authenticatedUserId },
-      select: {
-        email: true,
-        firstName: true,
-        lastName: true,
-      },
+  static async getProfile(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      omit: { passwordHash: true },
     });
+
+    if (!user) {
+      throw { status: 404, message: "Utilisateur introuvable." };
+    }
+
+    return user;
   }
 }
