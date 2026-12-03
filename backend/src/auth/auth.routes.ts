@@ -16,6 +16,12 @@ router.post(
   AuthController.requestTwoFactorHandler,
 );
 
+router.post(
+  "/resend-verification-email",
+  resendCodeLimiter,
+  AuthController.resendVerificationEmailHandler,
+);
+
 router.post("/login", loginLimiter, AuthController.loginHandler);
 router.post("/verify-2fa-code", AuthController.verifyCodeHandler);
 router.post(

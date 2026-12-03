@@ -1,9 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom'; 
-// TODO BACKEND : réactiver l'import quand l'endpoint POST /registerForm est prêt
-// import { submitRegisterForm } from '../services/authService';
-import { simulateRegister } from '../services/authSimulation';
+import { submitRegisterForm } from '../services/authService';
 import type { RegisterFormPayload, RegisterFormValues } from '../types/auth.types';
 
 
@@ -90,13 +88,17 @@ export function RegisterForm({ onNavigateToLogin }: RegisterFormProps) {
     setServerError(null);
 
     try {
-      // TODO BACKEND : remplacer la simulation par l'appel POST /registerForm
-      // await submitRegisterForm(payload);
-      await simulateRegister(payload);
-            sessionStorage.setItem('pendingEmail', payload.email);
-      navigate('/verification', { state: { email: payload.email } });
+      await submitRegisterForm(payload);
+
+      navigate('/verification-email', {
+        state: { email: payload.email },
+      });
     } catch (error) {
-      setServerError(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+      setServerError(
+        error instanceof Error
+          ? error.message
+          : 'Erreur réseau, réessaie plus tard.'
+      );
     } finally {
       setIsSubmitting(false);
     }
