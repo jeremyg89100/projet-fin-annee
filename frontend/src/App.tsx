@@ -112,6 +112,9 @@ function App() {
               }
             />
             <Route path="/verification" element={<VerificationEmail />} />
+            <Route path="/code-a2f" element={<CodeA2F />} />
+            <Route path="/compte" element={<MonCompte />} />
+            <Route path="/dashboard" element={<MonCompte />} />
             <Route path="/verify-2fa" element={<VerificationEmail />} />
             <Route path="/code-a2f" element={<CodeA2F />} />
             <Route path="/compte" element={<MonCompte />} />
