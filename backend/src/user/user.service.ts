@@ -1,6 +1,7 @@
 import argon2 from "argon2";
 import { prisma } from "../lib/prisma.js";
 import {
+  DeleteAccountDto,
   Toggle2FaDto,
   UpdatePasswordDto,
   UpdateProfileDto,
@@ -93,7 +94,6 @@ export class UserService {
       };
     }
 
-    // 1. Vérification du mot de passe
     const isPasswordValid = await argon2.verify(
       user.passwordHash,
       dto.password,
@@ -136,5 +136,42 @@ export class UserService {
         : "2FA désactivée avec succès.",
       is2FA: updatedUser.is2FA,
     };
+  }
+
+  static async remove(userId: string, dto: DeleteAccountDto) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user || user.deletedAt !== null) {
+      throw { status: 404, message: "Utilisateur introuvable." };
+    }
+
+    if (user.isBanned) {
+      throw { status: 403, message: "Votre compte est banni." };
+    }
+
+    if (!user.passwordHash) {
+      throw {
+        status: 400,
+        message: "Ce compte ne possède pas de mot de passe.",
+      };
+    }
+
+    const isPasswordValid = await argon2.verify(
+      user.passwordHash,
+      dto.password,
+    );
+
+    if (!isPasswordValid) {
+      throw { status: 400, message: "Mot de passe incorrect." };
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { deletedAt: new Date() },
+    });
+
+    return { message: "Compte supprimé avec succès !" };
   }
 }

@@ -40,3 +40,11 @@ export const toggle2FaSchema = z.object({
 });
 
 export type Toggle2FaDto = z.infer<typeof toggle2FaSchema>;
+
+export const deleteAccountSchema = z.object({
+  password: z
+    .string()
+    .min(1, "Le mot de passe est requis pour supprimer le compte."),
+});
+
+export type DeleteAccountDto = z.infer<typeof deleteAccountSchema>;
