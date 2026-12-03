@@ -5,5 +5,6 @@ import { UserController } from "./user.controller.js";
 const userRouter = Router();
 
 userRouter.get("/me", authMiddleware, UserController.getProfileHandler);
+userRouter.patch("/me", authMiddleware, UserController.updateProfileHandler);
 
 export default userRouter;
