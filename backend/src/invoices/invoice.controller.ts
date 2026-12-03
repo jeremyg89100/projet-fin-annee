@@ -12,8 +12,8 @@ const userIdParamSchema = z.object({
 });
 
 const downloadParamsSchema = z.object({
-  userId: z.uuid("userId doit être un UUID Vvalide"),
-  invoiceId: z.uuid("invoiceId doit être une UUID valide"),
+  userId: z.uuid("userId doit être un UUID valide"),
+  invoiceId: z.uuid("invoiceId doit être un UUID valide"),
 });
 
 export async function getUserInvoicesController(

@@ -30,57 +30,275 @@ function buildInvoicePdfBuffer(params: {
   status: string;
 }): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: "A4", margin: 50 });
+    const doc = new PDFDocument({ size: "A4", margin: 45 });
     const chunks: Buffer[] = [];
 
     doc.on("data", (chunk: Buffer) => chunks.push(chunk));
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
 
-    doc.fontSize(20).text("LA COLONIE");
-    doc.fontSize(10).text("Le Refuge");
-    doc.moveDown();
+    const colors = {
+      dark: "#15191b",
+      darkAlt: "#1f2629",
+      copper: "#c88956",
+      copperLight: "#e4aa7a",
+      cream: "#faf6f0",
+      border: "#dfd4c5",
+      text: "#1d1a18",
+      muted: "#6b635b",
+      paidBg: "#1f4d36",
+    };
 
-    doc.fontSize(15).text(`Facture n° ${params.invoiceNumber}`);
+    const pageWidth = doc.page.width; // 595.28 pt sur A4
+    const margin = 45;
+    const contentWidth = pageWidth - margin * 2;
+    const formatMoney = (val: number) => `${val.toFixed(2)} ${params.currency}`;
+
+    // BANDEAU D'EN-TÊTE
+    doc.rect(0, 0, pageWidth, 115).fill(colors.dark);
+    doc.rect(0, 115, pageWidth, 4).fill(colors.copper);
+
+    // Marque à gauche
     doc
+      .fillColor("#f5efe6")
+      .font("Helvetica-Bold")
+      .fontSize(24)
+      .text("LA COLONIE", margin, 30);
+    doc
+      .fillColor(colors.copperLight)
+      .font("Helvetica")
       .fontSize(10)
-      .text(`Date d'émission : ${params.issuedAt.toLocaleDateString("fr-FR")}`);
-    doc.text(`Statut : ${params.status}`);
-    doc.text(`Client : ${params.customerName} (${params.customerEmail})`);
-    doc.moveDown();
-
-    doc.fontSize(12).text("Détail de la commande :", { underline: true });
-    doc.moveDown(0.5);
-
-    for (const item of params.items) {
-      const lineTotal = Number(item.unitPrice) * item.quantity;
-      doc
-        .fontSize(10)
-        .text(
-          `-${item.productName} x${item.quantity} (${Number(item.unitPrice).toFixed(2)} ${params.currency}) = ${lineTotal.toFixed(2)} ${params.currency}`,
-        );
-    }
-
-    doc.moveDown();
+      .text("LE DERNIER REFUGE — CENDRES & VAPEUR", margin, 60);
     doc
-      .fontSize(10)
-      .text(
-        `Sous-total : ${params.subtotalAmount.toFixed(2)} ${params.currency}`,
-      );
-    if (params.discountAmount > 0) {
-      doc.text(
-        `Remise appliquée : -${params.discountAmount.toFixed(2)} ${params.currency}`,
-      );
-    }
+      .fillColor("#b8afa4")
+      .fontSize(9)
+      .text("Comptoir de la Zone Franche · Secteur Rouille", margin, 78);
+
+    // Titre FACTURE + badge statut à droite
     doc
+      .fillColor(colors.copperLight)
+      .font("Helvetica-Bold")
+      .fontSize(22)
+      .text("FACTURE", margin, 26, { width: contentWidth, align: "right" });
+    doc
+      .fillColor("#f5efe6")
+      .font("Helvetica-Bold")
       .fontSize(11)
-      .text(`Prix HT : ${params.amountHT.toFixed(2)} ${params.currency}`);
-    doc.text(
-      `TVA (20%) : ${(params.amountTTC - params.amountHT).toFixed(2)} ${params.currency}`,
-    );
+      .text(`N° ${params.invoiceNumber}`, margin, 54, {
+        width: contentWidth,
+        align: "right",
+      });
     doc
+      .fillColor("#c7bdb0")
+      .font("Helvetica")
+      .fontSize(9)
+      .text(
+        `Émise le ${params.issuedAt.toLocaleDateString("fr-FR")}`,
+        margin,
+        71,
+        { width: contentWidth, align: "right" },
+      );
+
+    // Badge statut PAYÉE
+    const badgeLabel = params.status === "PAID" ? "PAYÉE" : params.status;
+    doc.roundedRect(pageWidth - margin - 78, 88, 78, 18, 4).fill(colors.paidBg);
+    doc
+      .fillColor("#ffffff")
+      .font("Helvetica-Bold")
+      .fontSize(8.5)
+      .text(badgeLabel, pageWidth - margin - 78, 93, {
+        width: 78,
+        align: "center",
+      });
+
+    //  BLOCS ÉMETTEUR / CLIENT
+    const infoTop = 142;
+
+    // Émetteur (gauche)
+    doc
+      .fillColor(colors.copper)
+      .font("Helvetica-Bold")
+      .fontSize(9)
+      .text("ÉMETTEUR", margin, infoTop);
+    doc
+      .fillColor(colors.text)
+      .font("Helvetica-Bold")
+      .fontSize(11)
+      .text("La Colonie — Comptoir Commercial", margin, infoTop + 16);
+    doc
+      .fillColor(colors.muted)
+      .font("Helvetica")
+      .fontSize(9.5)
+      .text("Zone Franche, Secteur Rouille", margin, infoTop + 32)
+      .text("contact@lacolonie.fr", margin, infoTop + 46)
+      .text("TVA applicable : 20 %", margin, infoTop + 60);
+
+    // Client (encadré à droite)
+    const clientBoxX = margin + contentWidth * 0.52;
+    const clientBoxW = contentWidth * 0.48;
+    doc
+      .roundedRect(clientBoxX, infoTop - 6, clientBoxW, 84, 6)
+      .fillAndStroke(colors.cream, colors.copper);
+
+    doc
+      .fillColor(colors.copper)
+      .font("Helvetica-Bold")
+      .fontSize(9)
+      .text("FACTURÉ À", clientBoxX + 14, infoTop + 4);
+    doc
+      .fillColor(colors.text)
+      .font("Helvetica-Bold")
+      .fontSize(11.5)
+      .text(params.customerName, clientBoxX + 14, infoTop + 20, {
+        width: clientBoxW - 28,
+      });
+    doc
+      .fillColor(colors.muted)
+      .font("Helvetica")
+      .fontSize(9.5)
+      .text(params.customerEmail, clientBoxX + 14, infoTop + 38, {
+        width: clientBoxW - 28,
+      })
+      .text(
+        "Règlement : Carte bancaire (Stripe)",
+        clientBoxX + 14,
+        infoTop + 54,
+        {
+          width: clientBoxW - 28,
+        },
+      );
+
+    //  TABLEAU DES ARTICLES
+    const tableTop = 255;
+    const colArticle = margin + 12;
+    const colQty = margin + 275;
+    const colUnit = margin + 335;
+    const colTotal = margin + 420;
+
+    // En-tête du tableau
+    doc.roundedRect(margin, tableTop, contentWidth, 28, 4).fill(colors.darkAlt);
+    doc.fillColor("#f5efe6").font("Helvetica-Bold").fontSize(9.5);
+    doc.text("ARTICLE", colArticle, tableTop + 9);
+    doc.text("QTÉ", colQty, tableTop + 9, { width: 45, align: "center" });
+    doc.text("PRIX UNIT.", colUnit, tableTop + 9, {
+      width: 75,
+      align: "right",
+    });
+    doc.text("TOTAL", colTotal, tableTop + 9, { width: 75, align: "right" });
+
+    // Lignes du tableau
+    let rowY = tableTop + 28;
+    params.items.forEach((item, index) => {
+      const rowHeight = 28;
+      const lineTotal = Number(item.unitPrice) * item.quantity;
+
+      if (index % 2 === 1) {
+        doc.rect(margin, rowY, contentWidth, rowHeight).fill(colors.cream);
+      }
+
+      doc
+        .moveTo(margin, rowY + rowHeight)
+        .lineTo(margin + contentWidth, rowY + rowHeight)
+        .strokeColor(colors.border)
+        .lineWidth(0.75)
+        .stroke();
+
+      doc.fillColor(colors.text).font("Helvetica").fontSize(10);
+      doc.text(item.productName, colArticle, rowY + 9, { width: 255 });
+      doc.text(String(item.quantity), colQty, rowY + 9, {
+        width: 45,
+        align: "center",
+      });
+      doc.text(formatMoney(Number(item.unitPrice)), colUnit, rowY + 9, {
+        width: 75,
+        align: "right",
+      });
+      doc
+        .font("Helvetica-Bold")
+        .text(formatMoney(lineTotal), colTotal, rowY + 9, {
+          width: 75,
+          align: "right",
+        });
+
+      rowY += rowHeight;
+    });
+
+    //  RÉCAPITULATIF FINANCIER
+    const summaryX = margin + contentWidth - 225;
+    const summaryW = 225;
+    let sumY = rowY + 24;
+
+    const drawSummaryRow = (label: string, value: string, isAccent = false) => {
+      doc
+        .fillColor(isAccent ? colors.copper : colors.muted)
+        .font("Helvetica")
+        .fontSize(10)
+        .text(label, summaryX, sumY, { width: 120 });
+      doc
+        .fillColor(isAccent ? colors.copper : colors.text)
+        .font("Helvetica-Bold")
+        .fontSize(10)
+        .text(value, summaryX + 120, sumY, { width: 105, align: "right" });
+      sumY += 20;
+    };
+
+    drawSummaryRow("Sous-total", formatMoney(params.subtotalAmount));
+    if (params.discountAmount > 0) {
+      drawSummaryRow(
+        "Remise appliquée",
+        `-${formatMoney(params.discountAmount)}`,
+        true,
+      );
+    }
+    drawSummaryRow("Total HT", formatMoney(params.amountHT));
+    drawSummaryRow(
+      "TVA (20 %)",
+      formatMoney(params.amountTTC - params.amountHT),
+    );
+
+    // Bandeau final TOTAL TTC
+    sumY += 6;
+    doc
+      .roundedRect(summaryX - 10, sumY - 6, summaryW + 16, 32, 5)
+      .fill(colors.dark);
+    doc
+      .fillColor("#f5efe6")
+      .font("Helvetica-Bold")
+      .fontSize(11)
+      .text("TOTAL TTC", summaryX, sumY + 4, { width: 110 });
+    doc
+      .fillColor(colors.copperLight)
+      .font("Helvetica-Bold")
       .fontSize(13)
-      .text(`Total TTC : ${params.amountTTC.toFixed(2)} ${params.currency}`);
+      .text(formatMoney(params.amountTTC), summaryX + 110, sumY + 3, {
+        width: 115,
+        align: "right",
+      });
+
+    //  PIED DE PAGE
+    const footerY = doc.page.height - 85;
+    doc
+      .moveTo(margin, footerY)
+      .lineTo(margin + contentWidth, footerY)
+      .strokeColor(colors.copper)
+      .lineWidth(1)
+      .stroke();
+
+    doc
+      .fillColor(colors.muted)
+      .font("Helvetica")
+      .fontSize(8.5)
+      .text(
+        "Document officiel généré automatiquement — La Colonie (Le dernier refuge · Cendres & Vapeur).",
+        margin,
+        footerY + 12,
+        { width: contentWidth, align: "center", lineBreak: false },
+      )
+      .text("Merci pour votre confiance, survivant.", margin, footerY + 25, {
+        width: contentWidth,
+        align: "center",
+        lineBreak: false,
+      });
 
     doc.end();
   });
@@ -153,7 +371,7 @@ export async function getInvoiceDownload(
     customerEmail: order.customerEmail,
     items: order.items,
     subtotalAmount: Number(order.subtotalAmount),
-    discountAmount: Number(order.subtotalAmount),
+    discountAmount: Number(order.discountAmount),
     amountHT,
     amountTTC,
     currency: order.currency,
