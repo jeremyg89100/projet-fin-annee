@@ -4,8 +4,10 @@ import { listProducts, listUsers } from "./admin.controller.js";
 
 const router = Router();
 
-router.get('admin/users', requireAdmin, listUsers);
+router.use(requireAdmin)
 
-router.get('admin/products', requireAdmin, listProducts);
+router.get('users', listUsers);
+
+router.get('products', listProducts);
 
 export default router;

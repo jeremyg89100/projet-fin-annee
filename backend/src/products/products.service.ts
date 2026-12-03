@@ -27,3 +27,16 @@ export async function getProducts(page: number, limit: number) {
         totalPage: Math.ceil(total/limit),
     };
 }
+
+export async function getProductById(id: string) {
+    return prisma.product.findUnique({
+        where: { id },
+        select: {
+            name: true,
+            currentPrice: true,
+            imageUrl: true,
+            description: true,
+            stockQuantity: true,
+        },
+    });
+}
