@@ -1,0 +1,31 @@
+.deconnexion__erreur {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--rouille);
+  border-radius: var(--rayon);
+  background: rgba(181, 83, 47, 0.12);
+  color: #e07a5f;
+  font-size: 14px;
+}
+
+.menu-liste .deconnexion__menu {
+  padding: 12px 16px;
+  border: 0;
+  border-top: 1px solid var(--gris-ligne);
+  background: none;
+  color: var(--rouille);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menu-liste .deconnexion__menu:hover { background: var(--surface-haute); color: #e07a5f; }
+.menu-liste .deconnexion__menu:disabled { opacity: 0.6; cursor: wait; }
+.menu-liste .deconnexion__erreur {
+  margin: 8px;
+  font-size: 13px;
+  white-space: normal;
+}
+
+button.bouton:disabled { opacity: 0.6; cursor: wait; }
