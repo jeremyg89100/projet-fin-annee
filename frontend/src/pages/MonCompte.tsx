@@ -1,13 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import BoutonDeconnexion from '../components/BoutonDeconnexion';
 import {
-  demanderReinitialisation,
-  getMe,
+  changerA2F,
+  getDashboard,
+  modifierEmail,
+  modifierMotDePasse,
   NonConnecteError,
+  NonVerifieError,
   type Profil,
 } from '../services/compteService';
 import '../styles/mon-compte.css';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PASSWORD_MIN_LENGTH = 5;
+
+type MotsDePasse = { actuel: string; nouveau: string; confirmation: string };
+type ErreursMotsDePasse = Partial<Record<keyof MotsDePasse, string>>;
+
+const MDP_VIDE: MotsDePasse = { actuel: '', nouveau: '', confirmation: '' };
+
+function validerMotsDePasse(m: MotsDePasse): ErreursMotsDePasse {
+  const erreurs: ErreursMotsDePasse = {};
+  if (!m.actuel) erreurs.actuel = 'Le mot de passe actuel est obligatoire.';
+  if (!m.nouveau) erreurs.nouveau = 'Le nouveau mot de passe est obligatoire.';
+  else if (m.nouveau.length < PASSWORD_MIN_LENGTH)
+    erreurs.nouveau = `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`;
+  if (!m.confirmation) erreurs.confirmation = 'Confirme le nouveau mot de passe.';
+  else if (m.confirmation !== m.nouveau) erreurs.confirmation = 'Les deux mots de passe ne correspondent pas.';
+  return erreurs;
+}
 
 export default function MonCompte() {
   const navigate = useNavigate();
@@ -16,21 +38,39 @@ export default function MonCompte() {
   const [chargement, setChargement] = useState(true);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
 
-  const [envoiMail, setEnvoiMail] = useState(false);
-  const [messageMail, setMessageMail] = useState<string | null>(null);
-  const [erreurMail, setErreurMail] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [erreurEmail, setErreurEmail] = useState<string | null>(null);
+  const [envoiEmail, setEnvoiEmail] = useState(false);
+  const [messageEmail, setMessageEmail] = useState<string | null>(null);
+  const [erreurServeurEmail, setErreurServeurEmail] = useState<string | null>(null);
+
+  const [mdp, setMdp] = useState<MotsDePasse>(MDP_VIDE);
+  const [erreursMdp, setErreursMdp] = useState<ErreursMotsDePasse>({});
+  const [envoiMdp, setEnvoiMdp] = useState(false);
+  const [messageMdp, setMessageMdp] = useState<string | null>(null);
+  const [erreurServeurMdp, setErreurServeurMdp] = useState<string | null>(null);
+
+  const [envoiA2F, setEnvoiA2F] = useState(false);
+  const [messageA2F, setMessageA2F] = useState<string | null>(null);
+  const [erreurA2F, setErreurA2F] = useState<string | null>(null);
 
   useEffect(() => {
     let annule = false;
 
-    getMe()
+    getDashboard()
       .then((utilisateur) => {
-        if (!annule) setProfil(utilisateur);
+        if (annule) return;
+        setProfil(utilisateur);
+        setEmail(utilisateur.email);
       })
       .catch((error) => {
         if (annule) return;
         if (error instanceof NonConnecteError) {
           navigate('/connexion', { replace: true });
+          return;
+        }
+        if (error instanceof NonVerifieError) {
+          navigate('/verification', { replace: true, state: error.email ? { email: error.email } : undefined });
           return;
         }
         setErreurChargement(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
@@ -44,21 +84,127 @@ export default function MonCompte() {
     };
   }, [navigate]);
 
-  const envoyerLienMotDePasse = async () => {
-    if (!profil || envoiMail) return;
-    setEnvoiMail(true);
-    setMessageMail(null);
-    setErreurMail(null);
+  const changerEmail = (e: ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+    setErreurEmail(null);
+    setErreurServeurEmail(null);
+    setMessageEmail(null);
+  };
+
+  const enregistrerEmail = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!profil || envoiEmail) return;
+
+    const nouvelEmail = email.trim().toLowerCase();
+    if (!nouvelEmail) {
+      setErreurEmail("L'adresse mail est obligatoire.");
+      return;
+    }
+    if (!EMAIL_REGEX.test(nouvelEmail)) {
+      setErreurEmail("Le format de l'adresse mail n'est pas valide.");
+      return;
+    }
+    if (nouvelEmail === profil.email.toLowerCase()) {
+      setErreurEmail("C'est déjà ton adresse mail actuelle.");
+      return;
+    }
+
+    setEnvoiEmail(true);
+    setErreurServeurEmail(null);
 
     try {
-      await demanderReinitialisation(profil.email);
-      setMessageMail(`Un lien pour changer ton mot de passe a été envoyé à ${profil.email}.`);
+      await modifierEmail(nouvelEmail);
+      setProfil({ ...profil, email: nouvelEmail });
+      setEmail(nouvelEmail);
+      setMessageEmail("L'adresse mail a été modifiée.");
     } catch (error) {
-      setErreurMail(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+      if (error instanceof NonConnecteError) {
+        navigate('/connexion', { replace: true });
+        return;
+      }
+      setErreurServeurEmail(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
     } finally {
-      setEnvoiMail(false);
+      setEnvoiEmail(false);
     }
   };
+
+  const changerMdp = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setMdp({ ...mdp, [name]: value });
+    setErreursMdp({ ...erreursMdp, [name]: undefined });
+    setErreurServeurMdp(null);
+    setMessageMdp(null);
+  };
+
+  const enregistrerMdp = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (envoiMdp) return;
+
+    const erreurs = validerMotsDePasse(mdp);
+    setErreursMdp(erreurs);
+    if (Object.keys(erreurs).length > 0) return;
+
+    setEnvoiMdp(true);
+    setErreurServeurMdp(null);
+
+    try {
+      await modifierMotDePasse(mdp.actuel, mdp.nouveau);
+      setMdp(MDP_VIDE);
+      setMessageMdp('Le mot de passe a été modifié.');
+    } catch (error) {
+      if (error instanceof NonConnecteError) {
+        navigate('/connexion', { replace: true });
+        return;
+      }
+      setErreurServeurMdp(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+    } finally {
+      setEnvoiMdp(false);
+    }
+  };
+
+  const basculerA2F = async () => {
+    if (!profil || envoiA2F) return;
+    const activer = !profil.a2fActive;
+
+    setEnvoiA2F(true);
+    setMessageA2F(null);
+    setErreurA2F(null);
+
+    try {
+      await changerA2F(activer);
+      setProfil({ ...profil, a2fActive: activer });
+      setMessageA2F(activer ? "L'A2F est activée." : "L'A2F est désactivée.");
+    } catch (error) {
+      if (error instanceof NonConnecteError) {
+        navigate('/connexion', { replace: true });
+        return;
+      }
+      setErreurA2F(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+    } finally {
+      setEnvoiA2F(false);
+    }
+  };
+
+  const champMdp = (nom: keyof MotsDePasse, label: string, autoComplete: string) => (
+    <div className="champ">
+      <label htmlFor={`mdp-${nom}`}>{label}</label>
+      <input
+        id={`mdp-${nom}`}
+        name={nom}
+        type="password"
+        autoComplete={autoComplete}
+        value={mdp[nom]}
+        onChange={changerMdp}
+        aria-invalid={Boolean(erreursMdp[nom])}
+        aria-describedby={erreursMdp[nom] ? `mdp-${nom}-erreur` : undefined}
+      />
+      {erreursMdp[nom] && (
+        <p id={`mdp-${nom}-erreur`} className="compte__erreur">
+          {erreursMdp[nom]}
+        </p>
+      )}
+    </div>
+  );
 
   if (chargement || erreurChargement || !profil) {
     return (
@@ -108,11 +254,43 @@ export default function MonCompte() {
               <dt>Prénom</dt>
               <dd>{profil.prenom || '—'}</dd>
             </div>
-            <div>
-              <dt>Adresse email</dt>
-              <dd>{profil.email || '—'}</dd>
-            </div>
           </dl>
+
+          <form className="compte__formulaire" onSubmit={enregistrerEmail} noValidate aria-busy={envoiEmail}>
+            <div className="champ">
+              <label htmlFor="compte-email">Adresse Mail</label>
+              <input
+                id="compte-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={changerEmail}
+                aria-invalid={Boolean(erreurEmail)}
+                aria-describedby={erreurEmail ? 'compte-email-erreur' : undefined}
+              />
+              {erreurEmail && (
+                <p id="compte-email-erreur" className="compte__erreur">
+                  {erreurEmail}
+                </p>
+              )}
+            </div>
+
+            {erreurServeurEmail && (
+              <p className="compte__erreur compte__erreur--serveur" role="alert">
+                {erreurServeurEmail}
+              </p>
+            )}
+            {messageEmail && (
+              <p className="compte__succes" role="status">
+                {messageEmail}
+              </p>
+            )}
+
+            <button type="submit" className="bouton bouton--contour bouton--large" disabled={envoiEmail}>
+              {envoiEmail ? 'Enregistrement…' : "Modifier l'adresse mail"}
+            </button>
+          </form>
         </section>
 
         <section className="carte rivete compte__carte" aria-labelledby="t-securite">
@@ -120,29 +298,57 @@ export default function MonCompte() {
           <h2 id="t-securite" className="titre-carte">Sécurité</h2>
           <hr className="separateur" />
 
-          <p className="compte__texte">
-            Pour changer ton mot de passe, on t'envoie un lien de réinitialisation sur ton adresse email.
-          </p>
+          <form className="compte__formulaire" onSubmit={enregistrerMdp} noValidate aria-busy={envoiMdp}>
+            {champMdp('actuel', 'Mot de passe actuel', 'current-password')}
+            {champMdp('nouveau', 'Nouveau mot de passe', 'new-password')}
+            {champMdp('confirmation', 'Confirmer le nouveau mot de passe', 'new-password')}
 
-          {erreurMail && (
-            <p className="compte__erreur compte__erreur--serveur" role="alert">
-              {erreurMail}
-            </p>
-          )}
-          {messageMail && (
-            <p className="compte__succes" role="status">
-              {messageMail}
-            </p>
-          )}
+            {erreurServeurMdp && (
+              <p className="compte__erreur compte__erreur--serveur" role="alert">
+                {erreurServeurMdp}
+              </p>
+            )}
+            {messageMdp && (
+              <p className="compte__succes" role="status">
+                {messageMdp}
+              </p>
+            )}
 
-          <button
-            type="button"
-            className="bouton bouton--plein bouton--large"
-            onClick={envoyerLienMotDePasse}
-            disabled={envoiMail}
-          >
-            {envoiMail ? 'Envoi en cours…' : 'Changer mon mot de passe'}
-          </button>
+            <button type="submit" className="bouton bouton--plein bouton--large" disabled={envoiMdp}>
+              {envoiMdp ? 'Modification…' : 'Changer le mot de passe'}
+            </button>
+          </form>
+
+          <div className="compte__a2f">
+            <hr className="separateur" />
+            <div className="compte__a2f-ligne">
+              <span id="a2f-label" className="compte__a2f-label">
+                Authentification à deux facteurs
+              </span>
+              <button
+                type="button"
+                role="switch"
+                className="interrupteur"
+                aria-checked={profil.a2fActive}
+                aria-labelledby="a2f-label"
+                onClick={basculerA2F}
+                disabled={envoiA2F}
+              >
+                <span className="interrupteur__curseur" aria-hidden="true" />
+              </button>
+            </div>
+
+            {erreurA2F && (
+              <p className="compte__erreur compte__erreur--serveur" role="alert">
+                {erreurA2F}
+              </p>
+            )}
+            {messageA2F && (
+              <p className="compte__succes" role="status">
+                {messageA2F}
+              </p>
+            )}
+          </div>
         </section>
 
         <section className="carte compte__carte compte__commandes" aria-labelledby="t-commandes">
