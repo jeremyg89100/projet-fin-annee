@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { authHeaders, clearToken } from '../services/session';
 import '../styles/bouton-deconnexion.css';
 
 const LOGOUT_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1/auth/logout`;
@@ -22,13 +23,14 @@ export default function BoutonDeconnexion({ className = 'bouton bouton--contour'
     try {
       const res = await fetch(LOGOUT_URL, {
         method: 'POST',
-        credentials: 'include',
+        headers: authHeaders(),
       });
 
       if (!res.ok && res.status !== 401) {
         throw new Error(`La déconnexion a échoué (erreur ${res.status}).`);
       }
 
+      clearToken();
       onDeconnecte?.();
       navigate('/connexion', { replace: true });
     } catch (error) {
