@@ -57,3 +57,30 @@ export async function getProducts(page: number, limit: number) {
         totalPage: Math.ceil(total/limit),
     };
 }
+
+export async function getOrders(page: number, limit: number) {
+    const [orders, total] = await Promise.all([
+        prisma.order.findMany({
+            skip: (page - 1) * limit,
+            take: limit,
+            orderBy: {id: "asc"},
+            select: {
+                id: true,
+                orderNumber: true,
+                totalAmount: true,
+            },
+        }),
+        prisma.order.count(),
+    ]);
+    return {
+        data: orders.map((db) => ({
+            orderId: db.id,
+            order: db.orderNumber,
+            prix: db.totalAmount,
+        })),
+        page,
+        limit,
+        total,
+        totalPage: Math.ceil(total/limit),
+    }    
+}
