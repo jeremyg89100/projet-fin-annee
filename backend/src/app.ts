@@ -30,7 +30,6 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// Routes d'authentification
 // Routes d'authentification -> POST /api/v1/auth/register, /login, ...
 app.use("/api/v1/auth", authRouter);
 
