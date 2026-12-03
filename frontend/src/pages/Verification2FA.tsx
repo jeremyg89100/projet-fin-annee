@@ -1,6 +1,5 @@
-
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   verify2FACode,
   resend2FA,
@@ -11,6 +10,8 @@ const RESEND_COOLDOWN_S = 30;
 
 export default function Verification2FA() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const userId = (location.state as { userId?: string } | null)?.userId ?? '';
 
   const [code, setCode] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
@@ -49,7 +50,7 @@ export default function Verification2FA() {
     setMessage(null);
 
     try {
-      await verify2FACode({ code });
+      await verify2FACode({ userId, code });
       navigate('/');
     } catch (err) {
       setError(
@@ -70,7 +71,7 @@ export default function Verification2FA() {
     setMessage(null);
 
     try {
-      await resend2FA();
+      await resend2FA({ userId });
 
       setMessage('Un nouveau code a été envoyé.');
       setCooldown(RESEND_COOLDOWN_S);

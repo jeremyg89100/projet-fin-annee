@@ -58,8 +58,9 @@ export type LoginFormValues = LoginFormPayload;
 export interface LoginFormResponse {
   message?: string;
   token?: string;
-  requiresTwoFactor?: boolean;
-  user?: AuthUserSummary;
+  requires2FA?: boolean;
+  userId?: string;
+  user?: Omit<AuthUserSummary, 'isEmailVerified'>;
 }
 
 export interface LoginFormErrors {
