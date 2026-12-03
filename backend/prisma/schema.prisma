@@ -56,6 +56,18 @@ enum AccessEventType {
   TWO_FACTOR_FAILED
 }
 
+enum ProductType {
+  ALIMENTAIRE
+  EQUIPEMENT
+  AUTRE
+}
+
+enum ProductTrend {
+  UP
+  DOWN
+  FLAT
+}
+
 model User {
   id              String   @id @default(uuid()) @db.Uuid
   firstName       String   @db.VarChar(100)
@@ -83,8 +95,13 @@ model Product {
   name            String   @db.VarChar(150)
   slug            String   @unique @db.VarChar(180)
   description     String?  @db.Text
+  type            ProductType  @default(AUTRE)
+  trend           ProductTrend @default(FLAT)
   imageUrl        String?  @db.VarChar(2048)
   stockQuantity   Int      @default(0)
+  referenceStock  Int          @default(0) @map("reference_stock")
+  viewsCount      Int          @default(0) @map("views_count")
+  purchasesCount  Int          @default(0) @map("purchases_count")
   basePrice       Decimal  @db.Decimal(10, 2)
   currentPrice    Decimal  @db.Decimal(10, 2)
   previousPrice   Decimal? @db.Decimal(10, 2)
