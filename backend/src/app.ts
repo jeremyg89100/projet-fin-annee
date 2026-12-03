@@ -1,11 +1,11 @@
-
 import express from "express";
 import authRouter from "./auth/auth.routes.js";
-import adminRouter from "./admin/admin.routes.js"
-import productRouter from "./products/products.routes.js"
+import adminRouter from "./admin/admin.routes.js";
+import productRouter from "./products/products.routes.js";
 import { cartRouter } from "./cart/cart.routes.js";
 import userRouter from "./user/user.routes.js";
 import { stripeRouter, stripeWebhookRouter } from "./stripe/stripe.routes.js";
+import invoiceRouter from "./invoices/invoice.routes.js";
 
 export const app = express();
 
@@ -19,9 +19,7 @@ app.use("/api/v1/stripe", stripeWebhookRouter);
 
 app.use(express.json());
 
-// Route de test
-app.use("/api/v1/stripe", stripeWebhookRouter);
-
+app.use("/api/v1/invoices", invoiceRouter);
 
 app.use("/api/v1/stripe", stripeRouter);
 
