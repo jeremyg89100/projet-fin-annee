@@ -182,4 +182,55 @@ export class CartController {
       next(error);
     }
   };
+
+  getUserCart = async (
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const authenticatedUserId = resolveAuthenticatedUserId(request);
+      const sessionData = request as unknown as {
+        user?: AuthenticatedSessionUser;
+      };
+      const authenticatedUserRole = sessionData.user?.role;
+
+      if (!authenticatedUserId) {
+        response.status(401).json({
+          message: "Authentification requise",
+        });
+        return;
+      }
+
+      const requestedUserId =
+        typeof request.params?.userId === "string"
+          ? request.params.userId.trim()
+          : "";
+
+      if (!requestedUserId) {
+        response.status(400).json({
+          message: "L'identifiant utilisateur est requis",
+        });
+        return;
+      }
+
+      if (
+        authenticatedUserId !== requestedUserId &&
+        authenticatedUserRole !== "ADMIN"
+      ) {
+        response.status(403).json({
+          message: "Accès interdit au panier de cet utilisateur",
+        });
+        return;
+      }
+
+      response.status(200).json({
+        userId: requestedUserId,
+        storage: "indexeddb",
+        items: [],
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
 }
