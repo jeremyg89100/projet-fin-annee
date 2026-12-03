@@ -1,5 +1,6 @@
 import express from "express";
 import authRouter from "./auth/auth.routes.js";
+import { cartRouter } from "./cart/cart.routes.js";
 import userRouter from "./user/user.routes.js";
 import { stripeRouter, stripeWebhookRouter } from "./stripe/stripe.routes.js";
 
@@ -13,6 +14,8 @@ app.use("/api/v1/stripe", stripeWebhookRouter);
 app.use(express.json());
 
 app.use("/api/v1/stripe", stripeRouter);
+
+app.use("/api/v1/cart", cartRouter);
 
 // Route de test rapide
 app.get("/health", (_req, res) => {
