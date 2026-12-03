@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import BoutonDeconnexion from '../components/BoutonDeconnexion';
 import {
   demanderReinitialisation,
   getMe,
-  logout,
   NonConnecteError,
   type Profil,
 } from '../services/compteService';
@@ -19,9 +19,6 @@ export default function MonCompte() {
   const [envoiMail, setEnvoiMail] = useState(false);
   const [messageMail, setMessageMail] = useState<string | null>(null);
   const [erreurMail, setErreurMail] = useState<string | null>(null);
-
-  const [deconnexionEnCours, setDeconnexionEnCours] = useState(false);
-  const [erreurDeconnexion, setErreurDeconnexion] = useState<string | null>(null);
 
   useEffect(() => {
     let annule = false;
@@ -60,20 +57,6 @@ export default function MonCompte() {
       setErreurMail(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
     } finally {
       setEnvoiMail(false);
-    }
-  };
-
-  const seDeconnecter = async () => {
-    if (deconnexionEnCours) return;
-    setDeconnexionEnCours(true);
-    setErreurDeconnexion(null);
-
-    try {
-      await logout();
-      navigate('/connexion');
-    } catch (error) {
-      setErreurDeconnexion(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
-      setDeconnexionEnCours(false);
     }
   };
 
@@ -172,14 +155,7 @@ export default function MonCompte() {
         </section>
 
         <section className="compte__zone-danger" aria-label="Gestion du compte">
-          {erreurDeconnexion && (
-            <p className="compte__erreur compte__erreur--serveur" role="alert">
-              {erreurDeconnexion}
-            </p>
-          )}
-          <button type="button" className="bouton bouton--contour" onClick={seDeconnecter} disabled={deconnexionEnCours}>
-            {deconnexionEnCours ? 'Déconnexion…' : 'Se déconnecter'}
-          </button>
+          <BoutonDeconnexion />
         </section>
       </div>
     </main>
