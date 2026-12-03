@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { submitLoginForm } from '../services/authService';
+import { ApiError, submitLoginForm } from '../services/authService';
+import { setToken } from '../services/session';
 import { useNavigate } from 'react-router-dom';
 import type { LoginFormPayload, LoginFormValues } from '../types/auth.types';
 
@@ -75,13 +76,19 @@ export function LoginForm({
 
     try {
       const response = await submitLoginForm(payload);
-      if (response.requiresTwoFactor) {
-        navigate('/verification-2fa');
+
+      if (response.requires2FA && response.userId) {
+        navigate('/code-a2f', { state: { userId: response.userId, email: payload.email } });
         return;
       }
 
+      if (response.token) setToken(response.token);
       onSuccess?.(payload);
     } catch (error) {
+      if (error instanceof ApiError && error.status === 403) {
+        navigate('/verification', { state: { email: payload.email } });
+        return;
+      }
       setServerError(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
     } finally {
       setIsSubmitting(false);

@@ -88,10 +88,10 @@ export function RegisterForm({ onNavigateToLogin }: RegisterFormProps) {
     setServerError(null);
 
     try {
-      await submitRegisterForm(payload);
+      const response = await submitRegisterForm(payload);
 
-      navigate('/verification-email', {
-        state: { email: payload.email },
+      navigate('/verification', {
+        state: { email: payload.email, userId: response.user?.id },
       });
     } catch (error) {
       setServerError(
