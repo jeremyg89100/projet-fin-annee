@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { logout } from '../services/compteService';
 import '../styles/bouton-deconnexion.css';
+
+const LOGOUT_URL = `${import.meta.env.VITE_API_URL ?? ''}/api/v1/auth/logout`;
 
 type Props = {
   className?: string;
@@ -19,12 +20,25 @@ export default function BoutonDeconnexion({ className = 'bouton bouton--contour'
     setErreur(null);
 
     try {
-      await logout();
-      sessionStorage.removeItem('pendingEmail');
+      const res = await fetch(LOGOUT_URL, {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (!res.ok && res.status !== 401) {
+        throw new Error(`La déconnexion a échoué (erreur ${res.status}).`);
+      }
+
       onDeconnecte?.();
       navigate('/connexion', { replace: true });
     } catch (error) {
-      setErreur(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+      setErreur(
+        error instanceof TypeError
+          ? 'Impossible de joindre le serveur, réessaie plus tard.'
+          : error instanceof Error
+            ? error.message
+            : 'Erreur réseau, réessaie plus tard.',
+      );
       setEnCours(false);
     }
   };
