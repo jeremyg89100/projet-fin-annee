@@ -25,6 +25,8 @@ import MonCompte from './pages/MonCompte';
 import CodeA2F from './pages/CodeA2F';
 import MotDePasseOublie from './pages/MotDePasseOublie';
 import ResetPassword from './pages/ResetPassword';
+import Verification2FA from './pages/Verification2FA';
+import VerifyEmail from "./pages/VerifyEmail";
 
 // Durée du changement de page (échange au milieu du fondu, fin de l'overlay à 480ms)
 const SWAP_DELAY_MS = 220;
@@ -112,10 +114,9 @@ function App() {
               }
             />
             <Route path="/verification" element={<VerificationEmail />} />
-            <Route path="/verify-2fa" element={<VerificationEmail />} />
-            <Route path="/code-a2f" element={<CodeA2F />} />
-            <Route path="/compte" element={<MonCompte />} />
-            <Route path="/dashboard" element={<MonCompte />} />
+            <Route path="/verification-email" element={<VerificationEmail />}/>
+            <Route path="/verify-2fa" element={<VerifyEmail />}/>
+            <Route path="/verification-2fa" element={<Verification2FA />}/>
             <Route path="/produits" element={<Produits />} />
             <Route path="/produit" element={<ProduitDetail />} />
             <Route path="/panier" element={<Panier />} />
