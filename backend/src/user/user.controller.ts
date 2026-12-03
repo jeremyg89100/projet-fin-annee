@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { UserService } from "./user.service.js";
 import {
+  toggle2FaSchema,
   updatePasswordSchema,
   updateProfileSchema,
 } from "../schemas/user.schema.js";
@@ -23,7 +24,7 @@ export class UserController {
 
       response.status(200).json(user);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -55,7 +56,7 @@ export class UserController {
 
       return response.status(200).json(userUpdate);
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -87,7 +88,36 @@ export class UserController {
 
       return response.status(200).json(userUpdate);
     } catch (error) {
-      next(error);
+      return next(error);
+    }
+  }
+
+  static async toggle2faHandler(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const userId = request.user?.userId;
+
+      if (!userId) {
+        return response.status(401).json({ message: "Non autorisé" });
+      }
+
+      const parsedInput = toggle2FaSchema.safeParse(request.body);
+
+      if (!parsedInput.success) {
+        return response.status(400).json({
+          error: "Mot de passe invalide",
+          details: z.treeifyError(parsedInput.error),
+        });
+      }
+
+      const userUpdate = await UserService.toggle2fa(userId, parsedInput.data);
+
+      return response.status(200).json(userUpdate);
+    } catch (error) {
+      return next(error);
     }
   }
 }

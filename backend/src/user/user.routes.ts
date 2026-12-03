@@ -11,5 +11,6 @@ userRouter.patch(
   authMiddleware,
   UserController.updatePasswordHandler,
 );
+userRouter.patch("/me/2fa", authMiddleware, UserController.toggle2faHandler);
 
 export default userRouter;

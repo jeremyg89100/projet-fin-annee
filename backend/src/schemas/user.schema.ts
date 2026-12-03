@@ -32,3 +32,11 @@ export const updatePasswordSchema = z.object({
 });
 
 export type UpdatePasswordDto = z.infer<typeof updatePasswordSchema>;
+
+export const toggle2FaSchema = z.object({
+  password: z
+    .string()
+    .min(1, "Le mot de passe est requis pour modifier la 2FA."),
+});
+
+export type Toggle2FaDto = z.infer<typeof toggle2FaSchema>;
