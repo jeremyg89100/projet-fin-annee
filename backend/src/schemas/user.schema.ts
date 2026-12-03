@@ -23,3 +23,12 @@ export const updateProfileSchema = z
   );
 
 export type UpdateProfileDto = z.infer<typeof updateProfileSchema>;
+
+export const updatePasswordSchema = z.object({
+  oldPassword: z.string().min(1, "L'ancien mot de passe est requis."),
+  newPassword: z
+    .string()
+    .min(8, "Le nouveau mot de passe doit contenir au moins 8 caractères."),
+});
+
+export type UpdatePasswordDto = z.infer<typeof updatePasswordSchema>;

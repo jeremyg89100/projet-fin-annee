@@ -6,5 +6,10 @@ const userRouter = Router();
 
 userRouter.get("/me", authMiddleware, UserController.getProfileHandler);
 userRouter.patch("/me", authMiddleware, UserController.updateProfileHandler);
+userRouter.patch(
+  "/me/password",
+  authMiddleware,
+  UserController.updatePasswordHandler,
+);
 
 export default userRouter;
