@@ -1,8 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-// TODO BACKEND : réactiver l'import quand l'endpoint POST /login est prêt
-// import { submitLoginForm } from '../services/authService';
-import { simulateLogin } from '../services/authSimulation';
+import { submitLoginForm } from '../services/authService';
+import { useNavigate } from 'react-router-dom';
 import type { LoginFormPayload, LoginFormValues } from '../types/auth.types';
 
 interface LoginFormProps {
@@ -39,6 +38,7 @@ export function LoginForm({
   onNavigateToRegister,
   onForgotPassword,
 }: LoginFormProps) {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<LoginFormValues>(INITIAL_FORM);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<LoginFormErrors>({});
@@ -74,9 +74,12 @@ export function LoginForm({
     setServerError(null);
 
     try {
-      // TODO BACKEND : remplacer la simulation par l'appel POST /login (et gestion 2FA)
-      // await submitLoginForm(payload);
-      await simulateLogin(payload);
+      const response = await submitLoginForm(payload);
+      if (response.requiresTwoFactor) {
+        navigate('/verification-2fa');
+        return;
+      }
+
       onSuccess?.(payload);
     } catch (error) {
       setServerError(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');

@@ -244,6 +244,26 @@ export class AuthService {
     return { success: true };
   }
 
+  static async resendVerificationEmail(email: string): Promise<ChallengeResult> {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
+      select: {
+        id: true,
+        isEmailVerified: true,
+      },
+    });
+
+    // Ne pas révéler si l'adresse email possède un compte.
+    if (!user || user.isEmailVerified) {
+      return { success: true };
+    }
+
+    // Génère un nouveau lien de vérification et l'envoie par email.
+    return await AuthService.createChallenge(user.id);
+  }
+
   static async verifyCodeChallenge(
     userId: string,
     code: string,
