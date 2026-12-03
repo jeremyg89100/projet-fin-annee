@@ -78,6 +78,8 @@ model User {
   isEmailVerified Boolean  @default(false)
   is2FA           Boolean  @default(false)
   isBanned        Boolean  @default(false)
+  last2FAChangedAt DateTime? @db.Timestamptz(6)
+  deletedAt       DateTime? @db.Timestamptz(6)
   createdAt       DateTime @default(now()) @db.Timestamptz(6)
   updatedAt       DateTime @updatedAt @db.Timestamptz(6)
 
