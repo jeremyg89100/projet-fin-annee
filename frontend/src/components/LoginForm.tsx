@@ -76,24 +76,7 @@ export function LoginForm({
     try {
       const response = await submitLoginForm(payload);
       if (response.requiresTwoFactor) {
-        const userId = response.user?.id;
-
-        if (!userId) {
-          throw new Error(
-            "L'identifiant utilisateur est absent de la réponse du serveur."
-          );
-        }
-
-        sessionStorage.setItem('pending2FAUserId', userId);
-        sessionStorage.setItem('pending2FAEmail', payload.email);
-
-        navigate('/verification-2fa', {
-          state: {
-            userId,
-            email: payload.email,
-          },
-        });
-
+        navigate('/verification-2fa');
         return;
       }
 

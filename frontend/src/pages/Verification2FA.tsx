@@ -1,6 +1,6 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   verify2FACode,
   resend2FA,
@@ -9,26 +9,8 @@ import '../styles/verification-email.css';
 
 const RESEND_COOLDOWN_S = 30;
 
-interface VerificationState {
-  userId?: string;
-  email?: string;
-}
-
 export default function Verification2FA() {
-  const location = useLocation();
   const navigate = useNavigate();
-
-  const state = location.state as VerificationState | null;
-
-  const userId =
-    state?.userId ??
-    sessionStorage.getItem('pending2FAUserId') ??
-    '';
-
-  const email =
-    state?.email ??
-    sessionStorage.getItem('pending2FAEmail') ??
-    '';
 
   const [code, setCode] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
@@ -57,11 +39,6 @@ export default function Verification2FA() {
   const handleVerify = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!userId) {
-      setError("Identifiant utilisateur introuvable. Recommence la connexion.");
-      return;
-    }
-
     if (code.length !== 6) {
       setError('Le code doit contenir exactement 6 chiffres.');
       return;
@@ -72,14 +49,7 @@ export default function Verification2FA() {
     setMessage(null);
 
     try {
-      await verify2FACode({
-        userId,
-        code,
-      });
-
-      sessionStorage.removeItem('pending2FAUserId');
-      sessionStorage.removeItem('pending2FAEmail');
-
+      await verify2FACode({ code });
       navigate('/');
     } catch (err) {
       setError(
@@ -93,14 +63,14 @@ export default function Verification2FA() {
   };
 
   const handleResend = async () => {
-    if (!userId || isResending || cooldown > 0) return;
+    if (isResending || cooldown > 0) return;
 
     setIsResending(true);
     setError(null);
     setMessage(null);
 
     try {
-      await resend2FA({ userId });
+      await resend2FA();
 
       setMessage('Un nouveau code a été envoyé.');
       setCooldown(RESEND_COOLDOWN_S);
@@ -114,34 +84,6 @@ export default function Verification2FA() {
       setIsResending(false);
     }
   };
-
-  if (!userId) {
-    return (
-      <main className="contenu-page">
-        <div className="entete-page">
-          <p className="surtitre">Le dernier refuge</p>
-          <h1 className="titre-page">Vérification</h1>
-        </div>
-
-        <div className="contenu verification">
-          <section className="carte rivete verification__carte">
-            <span className="rivets" aria-hidden="true" />
-
-            <p className="verification__texte">
-              Aucune connexion en attente de vérification.
-            </p>
-
-            <Link
-              to="/connexion"
-              className="bouton bouton--plein bouton--large"
-            >
-              Retour à la connexion
-            </Link>
-          </section>
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main className="contenu-page">
@@ -177,19 +119,12 @@ export default function Verification2FA() {
             </svg>
           </div>
 
-          <h2
-            id="verification-2fa-titre"
-            className="titre-carte"
-          >
+          <h2 id="verification-2fa-titre" className="titre-carte">
             Confirme ton identité
           </h2>
 
           <p className="verification__texte">
-            Saisis le code à 6 chiffres envoyé à
-            <br />
-            <strong className="verification__email">
-              {email || 'ton adresse email'}
-            </strong>
+            Saisis le code à 6 chiffres envoyé à ton adresse email.
           </p>
 
           <form onSubmit={handleVerify}>

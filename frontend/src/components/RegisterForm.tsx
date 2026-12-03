@@ -90,9 +90,7 @@ export function RegisterForm({ onNavigateToLogin }: RegisterFormProps) {
     try {
       await submitRegisterForm(payload);
 
-      sessionStorage.setItem('pendingEmail', payload.email);
-
-      navigate('/verification', {
+      navigate('/verification-email', {
         state: { email: payload.email },
       });
     } catch (error) {

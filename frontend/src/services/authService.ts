@@ -30,6 +30,7 @@ async function authRequest<TResponse = unknown>(
   try {
     const response = await fetch(`${API_BASE_URL}/auth${endpoint}`, {
       method,
+      credentials: 'include',
       headers: {
         Accept: 'application/json',
         ...(payload !== undefined && {
@@ -119,14 +120,20 @@ export function verify2FA(
   return authRequest(`/verify-2fa${query}`, 'GET');
 }
 
-// RENVOI DU CODE 2FA
-export function resend2FA(payload?: unknown): Promise<unknown> {
-  return authRequest('/resend-2fa', 'POST', payload);
+// VÉRIFICATION DU CODE 2FA
+export function verify2FACode(payload: { code: string }): Promise<unknown> {
+  return authRequest('/verify-2fa-code', 'POST', payload);
 }
 
-// VÉRIFICATION DU CODE 2FA
-export function verify2FACode(payload: unknown): Promise<unknown> {
-  return authRequest('/verify-2fa-code', 'POST', payload);
+// RENVOI DU CODE 2FA
+export function resend2FA(): Promise<unknown> {
+  return authRequest('/resend-2fa-code', 'POST');
+}
+
+export function resendVerificationEmail(
+  payload: { email: string }
+): Promise<unknown> {
+  return authRequest('/resend-verification-email', 'POST', payload);
 }
 
 // MOT DE PASSE OUBLIÉ
