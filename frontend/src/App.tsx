@@ -21,7 +21,9 @@ import './styles/commun.css';
 import './styles/accueil.css';
 import './styles/FrontAuthTest.css';
 import VerificationEmail from './pages/VerificationEmail';
-
+import MotDePasseOublie from './pages/MotDePasseOublie';
+import ResetPassword from './pages/ResetPassword';
+import Verification2FA from './pages/Verification2FA';
 
 // Durée du changement de page (échange au milieu du fondu, fin de l'overlay à 480ms)
 const SWAP_DELAY_MS = 220;
@@ -82,8 +84,17 @@ function App() {
               <LoginPage
                 onNavigateToHome={() => navigateTo('/')}
                 onNavigateToRegister={() => navigateTo('/inscription')}
+                onForgotPassword={() => navigateTo('/mot-de-passe-oublie')}
               />
             }
+          />
+          <Route
+            path="/mot-de-passe-oublie"
+            element={<MotDePasseOublie />}
+          />
+          <Route
+            path="/reinitialiser-mot-de-passe"
+            element={<ResetPassword />}
           />
           <Route
             path="/inscription"
@@ -106,6 +117,8 @@ function App() {
               }
             />
             <Route path="/verification" element={<VerificationEmail />} />
+            <Route path="/verification-email" element={<VerificationEmail />}/>
+            <Route path="/verification-2fa" element={<Verification2FA />}/>
             <Route path="/produits" element={<Produits />} />
             <Route path="/produit" element={<ProduitDetail />} />
             <Route path="/panier" element={<Panier />} />
