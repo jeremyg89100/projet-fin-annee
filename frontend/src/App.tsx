@@ -21,6 +21,7 @@ import './styles/commun.css';
 import './styles/accueil.css';
 import './styles/FrontAuthTest.css';
 import VerificationEmail from './pages/VerificationEmail';
+import MonCompte from './pages/MonCompte';
 
 
 // Durée du changement de page (échange au milieu du fondu, fin de l'overlay à 480ms)
@@ -106,6 +107,8 @@ function App() {
               }
             />
             <Route path="/verification" element={<VerificationEmail />} />
+            <Route path="/compte" element={<MonCompte />} />
+            <Route path="/dashboard" element={<MonCompte />} />
             <Route path="/produits" element={<Produits />} />
             <Route path="/produit" element={<ProduitDetail />} />
             <Route path="/panier" element={<Panier />} />
