@@ -1,10 +1,8 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
-// Backend joint par le proxy : localhost en dev "classique", http://backend:3000 dans Docker
-const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:3000'
+const apiTarget = process.env.API_TARGET || 'http://localhost:3000';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -16,11 +14,9 @@ export default defineConfig({
     },
     proxy: {
       '/api': {
-        target: 'http://localhost:3000',
+        target: apiTarget,
         changeOrigin: true,
       },
-      '/api': apiTarget, // l'API REST (le front appelle des URLs relatives /api/v1/...)
-      '/socket.io': { target: apiTarget, ws: true }, // WebSocket du chat
     },
   },
-})
+});
