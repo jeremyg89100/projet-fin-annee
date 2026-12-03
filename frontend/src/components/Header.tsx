@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import BoutonDeconnexion from './BoutonDeconnexion'
 
 const liens = [
   { vers: '/', texte: 'Accueil' },
@@ -10,6 +11,7 @@ const liens = [
   { vers: '/chat', texte: 'Chat admin' },
   { vers: '/connexion', texte: 'Connexion' },
   { vers: '/inscription', texte: 'Créer un compte' },
+  { vers: '/compte', texte: 'Mon compte' },
   { vers: '/admin', texte: 'Administration' },
 ]
 
@@ -39,6 +41,7 @@ export default function Header() {
                   {lien.texte}
                 </Link>
               ))}
+              <BoutonDeconnexion className="deconnexion__menu" onDeconnecte={() => setOuvert(false)} />
             </nav>
           )}
         </div>
