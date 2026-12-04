@@ -24,8 +24,6 @@ app.use("/api/v1/invoices", invoiceRouter);
 
 app.use("/api/v1/stripe", stripeRouter);
 
-app.use("/api/v1/cart", cartRouter);
-
 app.use("/api/v1/calendar", calendarRouter);
 
 app.use("/api/v1/notes", notesRouter);
