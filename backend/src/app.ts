@@ -6,6 +6,7 @@ import { cartRouter } from "./cart/cart.routes.js";
 import userRouter from "./user/user.routes.js";
 import { stripeRouter, stripeWebhookRouter } from "./stripe/stripe.routes.js";
 import invoiceRouter from "./invoices/invoice.routes.js";
+import { errorMiddleware } from "./middlewares/error.middleware.js";
 
 export const app = express();
 
@@ -40,3 +41,5 @@ app.use("api/v1/admin", adminRouter);
 app.use("api/v1/products", productRouter);
 
 app.use("/api/v1/users", userRouter);
+
+app.use(errorMiddleware);
