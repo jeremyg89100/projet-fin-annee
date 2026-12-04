@@ -1,16 +1,50 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
+import LienRetour from '../components/LienRetour'
+import { envoyerMail } from '../services/mail'
+import { validerContact, type ErreursContact, type ValeursContact } from '../utils/validation'
 import '../styles/contact.css'
 
-export default function Contact() {
-  const [envoye, setEnvoye] = useState(false)
+const VIDE: ValeursContact = { nom: '', email: '', sujet: '', message: '' }
 
-  function envoyer(e: FormEvent<HTMLFormElement>) {
+export default function Contact() {
+  const [valeurs, setValeurs] = useState<ValeursContact>(VIDE)
+  const [erreurs, setErreurs] = useState<ErreursContact>({})
+  const [chargement, setChargement] = useState(false)
+  const [erreurServeur, setErreurServeur] = useState<string | null>(null)
+  const [succes, setSucces] = useState(false)
+
+  function changer(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = e.target
+    setValeurs({ ...valeurs, [name]: value })
+    setErreurs({ ...erreurs, [name]: undefined })
+  }
+
+  async function envoyer(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    setEnvoye(true)
+    if (chargement) return
+
+    const nouvellesErreurs = validerContact(valeurs)
+    setErreurs(nouvellesErreurs)
+    if (Object.keys(nouvellesErreurs).length > 0) return
+
+    setChargement(true)
+    setErreurServeur(null)
+    setSucces(false)
+
+    try {
+      await envoyerMail(valeurs)
+      setSucces(true)
+      setValeurs(VIDE)
+    } catch (err) {
+      setErreurServeur(err instanceof Error ? err.message : 'Erreur réseau.')
+    } finally {
+      setChargement(false)
+    }
   }
 
   return (
     <main className="contenu-page">
+      <LienRetour vers="/" texte="Retour à l'accueil" />
       <div className="entete-page">
         <p className="surtitre">Journal de bord</p>
         <h1 className="titre-page">Nous contacter</h1>
@@ -20,27 +54,45 @@ export default function Contact() {
       </div>
 
       <div className="contenu contact">
-        <form className="carte contact__formulaire" onSubmit={envoyer}>
+        <form className="carte contact__formulaire" onSubmit={envoyer} noValidate>
           <div className="champ">
             <label htmlFor="nom">Nom</label>
-            <input id="nom" type="text" autoComplete="name" required />
+            <input id="nom" name="nom" type="text" autoComplete="name"
+              value={valeurs.nom} onChange={changer}
+              aria-invalid={!!erreurs.nom} aria-describedby="erreur-nom" />
+            {erreurs.nom && <p id="erreur-nom" className="contact__erreur">{erreurs.nom}</p>}
           </div>
+
           <div className="champ">
             <label htmlFor="email">Adresse e-mail</label>
-            <input id="email" type="email" autoComplete="email" required />
+            <input id="email" name="email" type="email" autoComplete="email"
+              value={valeurs.email} onChange={changer}
+              aria-invalid={!!erreurs.email} aria-describedby="erreur-email" />
+            {erreurs.email && <p id="erreur-email" className="contact__erreur">{erreurs.email}</p>}
           </div>
+
           <div className="champ">
             <label htmlFor="sujet">Sujet de discussion</label>
-            <input id="sujet" type="text" required />
+            <input id="sujet" name="sujet" type="text"
+              value={valeurs.sujet} onChange={changer}
+              aria-invalid={!!erreurs.sujet} aria-describedby="erreur-sujet" />
+            {erreurs.sujet && <p id="erreur-sujet" className="contact__erreur">{erreurs.sujet}</p>}
           </div>
+
           <div className="champ">
             <label htmlFor="message">Message</label>
-            <textarea id="message" placeholder="Décris ta demande" required />
+            <textarea id="message" name="message" placeholder="Décris ta demande"
+              value={valeurs.message} onChange={changer}
+              aria-invalid={!!erreurs.message} aria-describedby="erreur-message" />
+            {erreurs.message && <p id="erreur-message" className="contact__erreur">{erreurs.message}</p>}
           </div>
 
-          {envoye && <p className="contact__confirmation" role="status">Message transmis à la colonie.</p>}
+          {erreurServeur && <p className="contact__erreur contact__erreur--serveur" role="alert">{erreurServeur}</p>}
+          {succes && <p className="contact__confirmation" role="status">Message transmis à la colonie.</p>}
 
-          <button type="submit" className="bouton bouton--contour bouton--large">Transmettre</button>
+          <button type="submit" className="bouton bouton--contour bouton--large" disabled={chargement}>
+            {chargement ? 'Envoi en cours…' : 'Confirmer'}
+          </button>
         </form>
 
         <aside className="carte contact__infos" aria-label="Coordonnées">

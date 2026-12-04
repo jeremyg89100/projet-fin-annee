@@ -1,0 +1,228 @@
+.compte__entete {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.compte__avatar {
+  flex-shrink: 0;
+  width: clamp(64px, 18vw, 84px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--cuivre-clair);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px rgba(218, 160, 120, 0.35);
+  color: var(--cuivre-clair);
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 700;
+}
+
+.compte__bienvenue {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--texte-doux);
+}
+
+.compte {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.compte__carte {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px clamp(16px, 5vw, 28px) 26px;
+}
+
+.compte__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.compte .champ [aria-invalid="true"] {
+  border-color: var(--rouille);
+  box-shadow: 0 0 0 1px var(--rouille);
+}
+
+.compte__a2f {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compte__a2f-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.compte__a2f-label {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--cuivre);
+}
+
+.interrupteur {
+  flex-shrink: 0;
+  position: relative;
+  width: 72px;
+  height: 44px;
+  padding: 0;
+  border: 2px dashed var(--cuivre);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.interrupteur::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 18px;
+  border: 2px solid var(--cuivre);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.interrupteur__curseur {
+  position: absolute;
+  top: 50%;
+  left: calc(50% - 13px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cuivre);
+  transform: translateY(-50%);
+  transition: left 0.2s, background-color 0.2s;
+}
+
+.interrupteur[aria-checked="true"]::before {
+  border-color: var(--cuivre-clair);
+  background: var(--cuivre);
+}
+
+.interrupteur[aria-checked="true"] .interrupteur__curseur {
+  left: calc(50% + 3px);
+  background: var(--fond);
+}
+
+.interrupteur:hover { border-color: var(--cuivre-clair); }
+.interrupteur:disabled { opacity: 0.6; cursor: wait; }
+
+.compte__infos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+.compte__infos div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gris-ligne);
+}
+.compte__infos dt {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--cuivre-clair);
+}
+.compte__infos dd {
+  margin: 0;
+  font-size: 16px;
+  color: var(--creme);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.compte__texte {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--texte-doux);
+}
+
+.compte__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.compte__actions .bouton {
+  flex: 1 1 140px;
+  padding: 12px 16px;
+  font-size: 16px;
+}
+
+.compte__erreur {
+  margin: 0;
+  font-size: 13px;
+  color: #e07a5f;
+}
+.compte__erreur--serveur {
+  padding: 10px 14px;
+  border: 1px solid var(--rouille);
+  border-radius: var(--rayon);
+  background: rgba(181, 83, 47, 0.12);
+  font-size: 14px;
+}
+
+.compte__etat {
+  padding: 40px 0;
+  text-align: center;
+}
+
+.compte__succes {
+  margin: 0;
+  font-size: 14px;
+  color: var(--vert-de-gris);
+}
+
+.compte .bouton:disabled,
+.compte__zone-danger .bouton:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.compte__zone-danger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+.compte__zone-danger > .bouton { width: min(100%, 320px); }
+
+@media (min-width: 1024px) {
+  .compte {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 28px;
+    margin-top: 40px;
+  }
+  .compte__carte { padding: 30px 32px; }
+  .compte__commandes,
+  .compte__zone-danger { grid-column: 1 / -1; }
+  .compte__commandes {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .compte__commandes .titre-carte { text-align: left; }
+  .compte__commandes .compte__texte { flex: 1 1 320px; }
+  .compte__commandes .compte__actions { flex: 0 0 auto; }
+}

@@ -5,30 +5,53 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Sur une PR on annule l'ancien run ; sur main on ne coupe jamais un déploiement en cours
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  front:
+  # ── 1. Tests en parallèle (une ligne par entrée de la matrice) ──────────────
+  test:
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: front
+            run: npm run lint:frontend && npm run build:frontend
+          - name: back
+            run: npm run test:backend
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc # même version de Node que tout le monde
+          node-version-file: .nvmrc
           cache: npm
 
+<<<<<<< HEAD
       - run: npm install -g npm@11.21.3 # AVANT npm ci
       - run: npm ci # échoue si package-lock.json n'est pas synchro
       - run: npm run lint:frontend
       - run: npm run build:frontend
       - run: npm run test:backend
+=======
+      - run: npm install -g npm@11.21.3
+      - run: npm ci
+      - run: ${{ matrix.run }}
+>>>>>>> e88ccea5519e39e413819392062c9ae692191b97
 
-  docker:
+  # ── 2. Vérifie que l'image se construit (seulement sur main, après les tests) ──
+  build:
+    needs: test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build de l'image de dev
+      - name: Build de l'image
         run: docker compose build

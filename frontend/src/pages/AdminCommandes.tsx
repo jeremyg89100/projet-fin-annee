@@ -1,10 +1,12 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import Pagination from '../components/Pagination.tsx'
+import { Link } from 'react-router-dom'
 import '../styles/admin-commandes.css'
 
 const commandes = [8, 10, 13]
 
 export default function AdminCommandes() {
+  const [pageActuelle, setPageActuelle] = useState(1)
   return (
     <main className="contenu-page">
       <div className="entete-page">
@@ -22,12 +24,20 @@ export default function AdminCommandes() {
                     <p className="admin-commandes__client">Utilisateur {id}</p>
                     <span className="admin-commandes__prix">Prix $$</span>
                   </div>
-                  <a href="#" className="admin-commandes__voir">Voir la commande</a>
+                  <Link
+                    to={`/commande/${id}`}
+                    className="admin-commandes__voir">
+                    Voir la commande
+                  </Link>
                 </li>
               </Fragment>
             ))}
           </ul>
-          <Pagination total={4} />
+          <Pagination
+            total={4}
+            pageActuelle={pageActuelle}
+            onChange={setPageActuelle}
+          />
         </section>
       </div>
     </main>

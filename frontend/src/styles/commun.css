@@ -546,3 +546,39 @@ button, input, select, textarea { font: inherit; }
   .produit__image,
   .pagination button { transition: none; }
 }
+
+/* ---------- Navigation entre les pages ---------- */
+.lien-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  margin: 20px var(--marge) 0;
+  font-size: 14px;
+  color: var(--cuivre-clair);
+}
+.lien-retour:hover { color: var(--creme); }
+.lien-retour__fleche {
+  width: 8px;
+  height: 8px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.lien-retour + .entete-page { padding-top: 12px; }
+
+.actions-page {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+.actions-page .bouton { flex: 1 1 200px; max-width: 320px; }
+
+@media (min-width: 1024px) {
+  .lien-retour { margin-top: 28px; font-size: 15px; }
+  .lien-retour + .entete-page { padding-top: 16px; }
+  .actions-page { margin-top: 36px; }
+  .actions-page .bouton { flex: 0 0 auto; min-width: 240px; white-space: nowrap; }
+}
