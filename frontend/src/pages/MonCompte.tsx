@@ -1,6 +1,6 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import BoutonDeconnexion from '../components/BoutonDeconnexion';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import BoutonDeconnexion from "../components/BoutonDeconnexion";
 import {
   changerA2F,
   getDashboard,
@@ -9,8 +9,8 @@ import {
   NonConnecteError,
   NonVerifieError,
   type Profil,
-} from '../services/compteService';
-import '../styles/mon-compte.css';
+} from "../services/compteService";
+import "../styles/mon-compte.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD_MIN_LENGTH = 5;
@@ -18,16 +18,18 @@ const PASSWORD_MIN_LENGTH = 5;
 type MotsDePasse = { actuel: string; nouveau: string; confirmation: string };
 type ErreursMotsDePasse = Partial<Record<keyof MotsDePasse, string>>;
 
-const MDP_VIDE: MotsDePasse = { actuel: '', nouveau: '', confirmation: '' };
+const MDP_VIDE: MotsDePasse = { actuel: "", nouveau: "", confirmation: "" };
 
 function validerMotsDePasse(m: MotsDePasse): ErreursMotsDePasse {
   const erreurs: ErreursMotsDePasse = {};
-  if (!m.actuel) erreurs.actuel = 'Le mot de passe actuel est obligatoire.';
-  if (!m.nouveau) erreurs.nouveau = 'Le nouveau mot de passe est obligatoire.';
+  if (!m.actuel) erreurs.actuel = "Le mot de passe actuel est obligatoire.";
+  if (!m.nouveau) erreurs.nouveau = "Le nouveau mot de passe est obligatoire.";
   else if (m.nouveau.length < PASSWORD_MIN_LENGTH)
     erreurs.nouveau = `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`;
-  if (!m.confirmation) erreurs.confirmation = 'Confirme le nouveau mot de passe.';
-  else if (m.confirmation !== m.nouveau) erreurs.confirmation = 'Les deux mots de passe ne correspondent pas.';
+  if (!m.confirmation)
+    erreurs.confirmation = "Confirme le nouveau mot de passe.";
+  else if (m.confirmation !== m.nouveau)
+    erreurs.confirmation = "Les deux mots de passe ne correspondent pas.";
   return erreurs;
 }
 
@@ -38,11 +40,13 @@ export default function MonCompte() {
   const [chargement, setChargement] = useState(true);
   const [erreurChargement, setErreurChargement] = useState<string | null>(null);
 
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [erreurEmail, setErreurEmail] = useState<string | null>(null);
   const [envoiEmail, setEnvoiEmail] = useState(false);
   const [messageEmail, setMessageEmail] = useState<string | null>(null);
-  const [erreurServeurEmail, setErreurServeurEmail] = useState<string | null>(null);
+  const [erreurServeurEmail, setErreurServeurEmail] = useState<string | null>(
+    null,
+  );
 
   const [mdp, setMdp] = useState<MotsDePasse>(MDP_VIDE);
   const [erreursMdp, setErreursMdp] = useState<ErreursMotsDePasse>({});
@@ -66,14 +70,21 @@ export default function MonCompte() {
       .catch((error) => {
         if (annule) return;
         if (error instanceof NonConnecteError) {
-          navigate('/connexion', { replace: true });
+          navigate("/connexion", { replace: true });
           return;
         }
         if (error instanceof NonVerifieError) {
-          navigate('/verification', { replace: true, state: error.email ? { email: error.email } : undefined });
+          navigate("/verification", {
+            replace: true,
+            state: error.email ? { email: error.email } : undefined,
+          });
           return;
         }
-        setErreurChargement(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+        setErreurChargement(
+          error instanceof Error
+            ? error.message
+            : "Erreur réseau, réessaie plus tard.",
+        );
       })
       .finally(() => {
         if (!annule) setChargement(false);
@@ -119,10 +130,14 @@ export default function MonCompte() {
       setMessageEmail("L'adresse mail a été modifiée.");
     } catch (error) {
       if (error instanceof NonConnecteError) {
-        navigate('/connexion', { replace: true });
+        navigate("/connexion", { replace: true });
         return;
       }
-      setErreurServeurEmail(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+      setErreurServeurEmail(
+        error instanceof Error
+          ? error.message
+          : "Erreur réseau, réessaie plus tard.",
+      );
     } finally {
       setEnvoiEmail(false);
     }
@@ -150,13 +165,17 @@ export default function MonCompte() {
     try {
       await modifierMotDePasse(mdp.actuel, mdp.nouveau);
       setMdp(MDP_VIDE);
-      setMessageMdp('Le mot de passe a été modifié.');
+      setMessageMdp("Le mot de passe a été modifié.");
     } catch (error) {
       if (error instanceof NonConnecteError) {
-        navigate('/connexion', { replace: true });
+        navigate("/connexion", { replace: true });
         return;
       }
-      setErreurServeurMdp(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+      setErreurServeurMdp(
+        error instanceof Error
+          ? error.message
+          : "Erreur réseau, réessaie plus tard.",
+      );
     } finally {
       setEnvoiMdp(false);
     }
@@ -164,28 +183,40 @@ export default function MonCompte() {
 
   const basculerA2F = async () => {
     if (!profil || envoiA2F) return;
-    const activer = !profil.a2fActive;
+
+    const passwordPrompt = window.prompt(
+      "Confirme ton mot de passe actuel pour modifier l'A2F :",
+    );
+    if (!passwordPrompt) return;
 
     setEnvoiA2F(true);
     setMessageA2F(null);
     setErreurA2F(null);
 
     try {
-      await changerA2F(activer);
-      setProfil({ ...profil, a2fActive: activer });
-      setMessageA2F(activer ? "L'A2F est activée." : "L'A2F est désactivée.");
+      const res = await changerA2F(passwordPrompt);
+      setProfil({ ...profil, a2fActive: res.is2FA });
+      setMessageA2F(res.is2FA ? "L'A2F est activée." : "L'A2F est désactivée.");
     } catch (error) {
       if (error instanceof NonConnecteError) {
-        navigate('/connexion', { replace: true });
+        navigate("/connexion", { replace: true });
         return;
       }
-      setErreurA2F(error instanceof Error ? error.message : 'Erreur réseau, réessaie plus tard.');
+      setErreurA2F(
+        error instanceof Error
+          ? error.message
+          : "Erreur réseau, réessaie plus tard.",
+      );
     } finally {
       setEnvoiA2F(false);
     }
   };
 
-  const champMdp = (nom: keyof MotsDePasse, label: string, autoComplete: string) => (
+  const champMdp = (
+    nom: keyof MotsDePasse,
+    label: string,
+    autoComplete: string,
+  ) => (
     <div className="champ">
       <label htmlFor={`mdp-${nom}`}>{label}</label>
       <input
@@ -215,21 +246,28 @@ export default function MonCompte() {
         </div>
         <div className="contenu compte">
           {erreurChargement ? (
-            <p className="compte__erreur compte__erreur--serveur" role="alert">{erreurChargement}</p>
+            <p className="compte__erreur compte__erreur--serveur" role="alert">
+              {erreurChargement}
+            </p>
           ) : (
-            <p className="compte__texte compte__etat" role="status">Chargement de ton compte…</p>
+            <p className="compte__texte compte__etat" role="status">
+              Chargement de ton compte…
+            </p>
           )}
         </div>
       </main>
     );
   }
 
-  const initiales = `${profil.prenom.charAt(0)}${profil.nom.charAt(0)}`.toUpperCase() || '?';
+  const initiales =
+    `${profil.prenom.charAt(0)}${profil.nom.charAt(0)}`.toUpperCase() || "?";
 
   return (
     <main className="contenu-page">
       <div className="entete-page compte__entete">
-        <div className="compte__avatar" aria-hidden="true">{initiales}</div>
+        <div className="compte__avatar" aria-hidden="true">
+          {initiales}
+        </div>
         <div>
           <p className="surtitre">Le dernier refuge</p>
           <h1 className="titre-page">Mon compte</h1>
@@ -240,23 +278,33 @@ export default function MonCompte() {
       </div>
 
       <div className="contenu compte">
-        <section className="carte rivete compte__carte" aria-labelledby="t-infos">
+        <section
+          className="carte rivete compte__carte"
+          aria-labelledby="t-infos"
+        >
           <span className="rivets" aria-hidden="true" />
-          <h2 id="t-infos" className="titre-carte">Mes informations</h2>
+          <h2 id="t-infos" className="titre-carte">
+            Mes informations
+          </h2>
           <hr className="separateur" />
 
           <dl className="compte__infos">
             <div>
               <dt>Nom</dt>
-              <dd>{profil.nom || '—'}</dd>
+              <dd>{profil.nom || "—"}</dd>
             </div>
             <div>
               <dt>Prénom</dt>
-              <dd>{profil.prenom || '—'}</dd>
+              <dd>{profil.prenom || "—"}</dd>
             </div>
           </dl>
 
-          <form className="compte__formulaire" onSubmit={enregistrerEmail} noValidate aria-busy={envoiEmail}>
+          <form
+            className="compte__formulaire"
+            onSubmit={enregistrerEmail}
+            noValidate
+            aria-busy={envoiEmail}
+          >
             <div className="champ">
               <label htmlFor="compte-email">Adresse Mail</label>
               <input
@@ -267,7 +315,9 @@ export default function MonCompte() {
                 value={email}
                 onChange={changerEmail}
                 aria-invalid={Boolean(erreurEmail)}
-                aria-describedby={erreurEmail ? 'compte-email-erreur' : undefined}
+                aria-describedby={
+                  erreurEmail ? "compte-email-erreur" : undefined
+                }
               />
               {erreurEmail && (
                 <p id="compte-email-erreur" className="compte__erreur">
@@ -277,7 +327,10 @@ export default function MonCompte() {
             </div>
 
             {erreurServeurEmail && (
-              <p className="compte__erreur compte__erreur--serveur" role="alert">
+              <p
+                className="compte__erreur compte__erreur--serveur"
+                role="alert"
+              >
                 {erreurServeurEmail}
               </p>
             )}
@@ -287,24 +340,45 @@ export default function MonCompte() {
               </p>
             )}
 
-            <button type="submit" className="bouton bouton--contour bouton--large" disabled={envoiEmail}>
-              {envoiEmail ? 'Enregistrement…' : "Modifier l'adresse mail"}
+            <button
+              type="submit"
+              className="bouton bouton--contour bouton--large"
+              disabled={envoiEmail}
+            >
+              {envoiEmail ? "Enregistrement…" : "Modifier l'adresse mail"}
             </button>
           </form>
         </section>
 
-        <section className="carte rivete compte__carte" aria-labelledby="t-securite">
+        <section
+          className="carte rivete compte__carte"
+          aria-labelledby="t-securite"
+        >
           <span className="rivets" aria-hidden="true" />
-          <h2 id="t-securite" className="titre-carte">Sécurité</h2>
+          <h2 id="t-securite" className="titre-carte">
+            Sécurité
+          </h2>
           <hr className="separateur" />
 
-          <form className="compte__formulaire" onSubmit={enregistrerMdp} noValidate aria-busy={envoiMdp}>
-            {champMdp('actuel', 'Mot de passe actuel', 'current-password')}
-            {champMdp('nouveau', 'Nouveau mot de passe', 'new-password')}
-            {champMdp('confirmation', 'Confirmer le nouveau mot de passe', 'new-password')}
+          <form
+            className="compte__formulaire"
+            onSubmit={enregistrerMdp}
+            noValidate
+            aria-busy={envoiMdp}
+          >
+            {champMdp("actuel", "Mot de passe actuel", "current-password")}
+            {champMdp("nouveau", "Nouveau mot de passe", "new-password")}
+            {champMdp(
+              "confirmation",
+              "Confirmer le nouveau mot de passe",
+              "new-password",
+            )}
 
             {erreurServeurMdp && (
-              <p className="compte__erreur compte__erreur--serveur" role="alert">
+              <p
+                className="compte__erreur compte__erreur--serveur"
+                role="alert"
+              >
                 {erreurServeurMdp}
               </p>
             )}
@@ -314,8 +388,12 @@ export default function MonCompte() {
               </p>
             )}
 
-            <button type="submit" className="bouton bouton--plein bouton--large" disabled={envoiMdp}>
-              {envoiMdp ? 'Modification…' : 'Changer le mot de passe'}
+            <button
+              type="submit"
+              className="bouton bouton--plein bouton--large"
+              disabled={envoiMdp}
+            >
+              {envoiMdp ? "Modification…" : "Changer le mot de passe"}
             </button>
           </form>
 
@@ -339,7 +417,10 @@ export default function MonCompte() {
             </div>
 
             {erreurA2F && (
-              <p className="compte__erreur compte__erreur--serveur" role="alert">
+              <p
+                className="compte__erreur compte__erreur--serveur"
+                role="alert"
+              >
                 {erreurA2F}
               </p>
             )}
@@ -351,12 +432,24 @@ export default function MonCompte() {
           </div>
         </section>
 
-        <section className="carte compte__carte compte__commandes" aria-labelledby="t-commandes">
-          <h2 id="t-commandes" className="titre-carte">Mes commandes</h2>
-          <p className="compte__texte">Retrouve le suivi de tes commandes passées dans la boutique de la colonie.</p>
+        <section
+          className="carte compte__carte compte__commandes"
+          aria-labelledby="t-commandes"
+        >
+          <h2 id="t-commandes" className="titre-carte">
+            Mes commandes
+          </h2>
+          <p className="compte__texte">
+            Retrouve le suivi de tes commandes passées dans la boutique de la
+            colonie.
+          </p>
           <div className="compte__actions">
-            <Link to="/panier" className="bouton bouton--contour">Mon panier</Link>
-            <Link to="/produits" className="bouton bouton--pointille">Aller à la boutique</Link>
+            <Link to="/panier" className="bouton bouton--contour">
+              Mon panier
+            </Link>
+            <Link to="/produits" className="bouton bouton--pointille">
+              Aller à la boutique
+            </Link>
           </div>
         </section>
 
