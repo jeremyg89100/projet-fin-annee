@@ -2,11 +2,11 @@ import express from "express";
 import authRouter from "./auth/auth.routes.js";
 import adminRouter from "./admin/admin.routes.js";
 import productRouter from "./products/products.routes.js";
-import { cartRouter } from "./cart/cart.routes.js";
 import userRouter from "./user/user.routes.js";
 import { stripeRouter, stripeWebhookRouter } from "./stripe/stripe.routes.js";
 import invoiceRouter from "./invoices/invoice.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
+import { calendarRouter, notesRouter } from "./calendar/calendar.routes.js";
 
 export const app = express();
 
@@ -24,7 +24,9 @@ app.use("/api/v1/invoices", invoiceRouter);
 
 app.use("/api/v1/stripe", stripeRouter);
 
-app.use("/api/v1/cart", cartRouter);
+app.use("/api/v1/calendar", calendarRouter);
+
+app.use("/api/v1/notes", notesRouter);
 
 // Route de test rapide
 app.get("/health", (_req, res) => {
