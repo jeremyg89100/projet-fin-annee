@@ -30,6 +30,10 @@ export interface AuthUserSummary {
   isEmailVerified: boolean;
 }
 
+export interface CurrentUserResponse {
+  user: AuthUserSummary;
+}
+
 export interface RegisterFormResponse {
   message?: string;
   user?: AuthUserSummary;
