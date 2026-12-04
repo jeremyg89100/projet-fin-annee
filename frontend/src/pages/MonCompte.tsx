@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import BoutonDeconnexion from "../components/BoutonDeconnexion";
+import { useCodePrompt } from "../hooks/useCodePrompt";
 import {
   changerA2F,
   getDashboard,
@@ -35,6 +36,7 @@ function validerMotsDePasse(m: MotsDePasse): ErreursMotsDePasse {
 
 export default function MonCompte() {
   const navigate = useNavigate();
+  const { askCode, codeModal } = useCodePrompt();
 
   const [profil, setProfil] = useState<Profil | null>(null);
   const [chargement, setChargement] = useState(true);
@@ -184,17 +186,17 @@ export default function MonCompte() {
   const basculerA2F = async () => {
     if (!profil || envoiA2F) return;
 
-    const passwordPrompt = window.prompt(
-      "Confirme ton mot de passe actuel pour modifier l'A2F :",
+    const code = await askCode(
+      "Saisis le code à 6 chiffres reçu par mail pour modifier l'A2F.",
     );
-    if (!passwordPrompt) return;
+    if (!code) return;
 
     setEnvoiA2F(true);
     setMessageA2F(null);
     setErreurA2F(null);
 
     try {
-      const res = await changerA2F(passwordPrompt);
+      const res = await changerA2F(code);
       setProfil({ ...profil, a2fActive: res.is2FA });
       setMessageA2F(res.is2FA ? "L'A2F est activée." : "L'A2F est désactivée.");
     } catch (error) {
@@ -457,6 +459,8 @@ export default function MonCompte() {
           <BoutonDeconnexion />
         </section>
       </div>
+
+      {codeModal}
     </main>
   );
 }
