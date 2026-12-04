@@ -37,7 +37,7 @@ export async function listOrders(req: Request, res: Response) {
     }
 }
 
-export async function updateRole(req: Request<{ userId: string}>, res: Response) {
+export async function changeRole(req: Request<{ userId: string}>, res: Response) {
     try {
         const {userId} = req.params;
         const {role} = req.body;
@@ -55,6 +55,44 @@ export async function updateRole(req: Request<{ userId: string}>, res: Response)
         }
 
         res.json(user);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: "Erreur interne"});
+    }
+}
+
+export async function addProducts(req: Request, res: Response) {
+    try {
+        const { name, currentPrice, description, imageUrl, stockQuantity } = req.body;
+
+        if (typeof name !== "string" || name.trim() === "") {
+            return res.status(404).json({ error: "Le nom est obligatoire"});
+        }
+
+        const isValidPrice = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+
+        if (!isValidPrice(currentPrice)) {
+            return res.status(400).json({
+                error: "basePrice et currentPrice doivent être des nombres positifs",
+            });
+        }
+
+        if (stockQuantity !== undefined && (!Number.isInteger(stockQuantity) || stockQuantity < 0)) {
+            return res.status(400).json({error: "stockQuantity doit être un entier positif ou nul",});
+        }
+
+        const product = await adminService.postProduct({
+            name: name.trim(),
+            description,
+            imageUrl,
+            stockQuantity,
+            currentPrice,
+            previousPrice: currentPrice,
+            basePrice: currentPrice,
+            slug: ""
+        });
+        res.status(201).json(product);
+        
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: "Erreur interne"});
