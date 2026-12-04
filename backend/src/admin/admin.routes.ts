@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requireAdmin } from "../middlewares/admin.middleware.js";
-import { listProducts, listUsers, listOrders, updateRole } from "./admin.controller.js";
+import { listProducts, listUsers, listOrders, changeRole, addProducts } from "./admin.controller.js";
 
 const router = Router();
 
@@ -12,6 +12,6 @@ router.get('/products', listProducts);
 
 router.get('/orders', listOrders);
 
-router.patch('/userRole/:userId', updateRole);
+router.patch('/userRole/:userId', changeRole);
 
 export default router;

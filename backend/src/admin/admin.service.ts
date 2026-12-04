@@ -104,3 +104,17 @@ export async function updateRole(id: string, role: UserRole) {
         throw err;
     }
 }
+
+export async function postProduct(data: Prisma.ProductCreateInput) {
+    return prisma.product.create({
+        data,
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            imageUrl: true,
+            stockQuantity: true,
+            currentPrice: true,
+        },
+    });
+}
