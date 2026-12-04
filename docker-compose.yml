@@ -43,7 +43,7 @@ services:
     command: npm run dev --workspace=frontend -- --host 0.0.0.0
     environment:
       WATCH_POLLING: "true" # nécessaire pour le hot reload avec bind mount Windows/WSL2
-      API_PROXY_TARGET: http://backend:3000 # le proxy Vite (API + WebSocket) pointe vers le service backend
+      API_TARGET: http://backend:3000 # le proxy Vite (API + WebSocket) pointe vers le service backend
     ports:
       - "127.0.0.1:5173:5173"
 
