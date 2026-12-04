@@ -86,4 +86,5 @@ export async function updateProduct(
             imageUrl: true,
         },
     });
+  }
 }
