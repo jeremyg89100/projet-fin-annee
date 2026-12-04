@@ -1,3 +1,4 @@
+
 import { prisma } from "../lib/prisma.js";
 
 export interface ValidateCartItemInput {
@@ -62,11 +63,10 @@ function resolveVatRateByCategory(productType: string): number {
 }
 
 function resolvePromoDiscountAmount(promoCode?: string): number {
-  if (!promoCode) {
-    return 0;
-  }
+  if (!promoCode) return 0;
 
   const normalizedPromoCode = promoCode.trim().toUpperCase();
+
   const promoDiscountRegistry: Record<string, number> = {
     SURVIE5: 5,
     COMPTOIR10: 10,
@@ -81,12 +81,15 @@ export function applyFixedDiscount(
   discountAmount: number,
 ): number {
   const sanitizedDiscount = Math.max(0, discountAmount);
-  const discountedTotal = roundCurrencyAmount(totalAmount - sanitizedDiscount);
+  const discountedTotal = roundCurrencyAmount(
+    totalAmount - sanitizedDiscount,
+  );
 
   return Math.max(0, discountedTotal);
 }
 
 export class CartService {
+  // Vérifie un article et son stock sans l'enregistrer.
   async validateCartItem({
     userId,
     productId,
@@ -101,7 +104,7 @@ export class CartService {
       throw new Error("INVALID_EXISTING_QUANTITY");
     }
 
-    const catalogProduct = await prisma.product.findUnique({
+    const product = await prisma.product.findUnique({
       where: { id: productId },
       select: {
         id: true,
@@ -112,41 +115,234 @@ export class CartService {
       },
     });
 
-    if (!catalogProduct || !catalogProduct.isActive) {
+    if (!product || !product.isActive) {
       throw new Error("PRODUCT_NOT_FOUND");
     }
 
     const requestedTotalQuantity = existingQuantity + quantity;
 
-    if (requestedTotalQuantity > catalogProduct.stockQuantity) {
+    if (requestedTotalQuantity > product.stockQuantity) {
       throw new Error("INSUFFICIENT_STOCK");
     }
 
     return {
       userId,
-      productId: catalogProduct.id,
-      name: catalogProduct.name,
-      unitPrice: Number(catalogProduct.currentPrice),
+      productId: product.id,
+      name: product.name,
+      unitPrice: Number(product.currentPrice),
       quantity: requestedTotalQuantity,
-      availableStock: catalogProduct.stockQuantity,
+      availableStock: product.stockQuantity,
     };
   }
 
-  // Calcule les montants HT, la TVA selon le type de produit et le total final après soustraction d'un code promo
+  // Ajoute réellement un produit au panier enregistré en base.
+  async addItemToCart(
+    userId: string,
+    productId: string,
+    quantity: number,
+  ) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error("INVALID_QUANTITY");
+    }
+
+    await prisma.$transaction(async (transaction) => {
+      const product = await transaction.product.findUnique({
+        where: { id: productId },
+        select: {
+          id: true,
+          stockQuantity: true,
+          isActive: true,
+        },
+      });
+
+      if (!product || !product.isActive) {
+        throw new Error("PRODUCT_NOT_FOUND");
+      }
+
+      const cart = await transaction.cart.upsert({
+        where: { userId },
+        update: {},
+        create: { userId },
+      });
+
+      const existingItem = await transaction.cartItem.findUnique({
+        where: {
+          cartId_productId: {
+            cartId: cart.id,
+            productId,
+          },
+        },
+      });
+
+      const existingQuantity = existingItem?.quantity ?? 0;
+      const newQuantity = existingQuantity + quantity;
+
+      if (newQuantity > product.stockQuantity) {
+        throw new Error("INSUFFICIENT_STOCK");
+      }
+
+      await transaction.cartItem.upsert({
+        where: {
+          cartId_productId: {
+            cartId: cart.id,
+            productId,
+          },
+        },
+        update: {
+          quantity: newQuantity,
+        },
+        create: {
+          cartId: cart.id,
+          productId,
+          quantity,
+        },
+      });
+    });
+
+    return this.getUserCart(userId);
+  }
+
+  // Récupère le panier enregistré pour un utilisateur.
+  async getUserCart(userId: string) {
+    const cart = await prisma.cart.upsert({
+      where: { userId },
+      update: {},
+      create: { userId },
+      include: {
+        items: {
+          include: {
+            product: {
+              select: {
+                id: true,
+                name: true,
+                description: true,
+                imageUrl: true,
+                type: true,
+                currentPrice: true,
+                stockQuantity: true,
+                isActive: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return {
+      userId,
+      items: cart.items.map((item) => ({
+        productId: item.product.id,
+        nom: item.product.name,
+        description: item.product.description,
+        imageUrl: item.product.imageUrl,
+        type: String(item.product.type),
+        prix: Number(item.product.currentPrice),
+        quantite: item.quantity,
+        stock: item.product.stockQuantity,
+        isActive: item.product.isActive,
+      })),
+    };
+  }
+
+  // Modifie la quantité d'un produit déjà présent.
+  async updateCartItemQuantity(
+    userId: string,
+    productId: string,
+    quantity: number,
+  ) {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error("INVALID_QUANTITY");
+    }
+
+    await prisma.$transaction(async (transaction) => {
+      const cart = await transaction.cart.findUnique({
+        where: { userId },
+      });
+
+      if (!cart) {
+        throw new Error("CART_NOT_FOUND");
+      }
+
+      const product = await transaction.product.findUnique({
+        where: { id: productId },
+        select: {
+          id: true,
+          stockQuantity: true,
+          isActive: true,
+        },
+      });
+
+      if (!product || !product.isActive) {
+        throw new Error("PRODUCT_NOT_FOUND");
+      }
+
+      const existingItem = await transaction.cartItem.findUnique({
+        where: {
+          cartId_productId: {
+            cartId: cart.id,
+            productId,
+          },
+        },
+      });
+
+      if (!existingItem) {
+        throw new Error("CART_ITEM_NOT_FOUND");
+      }
+
+      if (quantity > product.stockQuantity) {
+        throw new Error("INSUFFICIENT_STOCK");
+      }
+
+      await transaction.cartItem.update({
+        where: {
+          cartId_productId: {
+            cartId: cart.id,
+            productId,
+          },
+        },
+        data: { quantity },
+      });
+    });
+
+    return this.getUserCart(userId);
+  }
+
+  // Retire un produit du panier.
+  async removeCartItem(userId: string, productId: string) {
+    const cart = await prisma.cart.findUnique({
+      where: { userId },
+    });
+
+    if (!cart) {
+      throw new Error("CART_NOT_FOUND");
+    }
+
+    const result = await prisma.cartItem.deleteMany({
+      where: {
+        cartId: cart.id,
+        productId,
+      },
+    });
+
+    if (result.count === 0) {
+      throw new Error("CART_ITEM_NOT_FOUND");
+    }
+
+    return this.getUserCart(userId);
+  }
+
+  // Calcule les montants HT, la TVA et les promotions.
   async calculateCartTotals(
     cartLineItems: CartLineItemInput[],
     promoCode?: string,
   ): Promise<CartTotalsResult> {
-    // Vérifie que l'entrée est bien un tableau de lignes de panier
     if (!Array.isArray(cartLineItems)) {
       throw new Error("INVALID_CART_ITEMS");
     }
 
-    // Regroupe les quantités par productId pour éviter les doublons et cumuler les quantités d'un même produit
     const aggregatedQuantitiesByProductId = new Map<string, number>();
 
     for (const cartLineItem of cartLineItems) {
-      // Valide l'identifiant produit et exige une quantité entière strictement positive
       if (
         !cartLineItem.productId ||
         !Number.isInteger(cartLineItem.quantity) ||
@@ -157,18 +353,17 @@ export class CartService {
 
       const previousQuantity =
         aggregatedQuantitiesByProductId.get(cartLineItem.productId) ?? 0;
+
       aggregatedQuantitiesByProductId.set(
         cartLineItem.productId,
         previousQuantity + cartLineItem.quantity,
       );
     }
 
-    // Extrait la liste unique des IDs produits à charger depuis la base
     const requestedProductIds = Array.from(
       aggregatedQuantitiesByProductId.keys(),
     );
 
-    // Retourne immédiatement un panier vide (avec éventuel code promo normalisé) s'il n'y a aucun article
     if (requestedProductIds.length === 0) {
       const normalizedCode = promoCode?.trim()
         ? promoCode.trim().toUpperCase()
@@ -186,7 +381,6 @@ export class CartService {
       };
     }
 
-    // Charge tous les produits concernés en une seule requête Prisma (source de vérité pour prix, type et stock)
     const catalogProducts = await prisma.product.findMany({
       where: {
         id: { in: requestedProductIds },
@@ -201,9 +395,8 @@ export class CartService {
       },
     });
 
-    // Indexe les produits par id pour un accès en temps constant O(1) lors du calcul des lignes
     const catalogProductMap = new Map(
-      catalogProducts.map((productItem) => [productItem.id, productItem]),
+      catalogProducts.map((product) => [product.id, product]),
     );
 
     const calculatedLineItems: CalculatedCartLineItem[] = [];
@@ -211,64 +404,75 @@ export class CartService {
     let subtotalExclTax = 0;
     let totalVatAmount = 0;
 
-    // Calcule chaque ligne et cumule les totaux globaux du panier
     for (const [productId, aggregatedQuantity] of aggregatedQuantitiesByProductId) {
-      const catalogProduct = catalogProductMap.get(productId);
+      const product = catalogProductMap.get(productId);
 
-      // Rejette si le produit n'existe pas en base ou s'il est désactivé
-      if (!catalogProduct || !catalogProduct.isActive) {
+      if (!product || !product.isActive) {
         throw new Error("PRODUCT_NOT_FOUND");
       }
 
-      // Rejette si la quantité cumulée demandée dépasse le stock disponible
-      if (aggregatedQuantity > catalogProduct.stockQuantity) {
+      if (aggregatedQuantity > product.stockQuantity) {
         throw new Error("INSUFFICIENT_STOCK");
       }
 
-      // Calcule le sous-total HT, la TVA selon le type (ALIMENTAIRE 20%, EQUIPEMENT 5.5%, AUTRE 0%) et le TTC de la ligne
-      const unitPrice = Number(catalogProduct.currentPrice);
+      const unitPrice = Number(product.currentPrice);
+
       const lineSubtotalExclTax = roundCurrencyAmount(
         unitPrice * aggregatedQuantity,
       );
-      const vatRate = resolveVatRateByCategory(String(catalogProduct.type));
-      const lineVatAmount = roundCurrencyAmount(lineSubtotalExclTax * vatRate);
+
+      const vatRate = resolveVatRateByCategory(String(product.type));
+
+      const lineVatAmount = roundCurrencyAmount(
+        lineSubtotalExclTax * vatRate,
+      );
+
       const lineTotalInclTax = roundCurrencyAmount(
         lineSubtotalExclTax + lineVatAmount,
       );
 
-      // Met à jour les compteurs et totaux globaux
       totalQuantity += aggregatedQuantity;
+
       subtotalExclTax = roundCurrencyAmount(
         subtotalExclTax + lineSubtotalExclTax,
       );
-      totalVatAmount = roundCurrencyAmount(totalVatAmount + lineVatAmount);
+
+      totalVatAmount = roundCurrencyAmount(
+        totalVatAmount + lineVatAmount,
+      );
 
       calculatedLineItems.push({
-        productId: catalogProduct.id,
-        name: catalogProduct.name,
-        productType: String(catalogProduct.type),
+        productId: product.id,
+        name: product.name,
+        productType: String(product.type),
         unitPrice,
         quantity: aggregatedQuantity,
         subtotalExclTax: lineSubtotalExclTax,
         vatRate,
         vatAmount: lineVatAmount,
         totalInclTax: lineTotalInclTax,
-        availableStock: catalogProduct.stockQuantity,
+        availableStock: product.stockQuantity,
       });
     }
 
-    // Calcule le total TTC avant remise, puis applique la réduction soustractive liée au code promo (planchée à 0)
     const totalInclTaxBeforeDiscount = roundCurrencyAmount(
       subtotalExclTax + totalVatAmount,
     );
+
     const requestedDiscountAmount = resolvePromoDiscountAmount(promoCode);
+
     const appliedDiscountAmount = roundCurrencyAmount(
-      Math.min(totalInclTaxBeforeDiscount, Math.max(0, requestedDiscountAmount)),
+      Math.min(
+        totalInclTaxBeforeDiscount,
+        Math.max(0, requestedDiscountAmount),
+      ),
     );
+
     const finalTotalInclTax = applyFixedDiscount(
       totalInclTaxBeforeDiscount,
       appliedDiscountAmount,
     );
+
     const normalizedPromoCode = promoCode?.trim()
       ? promoCode.trim().toUpperCase()
       : null;

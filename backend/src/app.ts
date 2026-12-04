@@ -35,7 +35,7 @@ app.get("/health", (_req, res) => {
 app.use("/api/v1/auth", authRouter);
 
 //Routes admin
-app.use("api/v1/admin", adminRouter);
+app.use("/api/v1/admin", adminRouter);
 
 //Routes products et productId
 app.use("api/v1/products", productRouter);
