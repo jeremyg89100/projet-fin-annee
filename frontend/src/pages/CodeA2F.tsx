@@ -145,43 +145,35 @@ export default function CodeA2F() {
         <section className="carte rivete code-a2f__carte" aria-labelledby="code-a2f-titre">
           <span className="rivets" aria-hidden="true" />
 
-          <h2 id="code-a2f-titre" className="titre-carte">
-            Entre ton code
-          </h2>
-          <p className="code-a2f__texte">
-            Un code à {LONGUEUR_CODE} chiffres a été envoyé
-            {email ? (
-              <>
-                {' '}à
-                <br />
-                <strong className="code-a2f__email">{email}</strong>
-              </>
-            ) : (
-              ' sur ton adresse mail.'
-            )}
-          </p>
-
           <form className="code-a2f__formulaire" onSubmit={verifierCode} noValidate aria-busy={isVerifying}>
-            <div className="code-a2f__cases" role="group" aria-label={`Code à ${LONGUEUR_CODE} chiffres`}>
-              {chiffres.map((chiffre, index) => (
-                <input
-                  key={index}
-                  ref={(el) => {
-                    champs.current[index] = el;
-                  }}
-                  className="code-a2f__case"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete={index === 0 ? 'one-time-code' : 'off'}
-                  maxLength={1}
-                  value={chiffre}
-                  onChange={(e) => changerChiffre(index, e.target.value)}
-                  onKeyDown={(e) => toucheChiffre(index, e)}
-                  onPaste={collerCode}
-                  aria-label={`Chiffre ${index + 1}`}
-                  aria-invalid={Boolean(verifyError)}
-                />
-              ))}
+            <div className="code-a2f__panneau">
+              <h2 id="code-a2f-titre" className="code-a2f__titre">
+                Saisissez votre code de vérification reçu par mail
+              </h2>
+              {email && <p className="code-a2f__email">{email}</p>}
+
+              <div className="code-a2f__plateau" role="group" aria-label={`Code à ${LONGUEUR_CODE} chiffres`}>
+                {chiffres.map((chiffre, index) => (
+                  <input
+                    key={index}
+                    ref={(el) => {
+                      champs.current[index] = el;
+                    }}
+                    className="code-a2f__case"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                    maxLength={1}
+                    placeholder="_"
+                    value={chiffre}
+                    onChange={(e) => changerChiffre(index, e.target.value)}
+                    onKeyDown={(e) => toucheChiffre(index, e)}
+                    onPaste={collerCode}
+                    aria-label={`Chiffre ${index + 1}`}
+                    aria-invalid={Boolean(verifyError)}
+                  />
+                ))}
+              </div>
             </div>
 
             {verifyError && (

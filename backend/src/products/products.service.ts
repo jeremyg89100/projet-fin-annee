@@ -94,16 +94,20 @@ export async function getProducts(page: number, limit: number) {
         id: true,
         name: true,
         currentPrice: true,
+        _count: {
+          select: { likes: true },
+        },
       },
     }),
     prisma.product.count(),
   ]);
 
   return {
-    data: products.map((db) => ({
-      productId: db.id,
-      nom: db.name,
-      prix: db.currentPrice,
+    data: products.map((product) => ({
+      productId: product.id,
+      nom: product.name,
+      prix: product.currentPrice,
+      likesCount: product._count.likes,
     })),
     page,
     limit,
