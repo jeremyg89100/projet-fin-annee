@@ -25,7 +25,7 @@ export function computeNextPrice(params: {
 }): { previousPrice: number; currentPrice: number; trend: PrismaTrend } {
   const safeRefStock = Math.max(1, params.referenceStock);
 
-  const demande = params.viewsCount * 0.05 + params.purchasesCount + 0.5;
+  const demande = params.viewsCount * 0.05 + params.purchasesCount * 0.5;
   const ecartStock = (params.stockQuantity - safeRefStock) / safeRefStock;
 
   const multiplicateur = 1 + demande * 0.02 - ecartStock * 0.15;
@@ -36,7 +36,7 @@ export function computeNextPrice(params: {
 
   let prixFinal = prixBrut;
   if (prixBrut < prixMin) prixFinal = prixMin;
-  else if (prixBrut > prixMin) prixFinal = prixMax;
+  else if (prixBrut > prixMax) prixFinal = prixMax;
 
   prixFinal = roundToTwoDecimals(prixFinal);
 
