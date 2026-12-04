@@ -2,7 +2,6 @@ import express from "express";
 import authRouter from "./auth/auth.routes.js";
 import adminRouter from "./admin/admin.routes.js";
 import productRouter from "./products/products.routes.js";
-import { cartRouter } from "./cart/cart.routes.js";
 import userRouter from "./user/user.routes.js";
 import { stripeRouter, stripeWebhookRouter } from "./stripe/stripe.routes.js";
 import invoiceRouter from "./invoices/invoice.routes.js";
@@ -24,8 +23,6 @@ app.use("/api/v1/invoices", invoiceRouter);
 
 app.use("/api/v1/stripe", stripeRouter);
 
-app.use("/api/v1/cart", cartRouter);
-
 // Route de test rapide
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
@@ -38,7 +35,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/admin", adminRouter);
 
 //Routes products et productId
-app.use("api/v1/products", productRouter);
+app.use("/api/v1/products", productRouter);
 
 app.use("/api/v1/users", userRouter);
 
