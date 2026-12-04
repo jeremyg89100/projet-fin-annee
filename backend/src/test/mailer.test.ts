@@ -45,10 +45,10 @@ describe("buildMailRegisterHtml", () => {
     const html = buildMailRegisterHtml({
       nom: "Test",
       prenom: "Ana",
-      tokenOrCode: "http://localhost:3000/verify?x=1",
+      tokenOrCode: "http://127.0.0.1:3000/verify?x=1",
     });
     expect(html).toContain("Ana Test");
-    expect(html).toContain("http://localhost:3000/verify?x=1");
+    expect(html).toContain("http://127.0.0.1:3000/verify?x=1");
   });
 
   it("échappe le HTML (pas d’injection via le nom)", () => {
@@ -78,7 +78,7 @@ describe("worker e-mail de vérification", () => {
         recipientEmail: "ana@test.fr",
         nom: "Test",
         prenom: "Ana",
-        tokenOrCode: "http://localhost:3000/verify?token=xyz",
+        tokenOrCode: "http://127.0.0.1:3000/verify?token=xyz",
         type: "REGISTER",
       },
     } as unknown as Job<VerificationEmailJobData>);
@@ -89,7 +89,7 @@ describe("worker e-mail de vérification", () => {
       subject: "Vérifiez votre adresse email",
     });
     expect(mockSendMail.mock.calls[0][0].html).toContain(
-      "http://localhost:3000/verify?token=xyz",
+      "http://127.0.0.1:3000/verify?token=xyz",
     );
   });
 
@@ -100,7 +100,7 @@ describe("worker e-mail de vérification", () => {
         recipientEmail: "ana@test.fr",
         nom: "Test",
         prenom: "Ana",
-        tokenOrCode: "http://localhost:3000/reset-password?token=abc",
+        tokenOrCode: "http://127.0.0.1:3000/reset-password?token=abc",
         type: "FORGOT_PASSWORD",
       },
     } as unknown as Job<VerificationEmailJobData>);
@@ -111,7 +111,7 @@ describe("worker e-mail de vérification", () => {
       subject: "Réinitialisation de votre mot de passe",
     });
     expect(mockSendMail.mock.calls[0][0].html).toContain(
-      "http://localhost:3000/reset-password?token=abc",
+      "http://127.0.0.1:3000/reset-password?token=abc",
     );
   });
 
