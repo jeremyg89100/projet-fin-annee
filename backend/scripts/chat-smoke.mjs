@@ -12,7 +12,7 @@ if (!token) {
   process.exit(1);
 }
 
-const socket = io(`http://localhost:${process.env.PORT ?? 3000}`, {
+const socket = io(`http://127.0.0.1:${process.env.PORT ?? 3000}`, {
   auth: { token },
   reconnection: false,
 });
