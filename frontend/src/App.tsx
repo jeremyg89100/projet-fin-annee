@@ -121,7 +121,7 @@ function App() {
             <Route path="/verify-2fa" element={<VerifyEmail />} />
             <Route path="/verification-2fa" element={<Verification2FA />} />
             <Route path="/produits" element={<Produits />} />
-            <Route path="/produit" element={<ProduitDetail />} />
+            <Route path="/produit/:productId" element={<ProduitDetail />} />
             <Route path="/panier" element={<Panier />} />
             <Route path="/chat" element={<Chat />} />
             <Route path="/contact" element={<Contact />} />

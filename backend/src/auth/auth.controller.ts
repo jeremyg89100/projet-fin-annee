@@ -297,26 +297,27 @@ export class AuthController {
     }
   }
   static async resendVerificationEmailHandler(
-  request: Request,
-  response: Response,
-  next: NextFunction,
-) {
-  try {
-    const { email } = request.body;
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const { email } = request.body;
 
-    if (!email || typeof email !== "string") {
-      return response.status(400).json({
-        error: "Une adresse email valide est requise",
+      if (!email || typeof email !== "string") {
+        return response.status(400).json({
+          error: "Une adresse email valide est requise",
+        });
+      }
+
+      await AuthService.resendVerificationEmail(email);
+
+      return response.status(200).json({
+        message:
+          "Si un compte non vérifié existe avec cette adresse, un email de vérification a été envoyé.",
       });
+    } catch (error) {
+      return next(error);
     }
-
-    await AuthService.resendVerificationEmail(email);
-
-    return response.status(200).json({
-      message: "Si un compte non vérifié existe avec cette adresse, un email de vérification a été envoyé.",
-    });
-  } catch (error) {
-    return next(error);
   }
-}
 }

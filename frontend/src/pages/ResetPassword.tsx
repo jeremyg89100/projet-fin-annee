@@ -1,7 +1,9 @@
-
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../services/authService';
+import '../styles/reset-password.css';
+
+const PASSWORD_MIN_LENGTH = 8;
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -22,6 +24,13 @@ export default function ResetPassword() {
     if (!token) {
       setErrorMessage(
         'Le lien de réinitialisation est invalide ou incomplet.'
+      );
+      return;
+    }
+
+    if (newPassword.length < PASSWORD_MIN_LENGTH) {
+      setErrorMessage(
+        `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`
       );
       return;
     }
@@ -95,85 +104,112 @@ export default function ResetPassword() {
           </div>
 
           <div className="colony-form-column">
-            {!successMessage ? (
-              <form onSubmit={handleSubmit}>
-                <div className="colony-form-group">
-                  <label htmlFor="new-password">
-                    Nouveau mot de passe
-                  </label>
+            <div className="auth-stack">
+              <section className="auth-card" aria-labelledby="reset-card-title">
+                <span className="auth-card__rivet auth-card__rivet--tl" aria-hidden="true" />
+                <span className="auth-card__rivet auth-card__rivet--tr" aria-hidden="true" />
+                <span className="auth-card__rivet auth-card__rivet--bl" aria-hidden="true" />
+                <span className="auth-card__rivet auth-card__rivet--br" aria-hidden="true" />
 
-                  <input
-                    id="new-password"
-                    type="password"
-                    value={newPassword}
-                    onChange={(event) =>
-                      setNewPassword(event.target.value)
-                    }
-                    placeholder="Nouveau mot de passe"
-                    autoComplete="new-password"
-                    required
-                    disabled={isSubmitting || !token}
-                  />
+                <div className="auth-card__header">
+                  <div className="auth-card__heading">
+                    <span className="auth-card__line" aria-hidden="true" />
+                    <h2 id="reset-card-title" className="auth-card__title">
+                      {successMessage ? 'Terminé' : 'Réinitialisation'}
+                    </h2>
+                    <span className="auth-card__line" aria-hidden="true" />
+                  </div>
                 </div>
 
-                <div className="colony-form-group">
-                  <label htmlFor="confirm-password">
-                    Confirmer le mot de passe
-                  </label>
+                {successMessage ? (
+                  <div className="auth-form">
+                    <p role="status" className="auth-feedback auth-feedback--success">
+                      {successMessage}
+                    </p>
+                    <Link to="/connexion" className="auth-submit">
+                      Se connecter
+                    </Link>
+                  </div>
+                ) : !token ? (
+                  <div className="auth-form">
+                    <p role="alert" className="auth-feedback auth-feedback--error">
+                      Le lien ne contient aucun token de réinitialisation. Demande un nouveau lien.
+                    </p>
+                    <Link to="/mot-de-passe-oublie" className="auth-submit">
+                      Demander un nouveau lien
+                    </Link>
+                    <div className="auth-card__divider" aria-hidden="true" />
+                    <p className="auth-card__footer-text">
+                      <Link to="/connexion" className="auth-card__link">
+                        Retour à la connexion
+                      </Link>
+                    </p>
+                  </div>
+                ) : (
+                  <form
+                    className="auth-form"
+                    onSubmit={handleSubmit}
+                    noValidate
+                    aria-label="Formulaire de nouveau mot de passe"
+                    aria-busy={isSubmitting}
+                  >
+                    <div className="auth-field">
+                      <label htmlFor="new-password" className="auth-field__label">
+                        NOUVEAU MOT DE PASSE
+                      </label>
+                      <input
+                        id="new-password"
+                        type="password"
+                        className="auth-field__input"
+                        value={newPassword}
+                        onChange={(event) => setNewPassword(event.target.value)}
+                        placeholder={`${PASSWORD_MIN_LENGTH} caractères minimum`}
+                        autoComplete="new-password"
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(errorMessage)}
+                        aria-describedby={errorMessage ? 'reset-error' : undefined}
+                      />
+                    </div>
 
-                  <input
-                    id="confirm-password"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(event) =>
-                      setConfirmPassword(event.target.value)
-                    }
-                    placeholder="Confirmer le mot de passe"
-                    autoComplete="new-password"
-                    required
-                    disabled={isSubmitting || !token}
-                  />
-                </div>
+                    <div className="auth-field">
+                      <label htmlFor="confirm-password" className="auth-field__label">
+                        CONFIRMER LE MOT DE PASSE
+                      </label>
+                      <input
+                        id="confirm-password"
+                        type="password"
+                        className="auth-field__input"
+                        value={confirmPassword}
+                        onChange={(event) => setConfirmPassword(event.target.value)}
+                        placeholder="Retape le mot de passe"
+                        autoComplete="new-password"
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(errorMessage)}
+                        aria-describedby={errorMessage ? 'reset-error' : undefined}
+                      />
+                    </div>
 
-                {errorMessage && (
-                  <p role="alert" className="colony-form-error">
-                    {errorMessage}
-                  </p>
+                    {errorMessage && (
+                      <p id="reset-error" role="alert" className="auth-server-error">
+                        {errorMessage}
+                      </p>
+                    )}
+
+                    <button type="submit" className="auth-submit" disabled={isSubmitting}>
+                      {isSubmitting ? 'Réinitialisation…' : 'Changer le mot de passe'}
+                    </button>
+
+                    <div className="auth-card__divider" aria-hidden="true" />
+
+                    <p className="auth-card__footer-text">
+                      <Link to="/connexion" className="auth-card__link">
+                        Retour à la connexion
+                      </Link>
+                    </p>
+                  </form>
                 )}
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !token}
-                >
-                  {isSubmitting
-                    ? 'Réinitialisation en cours...'
-                    : 'Réinitialiser mon mot de passe'}
-                </button>
-              </form>
-            ) : (
-              <div>
-                <p role="status" className="colony-form-success">
-                  {successMessage}
-                </p>
-
-                <Link to="/connexion">
-                  Retour à la connexion
-                </Link>
-              </div>
-            )}
-
-            {!token && !successMessage && (
-              <p role="alert" className="colony-form-error">
-                Le lien ne contient aucun token de réinitialisation.
-                Demande un nouveau lien.
-              </p>
-            )}
-
-            <p>
-              <Link to="/connexion">
-                Retour à la connexion
-              </Link>
-            </p>
+              </section>
+            </div>
           </div>
         </section>
       </div>
