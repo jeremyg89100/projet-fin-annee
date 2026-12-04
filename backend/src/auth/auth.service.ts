@@ -160,7 +160,7 @@ export class AuthService {
       },
     });
 
-    const baseUrl = process.env.FRONTEND_URL ?? "http://127.0.0.1:3000";
+    const baseUrl = process.env.FRONTEND_URL ?? "http://localhost:5174";
     const verificationUrl = `${baseUrl}${path}?token=${rawToken}`;
 
     try {

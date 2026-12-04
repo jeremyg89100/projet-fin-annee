@@ -52,7 +52,7 @@ services:
     working_dir: /app/backend
     # Le client Prisma est généré dans src/generated (gitignoré) : il doit l'être
     # AU DÉMARRAGE, car le bind mount cache ce qui aurait été généré pendant le build.
-    command: sh -c "npm run db:generate && npm run db:deploy && npm run dev"
+    command: sh -c "npm run db:generate && npm run db:deploy && npm run db:test-user && npm run dev"
     env_file:
       - path: backend/.env # SMTP_PASS, etc. (optionnel)
         required: false
