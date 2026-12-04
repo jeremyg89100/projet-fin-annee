@@ -1,17 +1,17 @@
 // Échappe les caractères spéciaux pour éviter toute injection HTML dans le mail
 function escapeHtml(value) {
-    return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 export function buildMailForgottenPasswordHtml({ tokenOrCode }) {
-    const resetPasswordLink = escapeHtml(String(tokenOrCode).trim());
+  const resetPasswordLink = escapeHtml(String(tokenOrCode).trim());
 
-    return `
+  return `
         <div style="font-family: Arial, sans-serif; background-color: #f4f4f4; padding: 30px;">
         <table align="center" width="100%" style="max-width: 500px; background-color: #ffffff; border-radius: 8px; padding: 30px;">
             <tr>
