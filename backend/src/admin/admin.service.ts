@@ -1,3 +1,5 @@
+import { Prisma } from "../generated/prisma/client.js";
+import { UserRole } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 
 export async function getUsers(page: number, limit: number) {
@@ -83,4 +85,22 @@ export async function getOrders(page: number, limit: number) {
         total,
         totalPage: Math.ceil(total/limit),
     }    
+}
+
+export async function updateRole(id: string, role: UserRole) {
+    try {
+        return await prisma.user.update({
+            where: {id},
+            data: {role},
+            select: {
+                id: true,
+                role: true,
+            },
+        });
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code == "P2025") {
+            return null;
+        }
+        throw err;
+    }
 }
