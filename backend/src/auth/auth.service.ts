@@ -159,7 +159,7 @@ export class AuthService {
       },
     });
 
-    const baseUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
+    const baseUrl = process.env.FRONTEND_URL ?? "http://localhost:5174";
     const verificationUrl = `${baseUrl}${path}?token=${rawToken}`;
 
     try {
@@ -244,7 +244,9 @@ export class AuthService {
     return { success: true };
   }
 
-  static async resendVerificationEmail(email: string): Promise<ChallengeResult> {
+  static async resendVerificationEmail(
+    email: string,
+  ): Promise<ChallengeResult> {
     const normalizedEmail = email.trim().toLowerCase();
 
     const user = await prisma.user.findUnique({
