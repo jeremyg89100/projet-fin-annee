@@ -53,7 +53,7 @@ export async function createCheckoutSessionForOrder(orderId: string) {
 
   const stripe = getStripeClient();
   const frontendUrl = (
-    process.env.FRONTEND_URL ?? "http://localhost:5173"
+    process.env.FRONTEND_URL ?? "http://127.0.0.1:5173"
   ).replace(/\/$/, "");
   const currency = order.currency.toLowerCase();
   const hasDiscount = Number(order.discountAmount) > 0;

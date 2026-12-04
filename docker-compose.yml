@@ -29,7 +29,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine          # file d'attente BullMQ (e-mails de vérification)
+    image: redis:7-alpine # file d'attente BullMQ (e-mails de vérification)
     ports:
       - "6379:6379"
     healthcheck:
@@ -43,9 +43,9 @@ services:
     command: npm run dev --workspace=frontend -- --host 0.0.0.0
     environment:
       WATCH_POLLING: "true" # nécessaire pour le hot reload avec bind mount Windows/WSL2
-      API_PROXY_TARGET: http://backend:3000 # le proxy Vite (API + WebSocket) pointe vers le service backend
+      API_TARGET: http://backend:3000 # le proxy Vite (API + WebSocket) pointe vers le service backend
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
 
   backend:
     <<: *app
@@ -59,11 +59,11 @@ services:
     environment: # prioritaire sur backend/.env
       DATABASE_URL: postgresql://app:app@db:5432/app
       PORT: "3000"
-      FRONTEND_URL: http://localhost:5173 # liens des e-mails (vérification, reset) => le front, pas l'API
+      FRONTEND_URL: http://127.0.0.1:5173 # liens des e-mails (vérification, reset) => le front, pas l'API
       REDIS_HOST: redis
       REDIS_PORT: "6379"
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       db:
         condition: service_healthy
