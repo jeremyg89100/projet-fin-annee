@@ -119,7 +119,13 @@ export default function Accueil({ onNavigateToLogin, onNavigateToRegister }: Acc
           <span className="rivets" aria-hidden="true" />
           <div className="grille-produits">
             {nouveautes.map((id) => (
-              <CarteProduit key={id} nom="Nom" prix="$$$" likes="9.3K" />
+              <CarteProduit
+                key={id}
+                id={String(id)}
+                nom="Nom"
+                prix="$$$"
+                likes="9.3K"
+              />
             ))}
           </div>
         </div>

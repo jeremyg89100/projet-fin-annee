@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import Pagination from '../components/Pagination.tsx'
 import { Link } from 'react-router-dom'
 import '../styles/admin-commandes.css'
@@ -6,6 +6,7 @@ import '../styles/admin-commandes.css'
 const commandes = [8, 10, 13]
 
 export default function AdminCommandes() {
+  const [pageActuelle, setPageActuelle] = useState(1)
   return (
     <main className="contenu-page">
       <div className="entete-page">
@@ -32,7 +33,11 @@ export default function AdminCommandes() {
               </Fragment>
             ))}
           </ul>
-          <Pagination total={4} />
+          <Pagination
+            total={4}
+            pageActuelle={pageActuelle}
+            onChange={setPageActuelle}
+          />
         </section>
       </div>
     </main>

@@ -1,3 +1,4 @@
+
 import type { Request, Response, NextFunction } from "express";
 import { CartService, type CartLineItemInput } from "./cart.service.js";
 
@@ -14,7 +15,7 @@ function resolveAuthenticatedUserId(request: Request): string | undefined {
 
   const resolvedUserId = sessionData.user?.userId ?? sessionData.userId;
 
-  if (typeof resolvedUserId === "string" && resolvedUserId.trim().length > 0) {
+  if (typeof resolvedUserId === "string" && resolvedUserId.trim()) {
     return resolvedUserId.trim();
   }
 
@@ -32,17 +33,49 @@ function parseCartLineItemsInput(rawItems: unknown): CartLineItemInput[] | null 
       quantity?: unknown;
     };
 
-    const productId =
-      typeof itemRecord?.productId === "string"
-        ? itemRecord.productId.trim()
-        : "";
-    const quantity = Number(itemRecord?.quantity);
-
     return {
-      productId,
-      quantity,
+      productId:
+        typeof itemRecord?.productId === "string"
+          ? itemRecord.productId.trim()
+          : "",
+      quantity: Number(itemRecord?.quantity),
     };
   });
+}
+
+function sendCartError(error: unknown, response: Response, next: NextFunction) {
+  if (error instanceof Error) {
+    switch (error.message) {
+      case "INVALID_QUANTITY":
+      case "INVALID_EXISTING_QUANTITY":
+      case "INVALID_CART_ITEMS":
+        response.status(400).json({
+          message: "La quantité ou les données du panier sont invalides",
+        });
+        return;
+
+      case "PRODUCT_NOT_FOUND":
+        response.status(404).json({
+          message: "Produit introuvable ou indisponible",
+        });
+        return;
+
+      case "INSUFFICIENT_STOCK":
+        response.status(409).json({
+          message: "Stock insuffisant pour cette quantité",
+        });
+        return;
+
+      case "CART_NOT_FOUND":
+      case "CART_ITEM_NOT_FOUND":
+        response.status(404).json({
+          message: "Article ou panier introuvable",
+        });
+        return;
+    }
+  }
+
+  next(error);
 }
 
 export class CartController {
@@ -52,92 +85,159 @@ export class CartController {
     this.cartService = cartService;
   }
 
-  validateItem = async (
+  // Ajoute un article au panier enregistré.
+  addItem = async (
     request: Request,
     response: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const authenticatedUserId = resolveAuthenticatedUserId(request);
+      const userId = resolveAuthenticatedUserId(request);
 
-      if (!authenticatedUserId) {
-        response.status(401).json({
-          message: "Authentification requise",
-        });
+      if (!userId) {
+        response.status(401).json({ message: "Authentification requise" });
         return;
       }
 
-      const targetProductId =
+      const productId =
         typeof request.body?.productId === "string"
           ? request.body.productId.trim()
           : "";
-      const requestedQuantity = Number(request.body?.quantity);
-      const existingCartQuantity =
-        request.body?.currentCartQuantity !== undefined
-          ? Number(request.body.currentCartQuantity)
-          : 0;
 
-      if (!targetProductId) {
+      const quantity = Number(request.body?.quantity);
+
+      if (!productId) {
         response.status(400).json({
           message: "L'identifiant du produit est requis",
         });
         return;
       }
 
-      const validatedCartItem = await this.cartService.validateCartItem({
-        userId: authenticatedUserId,
-        productId: targetProductId,
-        quantity: requestedQuantity,
-        existingQuantity: existingCartQuantity,
-      });
+      const cart = await this.cartService.addItemToCart(
+        userId,
+        productId,
+        quantity,
+      );
 
-      response.status(200).json({
-        item: validatedCartItem,
-      });
+      response.status(200).json({ cart });
     } catch (error) {
-      if (error instanceof Error) {
-        switch (error.message) {
-          case "INVALID_QUANTITY":
-          case "INVALID_EXISTING_QUANTITY":
-            response.status(400).json({
-              message: "La quantité demandée est invalide",
-            });
-            return;
-          case "PRODUCT_NOT_FOUND":
-            response.status(404).json({
-              message: "Produit introuvable ou indisponible",
-            });
-            return;
-          case "INSUFFICIENT_STOCK":
-            response.status(409).json({
-              message: "Stock insuffisant pour la quantité demandée",
-            });
-            return;
-        }
+      sendCartError(error, response, next);
+    }
+  };
+
+  // Récupère le panier de l'utilisateur connecté.
+  getMyCart = async (
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const userId = resolveAuthenticatedUserId(request);
+
+      if (!userId) {
+        response.status(401).json({ message: "Authentification requise" });
+        return;
       }
 
+      const cart = await this.cartService.getUserCart(userId);
+
+      response.status(200).json({ cart });
+    } catch (error) {
       next(error);
     }
   };
 
+  // Modifie la quantité d'un article.
+  updateItem = async (
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const userId = resolveAuthenticatedUserId(request);
+
+      if (!userId) {
+        response.status(401).json({ message: "Authentification requise" });
+        return;
+      }
+
+      const productId =
+        typeof request.params.productId === "string"
+          ? request.params.productId.trim()
+          : "";
+
+      const quantity = Number(request.body?.quantity);
+
+      if (!productId) {
+        response.status(400).json({
+          message: "L'identifiant du produit est requis",
+        });
+        return;
+      }
+
+      const cart = await this.cartService.updateCartItemQuantity(
+        userId,
+        productId,
+        quantity,
+      );
+
+      response.status(200).json({ cart });
+    } catch (error) {
+      sendCartError(error, response, next);
+    }
+  };
+
+  // Supprime un article du panier.
+  removeItem = async (
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const userId = resolveAuthenticatedUserId(request);
+
+      if (!userId) {
+        response.status(401).json({ message: "Authentification requise" });
+        return;
+      }
+
+      const productId =
+        typeof request.params.productId === "string"
+          ? request.params.productId.trim()
+          : "";
+
+      if (!productId) {
+        response.status(400).json({
+          message: "L'identifiant du produit est requis",
+        });
+        return;
+      }
+
+      const cart = await this.cartService.removeCartItem(userId, productId);
+
+      response.status(200).json({ cart });
+    } catch (error) {
+      sendCartError(error, response, next);
+    }
+  };
+
+  // Calcule les totaux du panier.
   calculateCart = async (
     request: Request,
     response: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const authenticatedUserId = resolveAuthenticatedUserId(request);
+      const userId = resolveAuthenticatedUserId(request);
 
-      if (!authenticatedUserId) {
-        response.status(401).json({
-          message: "Authentification requise",
-        });
+      if (!userId) {
+        response.status(401).json({ message: "Authentification requise" });
         return;
       }
 
-      const parsedCartItems = parseCartLineItemsInput(request.body?.items);
+      const items = parseCartLineItemsInput(request.body?.items);
 
-      if (!parsedCartItems) {
+      if (!items) {
         response.status(400).json({
           message: "La liste des articles du panier est invalide",
         });
@@ -149,88 +249,59 @@ export class CartController {
           ? request.body.promoCode
           : undefined;
 
-      const cartTotals = await this.cartService.calculateCartTotals(
-        parsedCartItems,
+      const cart = await this.cartService.calculateCartTotals(
+        items,
         promoCode,
       );
 
-      response.status(200).json({
-        cart: cartTotals,
-      });
+      response.status(200).json({ cart });
     } catch (error) {
-      if (error instanceof Error) {
-        switch (error.message) {
-          case "INVALID_CART_ITEMS":
-          case "INVALID_QUANTITY":
-            response.status(400).json({
-              message: "Les données du panier ou des quantités sont invalides",
-            });
-            return;
-          case "PRODUCT_NOT_FOUND":
-            response.status(404).json({
-              message: "Un ou plusieurs produits sont introuvables ou indisponibles",
-            });
-            return;
-          case "INSUFFICIENT_STOCK":
-            response.status(409).json({
-              message: "Stock insuffisant pour un ou plusieurs produits du panier",
-            });
-            return;
-        }
-      }
-
-      next(error);
+      sendCartError(error, response, next);
     }
   };
 
-  getUserCart = async (
+  // Vérification d'un article sans l'ajouter.
+  validateItem = async (
     request: Request,
     response: Response,
     next: NextFunction,
   ): Promise<void> => {
     try {
-      const authenticatedUserId = resolveAuthenticatedUserId(request);
-      const sessionData = request as unknown as {
-        user?: AuthenticatedSessionUser;
-      };
-      const authenticatedUserRole = sessionData.user?.role;
+      const userId = resolveAuthenticatedUserId(request);
 
-      if (!authenticatedUserId) {
-        response.status(401).json({
-          message: "Authentification requise",
-        });
+      if (!userId) {
+        response.status(401).json({ message: "Authentification requise" });
         return;
       }
 
-      const requestedUserId =
-        typeof request.params?.userId === "string"
-          ? request.params.userId.trim()
+      const productId =
+        typeof request.body?.productId === "string"
+          ? request.body.productId.trim()
           : "";
 
-      if (!requestedUserId) {
+      const quantity = Number(request.body?.quantity);
+      const existingQuantity =
+        request.body?.currentCartQuantity !== undefined
+          ? Number(request.body.currentCartQuantity)
+          : 0;
+
+      if (!productId) {
         response.status(400).json({
-          message: "L'identifiant utilisateur est requis",
+          message: "L'identifiant du produit est requis",
         });
         return;
       }
 
-      if (
-        authenticatedUserId !== requestedUserId &&
-        authenticatedUserRole !== "ADMIN"
-      ) {
-        response.status(403).json({
-          message: "Accès interdit au panier de cet utilisateur",
-        });
-        return;
-      }
-
-      response.status(200).json({
-        userId: requestedUserId,
-        storage: "indexeddb",
-        items: [],
+      const item = await this.cartService.validateCartItem({
+        userId,
+        productId,
+        quantity,
+        existingQuantity,
       });
+
+      response.status(200).json({ item });
     } catch (error) {
-      next(error);
+      sendCartError(error, response, next);
     }
   };
 }
