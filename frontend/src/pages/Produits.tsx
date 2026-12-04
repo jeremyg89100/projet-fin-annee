@@ -1,8 +1,12 @@
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { getCurrentUser } from '../services/authService'
+import type { CurrentUserResponse } from '../types/auth.types'
 import CarteProduit from '../components/CarteProduit.tsx'
 import Pagination from '../components/Pagination.tsx'
 import rouage from '../assets/rouage.svg'
+
 import '../styles/produits.css'
 
 interface Produit {
@@ -20,6 +24,8 @@ interface ProductsResponse {
 }
 
 export default function Produits() {
+  const navigate = useNavigate()
+  const [peutEditer, setPeutEditer] = useState(false)
   const [produits, setProduits] = useState<Produit[]>([])
   const [pageActuelle, setPageActuelle] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
@@ -70,6 +76,39 @@ export default function Produits() {
       cancelled = true
     }
   }, [pageActuelle])
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function verifierPermissions() {
+      try {
+        const response =
+          await getCurrentUser<CurrentUserResponse>()
+
+        if (!cancelled) {
+          setPeutEditer(
+            response.user.role === 'ADMIN' ||
+            response.user.role === 'EDITOR'
+          )
+        }
+      } catch (error) {
+        console.error(
+          'Impossible de récupérer les permissions :',
+          error
+        )
+
+        if (!cancelled) {
+          setPeutEditer(false)
+        }
+      }
+    }
+
+    void verifierPermissions()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const produitsTries = [...produits].sort((a, b) => {
     switch (tri) {
@@ -141,13 +180,28 @@ export default function Produits() {
               <>
                 <div className="grille-produits">
                   {produitsTries.map((p) => (
-                    <CarteProduit
-                      key={p.productId}
-                      id={p.productId}
-                      nom={p.nom}
-                      prix={`${Number(p.prix).toFixed(2)} €`}
-                      likes="—"
-                    />
+                    <div key={p.productId} className="produit-item">
+
+                      <CarteProduit
+                        id={p.productId}
+                        nom={p.nom}
+                        prix={`${Number(p.prix).toFixed(2)} €`}
+                        likes="—"
+                      />
+
+                      {peutEditer && (
+                        <button
+                          type="button"
+                          className="produit-item__editer"
+                          onClick={() =>
+                            navigate(`/produits/${p.productId}/edit`)
+                          }
+                        >
+                          Éditer
+                        </button>
+                      )}
+
+                    </div>
                   ))}
                 </div>
 
