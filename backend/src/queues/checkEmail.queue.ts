@@ -3,6 +3,7 @@ import { Queue, Worker, UnrecoverableError } from "bullmq";
 import { getEmailTransporter, isTemporarySmtpError } from "../lib/mailer.js";
 import { buildMailRegisterHtml } from "../templates/mailRegister.js";
 import { buildMailForgottenPasswordHtml } from "../templates/forgottenPassword.js";
+import { buildMailVerificationHtml } from "../templates/mailVerification.js";
 
 export interface VerificationEmailJobData {
   recipientEmail: string;
@@ -48,11 +49,24 @@ export function startVerificationEmailWorker(): Worker<VerificationEmailJobData>
 
       const isForgotPassword =
         job.name === "send-reset-password-email" || type === "FORGOT_PASSWORD";
+      const is2FA = job.name === "send-2fa-code" || type === "2FA";
 
       if (isForgotPassword) {
         subject = "Réinitialisation de votre mot de passe";
-        htmlContent = buildMailForgottenPasswordHtml({ tokenOrCode });
-        plainTextContent = `Hello ${fullName},\n\nPour réinitialiser votre mot de passe, utilisez ce lien : ${tokenOrCode}`;
+        htmlContent = buildMailForgottenPasswordHtml({
+          tokenOrCode,
+          prenom,
+          nom,
+        });
+        plainTextContent = `Bonjour ${fullName},\n\nPour réinitialiser votre mot de passe : ${tokenOrCode}`;
+      } else if (is2FA) {
+        subject = "Votre code de vérification 2FA";
+        htmlContent = buildMailVerificationHtml({
+          tokenOrCode,
+          prenom,
+          nom,
+        });
+        plainTextContent = `Bonjour ${fullName},\n\nVotre code de connexion 2FA est : ${tokenOrCode}`;
       } else {
         subject = "Vérifiez votre adresse email";
         htmlContent = buildMailRegisterHtml({ nom, prenom, tokenOrCode });

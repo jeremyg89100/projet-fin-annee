@@ -1,6 +1,9 @@
 export interface MailVerificationParams {
-  email: string;
+  prenom: string;
+  nom: string;
   tokenOrCode: string;
 }
 
-export function buildMailVerificationHtml(params: MailVerificationParams): string;
+export function buildMailVerificationHtml(
+  params: MailVerificationParams,
+): string;
