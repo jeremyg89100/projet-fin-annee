@@ -17,6 +17,7 @@ import Admin from './pages/Admin';
 import AdminAjoutProduit from './pages/AdminAjoutProduit';
 import AdminUtilisateurs from './pages/AdminUtilisateurs';
 import AdminCommandes from './pages/AdminCommandes';
+import EditerProduit from './pages/EditerProduit';
 import './styles/commun.css';
 import './styles/accueil.css';
 import './styles/FrontAuthTest.css';
@@ -121,7 +122,8 @@ function App() {
             <Route path="/verify-2fa" element={<VerifyEmail />} />
             <Route path="/verification-2fa" element={<Verification2FA />} />
             <Route path="/produits" element={<Produits />} />
-            <Route path="/produit" element={<ProduitDetail />} />
+            <Route path="/produit/:productId" element={<ProduitDetail />} />
+            <Route path="/produits/:productId/edit" element={<EditerProduit />}/>
             <Route path="/panier" element={<Panier />} />
             <Route path="/chat" element={<Chat />} />
             <Route path="/contact" element={<Contact />} />

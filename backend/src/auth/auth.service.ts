@@ -136,6 +136,7 @@ export class AuthService {
   static async createChallenge(
     userId: string,
     path: string = "/verify-2fa",
+    jobType: "REGISTER" | "FORGOT_PASSWORD" = "REGISTER",
   ): Promise<ChallengeResult> {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -163,11 +164,17 @@ export class AuthService {
     const verificationUrl = `${baseUrl}${path}?token=${rawToken}`;
 
     try {
-      await verificationEmailQueue.add("send-verification-email", {
+      const jobName =
+        jobType === "FORGOT_PASSWORD"
+          ? "send-reset-password-email"
+          : "send-verification-email";
+
+      await verificationEmailQueue.add(jobName, {
         recipientEmail: user.email,
         nom: user.lastName,
         prenom: user.firstName,
         tokenOrCode: verificationUrl,
+        type: jobType,
       });
     } catch (queueError) {
       console.error("[ AuthService ] Erreur BullMQ :", queueError);
@@ -236,6 +243,7 @@ export class AuthService {
         nom: user.lastName,
         prenom: user.firstName,
         tokenOrCode: otpCode,
+        type: "2FA",
       });
     } catch (queueError) {
       console.error("[ AuthService ] Erreur BullMQ :", queueError);
@@ -257,12 +265,11 @@ export class AuthService {
       },
     });
 
-    // Ne pas révéler si l'adresse email possède un compte.
+    // Ne pas révéler si l'adresse email possède un compte
     if (!user || user.isEmailVerified) {
       return { success: true };
     }
 
-    // Génère un nouveau lien de vérification et l'envoie par email.
     return await AuthService.createChallenge(user.id);
   }
 
@@ -344,6 +351,7 @@ export class AuthService {
     return await AuthService.createChallenge(
       existingUser.id,
       "/reset-password",
+      "FORGOT_PASSWORD",
     );
   }
 

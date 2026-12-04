@@ -1,7 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
   provider = "prisma-client"
@@ -93,29 +89,30 @@ model User {
 }
 
 model Product {
-  id              String   @id @default(uuid()) @db.Uuid
-  name            String   @db.VarChar(150)
-  slug            String   @unique @db.VarChar(180)
-  description     String?  @db.Text
+  id              String       @id @default(uuid()) @db.Uuid
+  name            String       @db.VarChar(150)
+  slug            String       @unique @db.VarChar(180)
+  description     String?      @db.Text
   type            ProductType  @default(AUTRE)
   trend           ProductTrend @default(FLAT)
-  imageUrl        String?  @db.VarChar(2048)
-  stockQuantity   Int      @default(0)
+  imageUrl        String?      @db.VarChar(2048)
+  stockQuantity   Int          @default(0)
   referenceStock  Int          @default(0) @map("reference_stock")
   viewsCount      Int          @default(0) @map("views_count")
   purchasesCount  Int          @default(0) @map("purchases_count")
-  basePrice       Decimal  @db.Decimal(10, 2)
-  currentPrice    Decimal  @db.Decimal(10, 2)
-  previousPrice   Decimal? @db.Decimal(10, 2)
-  isActive        Boolean  @default(true)
-  createdAt       DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+  basePrice       Decimal      @db.Decimal(10, 2)
+  currentPrice    Decimal      @db.Decimal(10, 2)
+  previousPrice   Decimal?     @db.Decimal(10, 2)
+  isActive        Boolean      @default(true)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(6)
 
   likes      Like[]
   orderItems OrderItem[]
 
   @@index([isActive, name])
 }
+
 
 model Like {
   id        String   @id @default(uuid()) @db.Uuid
@@ -183,25 +180,25 @@ model Discount {
 }
 
 model BunkerEvent {
-  id           String           @id @default(uuid()) @db.Uuid
-  title        String           @db.VarChar(150)
-  description  String?          @db.Text
-  eventDate    DateTime         @db.Timestamptz(6)
-  category     CalendarCategory
+  id            String          @id @default(uuid()) @db.Uuid
+  title         String          @db.VarChar(150)
+  description   String?         @db.Text
+  eventDate     DateTime        @db.Timestamptz(6)
+  category      CalendarCategory
   pressureLevel PressureLevel   @default(CALM)
-  createdAt    DateTime         @default(now()) @db.Timestamptz(6)
+  createdAt     DateTime        @default(now()) @db.Timestamptz(6)
 
   @@index([eventDate])
 }
 
 model ShiftNote {
-  id         String     @id @default(uuid()) @db.Uuid
-  userId     String     @db.Uuid
-  date       DateTime   @db.Date
-  period     ShiftPeriod
-  content    String     @db.Text
-  createdAt  DateTime   @default(now()) @db.Timestamptz(6)
-  updatedAt  DateTime   @updatedAt @db.Timestamptz(6)
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @db.Uuid
+  date      DateTime    @db.Date
+  period    ShiftPeriod
+  content   String      @db.Text
+  createdAt DateTime    @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime    @updatedAt @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

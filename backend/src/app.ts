@@ -2,10 +2,12 @@ import express from "express";
 import authRouter from "./auth/auth.routes.js";
 import adminRouter from "./admin/admin.routes.js";
 import productRouter from "./products/products.routes.js";
-import { cartRouter } from "./cart/cart.routes.js";
 import userRouter from "./user/user.routes.js";
 import { stripeRouter, stripeWebhookRouter } from "./stripe/stripe.routes.js";
 import invoiceRouter from "./invoices/invoice.routes.js";
+import likeRouter from "./like/like.routes.js";
+import { errorMiddleware } from "./middlewares/error.middleware.js";
+import { calendarRouter, notesRouter } from "./calendar/calendar.routes.js";
 
 export const app = express();
 
@@ -23,7 +25,9 @@ app.use("/api/v1/invoices", invoiceRouter);
 
 app.use("/api/v1/stripe", stripeRouter);
 
-app.use("/api/v1/cart", cartRouter);
+app.use("/api/v1/calendar", calendarRouter);
+
+app.use("/api/v1/notes", notesRouter);
 
 // Route de test rapide
 app.get("/health", (_req, res) => {
@@ -33,10 +37,16 @@ app.get("/health", (_req, res) => {
 // Routes d'authentification -> POST /api/v1/auth/register, /login, ...
 app.use("/api/v1/auth", authRouter);
 
-//Routes admin
-app.use("api/v1/admin", adminRouter);
+//Routes admin -> GET /api/v1/admin/users, /products, /orders
+// -> PATCH /api/v1/admin/userRole/:userId
+app.use("/api/v1/admin", adminRouter);
 
 //Routes products et productId
-app.use("api/v1/products", productRouter);
+app.use("/api/v1/products", productRouter, likeRouter);
+// Routes utilisateur -> GET /api/v1/dashboard
+app.use("/api/v1", userRouter);
+app.use("/api/v1/products", productRouter);
 
 app.use("/api/v1/users", userRouter);
+
+app.use(errorMiddleware);
