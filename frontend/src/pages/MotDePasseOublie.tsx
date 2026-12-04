@@ -1,4 +1,3 @@
-
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { forgotPassword } from '../services/authService';
@@ -19,6 +18,11 @@ export default function MotDePasseOublie() {
 
     if (!normalizedEmail) {
       setErrorMessage('Veuillez saisir votre adresse email.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setErrorMessage("Le format de l'adresse email n'est pas valide.");
       return;
     }
 
@@ -76,45 +80,74 @@ export default function MotDePasseOublie() {
           </div>
 
           <div className="colony-form-column">
-            <form onSubmit={handleSubmit}>
-              <div className="colony-form-group">
-                <label htmlFor="forgot-email">Adresse email</label>
-                <input
-                  id="forgot-email"
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="ton@email.com"
-                  autoComplete="email"
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
+            <div className="auth-stack">
+              <section className="auth-card" aria-labelledby="forgot-card-title">
+                <span className="auth-card__rivet auth-card__rivet--tl" aria-hidden="true" />
+                <span className="auth-card__rivet auth-card__rivet--tr" aria-hidden="true" />
+                <span className="auth-card__rivet auth-card__rivet--bl" aria-hidden="true" />
+                <span className="auth-card__rivet auth-card__rivet--br" aria-hidden="true" />
 
-              {errorMessage && (
-                <p role="alert" className="colony-form-error">
-                  {errorMessage}
-                </p>
-              )}
+                <div className="auth-card__header">
+                  <div className="auth-card__heading">
+                    <span className="auth-card__line" aria-hidden="true" />
+                    <h2 id="forgot-card-title" className="auth-card__title">
+                      Réinitialisation
+                    </h2>
+                    <span className="auth-card__line" aria-hidden="true" />
+                  </div>
+                </div>
 
-              {successMessage && (
-                <p role="status" className="colony-form-success">
-                  {successMessage}
-                </p>
-              )}
+                <form
+                  className="auth-form"
+                  onSubmit={handleSubmit}
+                  noValidate
+                  aria-label="Formulaire de mot de passe oublié"
+                  aria-busy={isSubmitting}
+                >
+                  <div className="auth-field">
+                    <label htmlFor="forgot-email" className="auth-field__label">
+                      ADRESSE EMAIL
+                    </label>
+                    <input
+                      id="forgot-email"
+                      type="email"
+                      className="auth-field__input"
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      placeholder="ton@email.com"
+                      autoComplete="email"
+                      disabled={isSubmitting}
+                      aria-invalid={Boolean(errorMessage)}
+                      aria-describedby={errorMessage ? 'forgot-email-error' : undefined}
+                    />
+                    {errorMessage && (
+                      <p id="forgot-email-error" role="alert" className="auth-field__error">
+                        {errorMessage}
+                      </p>
+                    )}
+                  </div>
 
-              <button type="submit" disabled={isSubmitting}>
-                {isSubmitting
-                  ? 'Envoi en cours...'
-                  : 'Envoyer le lien de réinitialisation'}
-              </button>
+                  {successMessage && (
+                    <p role="status" className="auth-feedback auth-feedback--success">
+                      {successMessage}
+                    </p>
+                  )}
 
-              <p>
-                <Link to="/connexion">
-                  Retour à la connexion
-                </Link>
-              </p>
-            </form>
+                  <button type="submit" className="auth-submit" disabled={isSubmitting}>
+                    {isSubmitting ? 'Envoi en cours…' : 'Envoyer le lien'}
+                  </button>
+
+                  <div className="auth-card__divider" aria-hidden="true" />
+
+                  <p className="auth-card__footer-text">
+                    Tu t&apos;en souviens ?{' '}
+                    <Link to="/connexion" className="auth-card__link">
+                      Retour à la connexion
+                    </Link>
+                  </p>
+                </form>
+              </section>
+            </div>
           </div>
         </section>
       </div>
