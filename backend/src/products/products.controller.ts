@@ -1,7 +1,19 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import * as productsService from "./products.service.js";
+import { z } from "zod";
 
 const limit = 10;
+
+const productIdSchema = z.uuid("productId doit être un UUID valide");
+
+const purchaseBodySchema = z.object({
+  quantity: z
+    .number()
+    .int()
+    .min(1, "Quantité minimale : 1")
+    .optional()
+    .default(1),
+});
 
 export async function listProducts(req: Request, res: Response) {
   try {
@@ -82,5 +94,40 @@ export async function updateProduct(
 
     console.error(error);
     return res.status(500).json({ error: "Erreur serveur" });
+  }
+}
+
+export async function purchaseProduct(
+  req: Request<{ productId: string }>,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsedId = productIdSchema.safeParse(req.params.productId);
+    if (!parsedId.success) {
+      return res.status(400).json({ error: "Identifiant produit invalide." });
+    }
+
+    const parsedBody = purchaseBodySchema.safeParse(req.body ?? {});
+    if (!parsedBody.success) {
+      return res.status(400).json({
+        error: "Quantité invalide",
+        details: z.treeifyError(parsedBody.error),
+      });
+    }
+
+    const updated = await productsService.purchaseProduct(
+      parsedId.data,
+      parsedBody.data.quantity,
+    );
+    return res.status(200).json({
+      message: "Achat enregistré et prix mis à jour.",
+      product: updated,
+    });
+  } catch (error) {
+    if (error instanceof productsService.ProductServiceError) {
+      return res.status(error.statusCode).json({ error: error.message });
+    }
+    return next(error);
   }
 }

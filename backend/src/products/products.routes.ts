@@ -8,14 +8,15 @@ import { requireEditor } from "../middlewares/requireEditor.js";
 const router = Router();
 
 router.use("/", likeRouter);
-router.get('/', productController.listProducts);
-router.get('/:productId', productController.getProductById);
+router.get("/", productController.listProducts);
+router.get("/:productId", productController.getProductById);
+router.post("/:productId/purchase", productController.purchaseProduct);
 
 router.put(
-  '/:productId',
+  "/:productId",
   authMiddleware,
   requireEditor,
-  productController.updateProduct
+  productController.updateProduct,
 );
 
 export default router;

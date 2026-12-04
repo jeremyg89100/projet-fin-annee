@@ -4,6 +4,7 @@ import { app } from "./app.js";
 import { verifyEmailTransporter } from "./lib/mailer.js";
 import { startVerificationEmailWorker } from "./queues/checkEmail.queue.js";
 import { createSocketServer } from "./socket/index.js";
+import { startPriceDecayjob } from "./products/products.service.js";
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -30,6 +31,7 @@ async function startServer(): Promise<void> {
   // Socket.IO partage le même serveur HTTP (donc le même port) qu'Express
   const httpServer = createServer(app);
   createSocketServer(httpServer);
+  startPriceDecayjob();
 
   httpServer.listen(port, () => {
     console.log(`API démarrée sur http://127.0.0.1:${port}`);
