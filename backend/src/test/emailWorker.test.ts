@@ -49,7 +49,7 @@ describe("worker e-mail de vérification", () => {
         recipientEmail: "ana@test.fr",
         nom: "Test",
         prenom: "Ana",
-        tokenOrCode: "http://localhost/verify",
+        tokenOrCode: "http://127.0.0.1/verify",
         type: "REGISTER",
       },
     });
@@ -70,7 +70,7 @@ describe("worker e-mail de vérification", () => {
         recipientEmail: "ana@test.fr",
         nom: "Test",
         prenom: "Ana",
-        tokenOrCode: "http://localhost/reset",
+        tokenOrCode: "http://127.0.0.1/reset",
         type: "FORGOT_PASSWORD",
       },
     });

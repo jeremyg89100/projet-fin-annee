@@ -1,11 +1,11 @@
-import type { Server as HttpServer } from 'node:http';
-import jwt from 'jsonwebtoken';
-import { Server } from 'socket.io';
-import { z } from 'zod';
-import { prisma } from '../lib/prisma.js';
+import type { Server as HttpServer } from "node:http";
+import jwt from "jsonwebtoken";
+import { Server } from "socket.io";
+import { z } from "zod";
+import { prisma } from "../lib/prisma.js";
 
 /** Seuls ces rôles ont accès au chat. */
-const ALLOWED_ROLES = ['EDITOR', 'ADMIN'];
+const ALLOWED_ROLES = ["EDITOR", "ADMIN"];
 const HISTORY_SIZE = 50;
 
 export interface ChatPayload {
@@ -24,7 +24,11 @@ interface SocketUser {
 }
 
 const sendSchema = z.object({
-  text: z.string().trim().min(1, 'Message vide').max(1000, 'Message trop long (1000 max)'),
+  text: z
+    .string()
+    .trim()
+    .min(1, "Message vide")
+    .max(1000, "Message trop long (1000 max)"),
 });
 
 type Ack = (response: { ok: true } | { ok: false; error: string }) => void;
@@ -46,18 +50,18 @@ type Ack = (response: { ok: true } | { ok: false; error: string }) => void;
  */
 export function createSocketServer(httpServer: HttpServer): Server {
   const io = new Server(httpServer, {
-    cors: { origin: process.env.FRONTEND_URL ?? 'http://localhost:5173' },
+    cors: { origin: process.env.FRONTEND_URL ?? "http://127.0.0.1:5173" },
   });
 
   io.use(async (socket, next) => {
     const token: unknown = socket.handshake.auth?.token;
-    if (typeof token !== 'string') {
-      return next(new Error('UNAUTHORIZED'));
+    if (typeof token !== "string") {
+      return next(new Error("UNAUTHORIZED"));
     }
 
     try {
       // Même secret (et même valeur de secours) que auth.middleware.ts
-      const secret = process.env.JWT_SECRET ?? 'super-secret-key-dev';
+      const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
       const decoded = jwt.verify(token, secret) as { userId: string };
 
       const dbUser = await prisma.user.findUnique({
@@ -65,10 +69,10 @@ export function createSocketServer(httpServer: HttpServer): Server {
         select: { firstName: true, lastName: true, role: true, isBanned: true },
       });
       if (!dbUser || dbUser.isBanned) {
-        return next(new Error('UNAUTHORIZED'));
+        return next(new Error("UNAUTHORIZED"));
       }
       if (!ALLOWED_ROLES.includes(dbUser.role)) {
-        return next(new Error('FORBIDDEN'));
+        return next(new Error("FORBIDDEN"));
       }
 
       const user: SocketUser = {
@@ -79,24 +83,26 @@ export function createSocketServer(httpServer: HttpServer): Server {
       socket.data.user = user;
       next();
     } catch {
-      next(new Error('UNAUTHORIZED'));
+      next(new Error("UNAUTHORIZED"));
     }
   });
 
-  io.on('connection', async (socket) => {
+  io.on("connection", async (socket) => {
     const { userId, role, author } = socket.data.user as SocketUser;
     console.log(`[socket] connexion ${userId} (${role})`);
 
-    socket.on('disconnect', (reason) => {
+    socket.on("disconnect", (reason) => {
       console.log(`[socket] déconnexion ${userId} (${reason})`);
     });
 
     // Historique envoyé uniquement au client qui vient de se connecter
     try {
       const rows = await prisma.chatMessage.findMany({
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         take: HISTORY_SIZE,
-        include: { user: { select: { firstName: true, lastName: true, role: true } } },
+        include: {
+          user: { select: { firstName: true, lastName: true, role: true } },
+        },
       });
       const history: ChatPayload[] = rows.reverse().map((row) => ({
         id: row.id,
@@ -106,16 +112,19 @@ export function createSocketServer(httpServer: HttpServer): Server {
         text: row.content,
         sentAt: row.createdAt.toISOString(),
       }));
-      socket.emit('chat:history', history);
+      socket.emit("chat:history", history);
     } catch (error) {
-      console.error('[socket] impossible de charger l’historique :', error);
-      socket.emit('chat:history', []);
+      console.error("[socket] impossible de charger l’historique :", error);
+      socket.emit("chat:history", []);
     }
 
-    socket.on('chat:send', async (payload: unknown, ack?: Ack) => {
+    socket.on("chat:send", async (payload: unknown, ack?: Ack) => {
       const parsed = sendSchema.safeParse(payload);
       if (!parsed.success) {
-        ack?.({ ok: false, error: parsed.error.issues[0]?.message ?? 'Message invalide' });
+        ack?.({
+          ok: false,
+          error: parsed.error.issues[0]?.message ?? "Message invalide",
+        });
         return;
       }
 
@@ -133,16 +142,16 @@ export function createSocketServer(httpServer: HttpServer): Server {
           text: saved.content,
           sentAt: saved.createdAt.toISOString(),
         };
-        io.emit('chat:message', message);
+        io.emit("chat:message", message);
         ack?.({ ok: true });
       } catch (error) {
-        console.error('[socket] échec d’enregistrement du message :', error);
-        ack?.({ ok: false, error: 'Erreur serveur, message non envoyé' });
+        console.error("[socket] échec d’enregistrement du message :", error);
+        ack?.({ ok: false, error: "Erreur serveur, message non envoyé" });
       }
     });
 
-    socket.on('chat:typing', () => {
-      socket.broadcast.emit('chat:typing', { userId, author });
+    socket.on("chat:typing", () => {
+      socket.broadcast.emit("chat:typing", { userId, author });
     });
   });
 

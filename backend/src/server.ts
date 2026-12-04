@@ -1,9 +1,9 @@
-import 'dotenv/config';
-import { createServer } from 'node:http';
-import { app } from './app.js';
-import { verifyEmailTransporter } from './lib/mailer.js';
-import { startVerificationEmailWorker } from './queues/checkEmail.queue.js';
-import { createSocketServer } from './socket/index.js';
+import "dotenv/config";
+import { createServer } from "node:http";
+import { app } from "./app.js";
+import { verifyEmailTransporter } from "./lib/mailer.js";
+import { startVerificationEmailWorker } from "./queues/checkEmail.queue.js";
+import { createSocketServer } from "./socket/index.js";
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -11,15 +11,20 @@ const port = Number(process.env.PORT) || 3000;
 async function startServer(): Promise<void> {
   const isMailTransporterReady = await verifyEmailTransporter();
 
-  if (!isMailTransporterReady && process.env.SMTP_STRICT_STARTUP === 'true') {
-    throw new Error('Démarrage annulé : le transporteur SMTP est indisponible.');
+  if (!isMailTransporterReady && process.env.SMTP_STRICT_STARTUP === "true") {
+    throw new Error(
+      "Démarrage annulé : le transporteur SMTP est indisponible.",
+    );
   }
 
   try {
     startVerificationEmailWorker();
-    console.log('[queue] Worker BullMQ démarré.');
+    console.log("[queue] Worker BullMQ démarré.");
   } catch (workerError) {
-    console.error('[queue] Impossible de démarrer le worker BullMQ :', workerError);
+    console.error(
+      "[queue] Impossible de démarrer le worker BullMQ :",
+      workerError,
+    );
   }
 
   // Socket.IO partage le même serveur HTTP (donc le même port) qu'Express
@@ -27,7 +32,7 @@ async function startServer(): Promise<void> {
   createSocketServer(httpServer);
 
   httpServer.listen(port, () => {
-    console.log(`API démarrée sur http://localhost:${port}`);
+    console.log(`API démarrée sur http://127.0.0.1:${port}`);
   });
 }
 
