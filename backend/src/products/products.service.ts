@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma.js";
+import { logPriceIncrease } from "../logs/publicLog.service.js";
 
 type PrismaTrend = "UP" | "DOWN" | "FLAT";
 
@@ -175,6 +176,14 @@ export async function purchaseProduct(id: string, quantity = 1) {
       trend: pricing.trend,
     },
   });
+
+  if (pricing.trend === "UP") {
+    void logPriceIncrease({
+      productName: updated.name,
+      oldPrice: pricing.previousPrice,
+      newPrice: pricing.currentPrice,
+    });
+  }
 
   return formatProductResponse(updated);
 }
