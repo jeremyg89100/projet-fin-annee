@@ -8,6 +8,7 @@ import invoiceRouter from "./invoices/invoice.routes.js";
 import likeRouter from "./like/like.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { calendarRouter, notesRouter } from "./calendar/calendar.routes.js";
+import toxicityRouter from "./toxicity/toxicity.routes.js";
 
 export const app = express();
 
@@ -28,6 +29,8 @@ app.use("/api/v1/stripe", stripeRouter);
 app.use("/api/v1/calendar", calendarRouter);
 
 app.use("/api/v1/notes", notesRouter);
+
+app.use("/api/v1/toxicity", toxicityRouter);
 
 // Route de test rapide
 app.get("/health", (_req, res) => {
