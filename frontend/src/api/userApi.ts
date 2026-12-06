@@ -1,0 +1,50 @@
+import { apiRequest } from './client';
+import type { UserRole } from '../types/auth';
+import type { ApiUser, ApiUsersResponse, UsersPage } from '../types/users';
+import type { AdminUser } from '../types/admin';
+
+const ROLES: UserRole[] = ['ADMIN', 'EDITOR', 'USER'];
+
+function parseRole(role: string): UserRole {
+  return ROLES.includes(role as UserRole) ? (role as UserRole) : 'USER';
+}
+
+function toAdminUser(user: ApiUser): AdminUser {
+  const firstName = user.prenom.trim();
+  const lastName = user.nom.trim();
+
+  return {
+    id: String(user.userId),
+    firstName,
+    lastName,
+    fullName: `${firstName} ${lastName}`.trim() || 'Utilisateur',
+    email: '',
+    role: parseRole(user.role),
+    isEmailVerified: false,
+    isBanned: false,
+  };
+}
+
+function toUsersPage(res: ApiUsersResponse): UsersPage {
+  return {
+    users: res.data.map(toAdminUser),
+    currentPage: res.page,
+    totalPages: Math.max(1, res.totalPage),
+    total: res.total,
+  };
+}
+
+export async function fetchUsers(page = 1): Promise<UsersPage> {
+  const safePage = Math.max(1, Math.floor(page) || 1);
+  const query = new URLSearchParams({ page: String(safePage) });
+
+  const res = await apiRequest<ApiUsersResponse>(`/admin/users?${query}`, {
+    errorMessages: {
+      401: 'Session expirée. Veuillez vous reconnecter.',
+      403: 'Accès refusé : droits administrateur requis.',
+      500: 'Erreur interne lors de la récupération des utilisateurs.',
+    },
+  });
+
+  return toUsersPage(res);
+}
