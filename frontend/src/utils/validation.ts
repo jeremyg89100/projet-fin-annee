@@ -1,28 +1,44 @@
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function estVide(valeur: string): boolean {
-  return valeur.trim() === ''
+/** Longueur minimale imposée par le backend pour tout nouveau mot de passe. */
+export const PASSWORD_MIN_LENGTH = 8;
+
+export type FieldErrors<T> = Partial<Record<keyof T, string>>;
+
+export function isBlank(value: string): boolean {
+  return value.trim() === '';
 }
 
-export function estEmailValide(email: string): boolean {
-  return REGEX_EMAIL.test(email.trim())
+export function isValidEmail(value: string): boolean {
+  return EMAIL_PATTERN.test(value.trim());
 }
 
-export type ValeursContact = {
-  nom: string
-  email: string
-  sujet: string
-  message: string
+export function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
 }
 
-export type ErreursContact = Partial<Record<keyof ValeursContact, string>>
+export function hasErrors<T>(errors: FieldErrors<T>): boolean {
+  return Object.values(errors).some(Boolean);
+}
 
-export function validerContact(v: ValeursContact): ErreursContact {
-  const erreurs: ErreursContact = {}
-  if (estVide(v.nom)) erreurs.nom = 'Le nom est obligatoire.'
-  if (estVide(v.email)) erreurs.email = "L'email est obligatoire."
-  else if (!estEmailValide(v.email)) erreurs.email = "Le format de l'email n'est pas valide."
-  if (estVide(v.sujet)) erreurs.sujet = 'Le sujet est obligatoire.'
-  if (estVide(v.message)) erreurs.message = 'Le message est obligatoire.'
-  return erreurs
+/** Message d'erreur pour un champ email, ou `undefined` s'il est valide. */
+export function validateEmail(value: string): string | undefined {
+  if (isBlank(value)) return "L'adresse email est obligatoire.";
+  if (!isValidEmail(value)) return "Le format de l'adresse email n'est pas valide.";
+  return undefined;
+}
+
+/** Message d'erreur pour un nouveau mot de passe, ou `undefined` s'il est valide. */
+export function validateNewPassword(value: string): string | undefined {
+  if (!value) return 'Le mot de passe est obligatoire.';
+  if (value.length < PASSWORD_MIN_LENGTH) {
+    return `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`;
+  }
+  return undefined;
+}
+
+export function validatePasswordConfirmation(password: string, confirmation: string): string | undefined {
+  if (!confirmation) return 'Confirme le mot de passe.';
+  if (confirmation !== password) return 'Les deux mots de passe ne correspondent pas.';
+  return undefined;
 }
