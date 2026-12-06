@@ -1,20 +1,52 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Pagination } from '../../components/ui/Pagination';
+import { fetchUsers } from '../../api/userApi';
+import type { AdminUser } from '../../types/admin';
+import type { UserRole } from '../../types/auth';
 import '../../styles/pages/admin-users.css';
 
-// Données de démonstration en attendant les routes admin du backend.
-const DEMO_USER_IDS = [25, 26, 80, 78];
-const DEMO_TOTAL_PAGES = 4;
-
-const ROLE_OPTIONS = [
-  { value: 'membre', label: 'Membre' },
-  { value: 'moderateur', label: 'Modérateur' },
-  { value: 'admin', label: 'Admin' },
+const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
+  { value: 'USER', label: 'Utilisateur' },
+  { value: 'EDITOR', label: 'Éditeur' },
+  { value: 'ADMIN', label: 'Admin' },
 ];
 
 export function AdminUsersPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    async function loadUsers() {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const result = await fetchUsers(currentPage);
+        if (isCancelled) return;
+        setUsers(result.users);
+        setTotalPages(result.totalPages);
+      } catch (err) {
+        if (isCancelled) return;
+        setError(err instanceof Error ? err.message : 'Erreur lors du chargement des utilisateurs.');
+      } finally {
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadUsers();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [currentPage]);
 
   return (
     <main className="contenu-page">
@@ -22,36 +54,55 @@ export function AdminUsersPage() {
 
       <div className="contenu">
         <section className="cadre-pointille admin-users">
-          <ul className="admin-users__liste">
-            {DEMO_USER_IDS.map((id) => (
-              <li key={id} className="carte admin-users__carte">
-                <p className="admin-users__id">Utilisateur {id}</p>
+          {isLoading && <p className="admin-users__etat">Chargement des utilisateurs...</p>}
 
-                <label className="sr-only" htmlFor={`user-role-${id}`}>
-                  Rôle de l'utilisateur {id}
-                </label>
-                <select id={`user-role-${id}`} className="admin-users__role" defaultValue="">
-                  <option value="" disabled>
-                    Rôle
-                  </option>
-                  {ROLE_OPTIONS.map((role) => (
-                    <option key={role.value} value={role.value}>
-                      {role.label}
+          {!isLoading && error && (
+            <p className="admin-users__erreur" role="alert">
+              {error}
+            </p>
+          )}
+
+          {!isLoading && !error && users.length === 0 && (
+            <p className="admin-users__vide">Aucun utilisateur trouvé.</p>
+          )}
+
+          {!isLoading && !error && users.length > 0 && (
+            <ul className="admin-users__liste">
+              {users.map((user) => (
+                <li key={user.id} className="carte admin-users__carte">
+                  <p className="admin-users__id">Utilisateur {user.id}</p>
+
+                  <label className="sr-only" htmlFor={`user-role-${user.id}`}>
+                    Rôle de l'utilisateur {user.id}
+                  </label>
+                  <select
+                    id={`user-role-${user.id}`}
+                    className="admin-users__role"
+                    key={`${user.id}-${user.role}`}
+                    defaultValue={user.role}
+                  >
+                    <option value="" disabled>
+                      Rôle
                     </option>
-                  ))}
-                </select>
+                    {ROLE_OPTIONS.map((role) => (
+                      <option key={role.value} value={role.value}>
+                        {role.label}
+                      </option>
+                    ))}
+                  </select>
 
-                <p className="admin-users__nom">Nom prénom</p>
+                  <p className="admin-users__nom">{user.fullName}</p>
 
-                <label className="admin-users__bannir">
-                  Bannir
-                  <input type="checkbox" />
-                </label>
-              </li>
-            ))}
-          </ul>
+                  <label className="admin-users__bannir">
+                    Bannir
+                    <input type="checkbox" defaultChecked={user.isBanned} />
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <Pagination currentPage={currentPage} totalPages={DEMO_TOTAL_PAGES} onPageChange={setCurrentPage} />
+          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
         </section>
       </div>
     </main>
