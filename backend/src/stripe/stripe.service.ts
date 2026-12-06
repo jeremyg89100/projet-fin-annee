@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { prisma } from "../lib/prisma.js";
+import { logProductPurchase } from "../logs/publicLog.service.js";
 
 let cachedStripeClient: Stripe | null = null;
 
@@ -128,10 +129,23 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
       if (orderId) {
-        await prisma.order.update({
+        const paidOrder = await prisma.order.update({
           where: { id: orderId },
           data: { status: "PAID" },
+          include: {
+            items: true,
+            user: { select: { firstName: true, lastName: true } },
+          },
         });
+
+        for (const item of paidOrder.items) {
+          void logProductPurchase({
+            firstName: paidOrder.user.firstName,
+            lastName: paidOrder.user.lastName,
+            productName: item.productName,
+            quantity: item.quantity,
+          });
+        }
       }
       break;
     }
