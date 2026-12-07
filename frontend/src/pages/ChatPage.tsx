@@ -1,46 +1,73 @@
-import { useState, type FormEvent } from 'react';
-import { PageHeader } from '../components/ui/PageHeader';
-import '../styles/pages/chat.css';
+import { useState, type FormEvent } from "react";
+import { Navigate } from "react-router-dom";
+import { PageHeader } from "../components/ui/PageHeader";
+import { useChat } from "../hooks/useChat";
+import { useCurrentUser } from "../hooks/useCurrentUser";
+import { PATHS } from "../routes/paths";
+import "../styles/pages/chat.css";
 
-type ChatRole = 'admin' | 'gerant' | 'moderateur';
-type ChatSide = 'gauche' | 'droite';
-
-interface ChatMessage {
-  id: number;
-  author: string;
-  role: ChatRole;
-  side: ChatSide;
-  text: string;
-}
-
-const INITIAL_MESSAGES: ChatMessage[] = [
-  { id: 1, author: 'Admin', role: 'admin', side: 'gauche', text: 'Bonjour à tous !' },
-  { id: 2, author: 'Gérant', role: 'gerant', side: 'droite', text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.' },
-  {
-    id: 3,
-    author: 'Modérateur',
-    role: 'moderateur',
-    side: 'droite',
-    text: 'Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-  },
-];
+const ROLE_CLASS: Record<string, string> = { ADMIN: "admin", EDITOR: "gerant" };
 
 export function ChatPage() {
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const { user, hasRole } = useCurrentUser();
+
+  if (!user) return <Navigate to={PATHS.login} replace />;
+  if (!hasRole(["EDITOR", "ADMIN"])) return <ChatForbidden />;
+
+  return <ChatRoom userId={user.id} />;
+}
+
+function ChatForbidden() {
+  return (
+    <main className="contenu-page">
+      <PageHeader title="Chat" withGear />
+      <div className="contenu chat">
+        <p>Le chat est réservé aux éditeurs et aux administrateurs.</p>
+      </div>
+    </main>
+  );
+}
+
+function ChatRoom({ userId }: { userId: string }) {
+  const { messages, status, typingAuthor, sendMessage, notifyTyping } =
+    useChat();
   const [isComposerOpen, setIsComposerOpen] = useState(false);
-  const [draft, setDraft] = useState('');
+  const [draft, setDraft] = useState("");
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
 
-  const closeComposer = () => setIsComposerOpen(false);
+  if (status === "unauthorized") return <Navigate to={PATHS.login} replace />;
+  if (status === "forbidden") return <ChatForbidden />;
 
-  const sendMessage = (event: FormEvent<HTMLFormElement>) => {
+  const closeComposer = () => {
+    setIsComposerOpen(false);
+    setSendError(null);
+  };
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const text = draft.trim();
-    if (!text) return;
+    if (!text || isSending) return;
 
-    setMessages((current) => [...current, { id: Date.now(), author: 'Moi', role: 'admin', side: 'gauche', text }]);
-    setDraft('');
+    setIsSending(true);
+    setSendError(null);
+    const error = await sendMessage(text);
+    setIsSending(false);
+
+    if (error) {
+      setSendError(error);
+      return;
+    }
+    // Le message s'affiche quand le serveur le rediffuse (donc une fois enregistré en base).
+    setDraft("");
     closeComposer();
   };
+
+  let statusLine = "";
+  if (typingAuthor) statusLine = `${typingAuthor} est en train d'écrire…`;
+  else if (status === "connecting") statusLine = "Connexion au chat…";
+  else if (status === "error")
+    statusLine = "Connexion perdue, nouvelle tentative…";
 
   return (
     <main className="contenu-page">
@@ -48,20 +75,34 @@ export function ChatPage() {
 
       <div className="contenu chat">
         <section className="carte chat__fil" aria-label="Messages">
+          {status === "connected" && messages.length === 0 && (
+            <p className="chat__frappe">Aucun message pour le moment.</p>
+          )}
           {messages.map((message, index) => (
             <div key={message.id}>
               {index > 0 && <hr className="separateur chat__sep" />}
-              <article className={`chat__message chat__message--${message.side} chat__message--${message.role}`}>
+              <article
+                className={`chat__message chat__message--${message.userId === userId ? "gauche" : "droite"} chat__message--${ROLE_CLASS[message.role] ?? "moderateur"}`}
+              >
                 <span className="chat__auteur">{message.author}</span>
                 <p className="chat__bulle">{message.text}</p>
               </article>
             </div>
           ))}
-          <hr className="separateur chat__sep" />
-          <p className="chat__frappe">Quelqu'un est en train de transmettre…</p>
+          {statusLine && (
+            <>
+              <hr className="separateur chat__sep" />
+              <p className="chat__frappe">{statusLine}</p>
+            </>
+          )}
         </section>
 
-        <button type="button" className="bouton bouton--contour chat__bouton" onClick={() => setIsComposerOpen(true)}>
+        <button
+          type="button"
+          className="bouton bouton--contour chat__bouton"
+          disabled={status !== "connected"}
+          onClick={() => setIsComposerOpen(true)}
+        >
           Transmettre un message
         </button>
       </div>
@@ -74,7 +115,7 @@ export function ChatPage() {
             aria-modal="true"
             aria-labelledby="chat-composer-title"
             onClick={(event) => event.stopPropagation()}
-            onSubmit={sendMessage}
+            onSubmit={submit}
           >
             <span className="rivets" aria-hidden="true" />
             <h2 id="chat-composer-title" className="titre-carte">
@@ -86,15 +127,28 @@ export function ChatPage() {
                 id="chat-message"
                 placeholder="Écris ton message…"
                 value={draft}
-                onChange={(event) => setDraft(event.target.value)}
+                maxLength={1000}
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  notifyTyping();
+                }}
                 autoFocus
               />
             </div>
+            {sendError && <p role="alert">{sendError}</p>}
             <div className="chat__actions">
-              <button type="button" className="bouton bouton--pointille" onClick={closeComposer}>
+              <button
+                type="button"
+                className="bouton bouton--pointille"
+                onClick={closeComposer}
+              >
                 Annuler
               </button>
-              <button type="submit" className="bouton bouton--plein">
+              <button
+                type="submit"
+                className="bouton bouton--plein"
+                disabled={isSending}
+              >
                 Transmettre
               </button>
             </div>
