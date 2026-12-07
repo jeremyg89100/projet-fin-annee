@@ -1,16 +1,30 @@
 export interface OrderItem {
-  id: number | string;
+  id: string | number;
   name: string;
   quantity: number;
   price: number;
 }
 
+export interface OrderCustomer {
+  firstName: string;
+  lastName: string;
+}
+
+export interface OrderSummary {
+  id: string;
+  orderNumber: string;
+  total: number;
+  status: string;
+  createdAt: string;
+}
+
 export interface Order {
-  id: number;
+  id: string;
+  orderNumber?: string;
   items: OrderItem[];
   total: number;
   paymentMethod: string;
   promoCode: string | null;
-  customer: { firstName: string; lastName: string };
+  customer: OrderCustomer;
   createdAt: string;
 }
