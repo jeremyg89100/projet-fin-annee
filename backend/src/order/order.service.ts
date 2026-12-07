@@ -9,6 +9,27 @@ function roundCurrency(amount: number): number {
 }
 
 export class OrderService {
+  private async restoreStock(
+    tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+    items: { productId: string | null; quantity: number }[],
+  ) {
+    for (const item of items) {
+      if (item.productId) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: {
+            stockQuantity: {
+              increment: item.quantity,
+            },
+            purchasesCount: {
+              decrement: item.quantity,
+            },
+          },
+        });
+      }
+    }
+  }
+
   async createOrder(userId: string, input: CreateOrderInput) {
     const { items: requestedItems, discountCode: rawDiscountCode } = input;
 
@@ -271,7 +292,7 @@ export class OrderService {
 
   async markOrderAsCancelled(orderId: string, userId: string) {
     return await prisma.$transaction(async (tx) => {
-      const order = await tx.order.findUnique({
+      const order = await tx.order.findFirst({
         where: { id: orderId, userId: userId },
         include: { items: true },
       });
@@ -288,21 +309,7 @@ export class OrderService {
         throw new Error("ORDER_CANNOT_BE_CANCELLED");
       }
 
-      for (const item of order.items) {
-        if (item.productId) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: {
-              stockQuantity: {
-                increment: item.quantity,
-              },
-              purchasesCount: {
-                decrement: item.quantity,
-              },
-            },
-          });
-        }
-      }
+      await this.restoreStock(tx, order.items);
 
       return await tx.order.update({
         where: { id: orderId },
@@ -330,21 +337,7 @@ export class OrderService {
         throw new Error("ORDER_CANNOT_BE_FAILED");
       }
 
-      for (const item of order.items) {
-        if (item.productId) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: {
-              stockQuantity: {
-                increment: item.quantity,
-              },
-              purchasesCount: {
-                decrement: item.quantity,
-              },
-            },
-          });
-        }
-      }
+      await this.restoreStock(tx, order.items);
 
       return await tx.order.update({
         where: { id: orderId },
@@ -353,9 +346,6 @@ export class OrderService {
     });
   }
 
-  /**
-   * Rembourse une commande préalablement payée et gère la restitution optionnelle du stock.
-   */
   async refundOrder(orderId: string, restoreStock: boolean = true) {
     return await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
@@ -377,21 +367,7 @@ export class OrderService {
 
       // On conditionne la restitution du stock a l'existence de ce stock sinon ca n'a pas de sens
       if (restoreStock) {
-        for (const item of order.items) {
-          if (item.productId) {
-            await tx.product.update({
-              where: { id: item.productId },
-              data: {
-                stockQuantity: {
-                  increment: item.quantity,
-                },
-                purchasesCount: {
-                  decrement: item.quantity,
-                },
-              },
-            });
-          }
-        }
+        await this.restoreStock(tx, order.items);
       }
 
       return await tx.order.update({
