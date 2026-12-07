@@ -117,34 +117,37 @@ export async function getProducts(page: number, limit: number) {
   };
 }
 
-export async function getProductById(id: string) {
+export async function getProductById(id: string, userRole?: string) {
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) return null;
 
   const nextViews = product.viewsCount + 1;
-  const pricing = computeNextPrice({
+  const shouldAdjustPrice = userRole === "USER";
+  const pricing = shouldAdjustPrice ? computeNextPrice({
     basePrice: Number(product.basePrice),
     currentPrice: Number(product.currentPrice),
     viewsCount: nextViews,
     purchasesCount: product.purchasesCount,
     stockQuantity: product.stockQuantity,
     referenceStock: product.referenceStock,
-  });
+  }) : null;
 
   const updated = await prisma.product.update({
     where: { id },
     data: {
       viewsCount: nextViews,
-      previousPrice: pricing.previousPrice,
-      currentPrice: pricing.currentPrice,
-      trend: pricing.trend,
+      ...(pricing && {
+        previousPrice: pricing.previousPrice,
+        currentPrice: pricing.currentPrice,
+        trend: pricing.trend,
+      }),
     },
   });
 
   return formatProductResponse(updated);
 }
 
-export async function purchaseProduct(id: string, quantity = 1) {
+export async function purchaseProduct(id: string, quantity = 1, userRole?: string) {
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) {
     throw new ProductServiceError("Produit Introuvable.", 404);
@@ -156,28 +159,31 @@ export async function purchaseProduct(id: string, quantity = 1) {
 
   const nextStock = product.stockQuantity - quantity;
   const nextPurchases = product.purchasesCount + quantity;
+  const shouldAdjustPrice = userRole === "USER";
 
-  const pricing = computeNextPrice({
+  const pricing = shouldAdjustPrice ? computeNextPrice({
     basePrice: Number(product.basePrice),
     currentPrice: Number(product.currentPrice),
     viewsCount: product.viewsCount,
     purchasesCount: nextPurchases,
     stockQuantity: nextStock,
     referenceStock: product.referenceStock,
-  });
+  }) : null;
 
-  const updated = await prisma.product.update({
+const updated = await prisma.product.update({
     where: { id },
     data: {
       stockQuantity: nextStock,
       purchasesCount: nextPurchases,
-      previousPrice: pricing.previousPrice,
-      currentPrice: pricing.currentPrice,
-      trend: pricing.trend,
+      ...(pricing && {
+        previousPrice: pricing.previousPrice,
+        currentPrice: pricing.currentPrice,
+        trend: pricing.trend,
+      }),
     },
   });
 
-  if (pricing.trend === "UP") {
+  if (pricing && pricing.trend === "UP") {
     void logPriceIncrease({
       productName: updated.name,
       oldPrice: pricing.previousPrice,
