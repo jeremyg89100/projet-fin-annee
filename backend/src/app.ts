@@ -10,6 +10,7 @@ import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { calendarRouter, notesRouter } from "./calendar/calendar.routes.js";
 import publicLogRouter from "./logs/publicLog.routes.js";
 import orderRouter from "./order/order.routes.js";
+import toxicityRouter from "./toxicity/toxicity.routes.js";
 
 export const app = express();
 
@@ -32,6 +33,8 @@ app.use("/api/v1/calendar", calendarRouter);
 app.use("/api/v1/notes", notesRouter);
 
 app.use("/api/v1/log-public", publicLogRouter);
+
+app.use("/api/v1/toxicity", toxicityRouter);
 
 // Route de test rapide
 app.get("/health", (_req, res) => {
