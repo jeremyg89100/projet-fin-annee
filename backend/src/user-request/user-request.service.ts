@@ -43,3 +43,5 @@ export class UserRequestService {
     });
   }
 }
+
+export const userRequestService = new UserRequestService();
