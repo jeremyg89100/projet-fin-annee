@@ -7,5 +7,6 @@ const orderRouter = Router();
 orderRouter.post("/", authMiddleware, OrderController.createOrder);
 orderRouter.get("/", authMiddleware, OrderController.getUserOrders);
 orderRouter.get("/:orderId", authMiddleware, OrderController.getOrderDetails);
+orderRouter.post("/:orderId/cancel", OrderController.cancelOrder);
 
 export default orderRouter;

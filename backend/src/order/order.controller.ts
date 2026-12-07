@@ -67,4 +67,22 @@ export class OrderController {
       next(error);
     }
   }
+
+  static async cancelOrder(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.user?.userId;
+
+      if (!userId) {
+        throw new Error("UNAUTHORIZED");
+      }
+
+      const { orderId } = orderParamsSchema.parse(req.params);
+
+      const order = await orderService.markOrderAsCancelled(orderId, userId);
+
+      return res.status(200).json({ order });
+    } catch (error) {
+      next(error);
+    }
+  }
 }

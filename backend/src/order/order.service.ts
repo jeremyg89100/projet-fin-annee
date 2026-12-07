@@ -269,10 +269,10 @@ export class OrderService {
     });
   }
 
-  async markOrderAsCancelled(orderId: string) {
+  async markOrderAsCancelled(orderId: string, userId: string) {
     return await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
-        where: { id: orderId },
+        where: { id: orderId, userId: userId },
         include: { items: true },
       });
 
