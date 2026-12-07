@@ -42,20 +42,27 @@
 }
 
 .intro {
-  --taille-rouage: clamp(110px, 34vw, 160px);
+  --taille-rouage: clamp(84px, 24vw, 140px);
   position: relative;
-  min-height: calc(var(--taille-rouage) - 10px);
-  padding: 26px var(--marge) 0 calc(var(--taille-rouage) * 0.95);
+  min-height: var(--taille-rouage);
+  /* Le rouage reste dans la marge du contenu pour ne pas toucher la jauge à gauche. */
+  padding: 26px var(--marge) 0 calc(var(--marge) + var(--taille-rouage) + 14px);
 }
 .rouage {
   position: absolute;
-  left: calc(var(--taille-rouage) * -0.2);
-  top: 10px;
+  left: var(--marge);
+  top: 20px;
   width: var(--taille-rouage);
   height: var(--taille-rouage);
   pointer-events: none;
 }
-.intro__texte { position: relative; }
+.intro__texte {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  /* La taille du titre suit la largeur de cette colonne (unités cqi) : il ne déborde jamais. */
+  container-type: inline-size;
+}
 .intro__surtitre {
   margin: 0 0 8px;
   font-family: var(--police-mono);
@@ -66,7 +73,8 @@
 }
 .intro__titre {
   margin: 0;
-  font-size: clamp(25px, 7.8vw, 36px);
+  /* « reste debout. » = 13 caractères en police mono (≈ 0,6 em chacun) → 12cqi tient toujours sur la largeur. */
+  font-size: clamp(20px, 12cqi, 36px);
   font-weight: 700;
   line-height: 1.05;
   color: var(--creme);
@@ -127,6 +135,7 @@
   box-shadow: 0 0 8px var(--cuivre-clair);
 }
 .journal__numero {
+  white-space: nowrap;
   margin-left: auto;
   color: var(--texte-doux);
 }
@@ -212,25 +221,25 @@
 @media (min-width: 1024px) {
   .accueil-haut {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     align-items: center;
-    gap: 56px;
+    gap: 36px;
     padding: 56px var(--marge) 0;
   }
   .intro {
-    --taille-rouage: clamp(170px, 15vw, 220px);
+    --taille-rouage: clamp(110px, 9vw, 150px);
     min-height: 260px;
     display: flex;
     align-items: center;
-    padding: 0 0 0 calc(var(--taille-rouage) * 1.05);
+    padding: 0 0 0 calc(var(--taille-rouage) + 22px);
   }
   .rouage {
-    left: calc(var(--taille-rouage) * -0.18);
+    left: 0;
     top: 50%;
     margin-top: calc(var(--taille-rouage) / -2);
   }
-  .intro__surtitre { font-size: 13px; margin-bottom: 14px; }
-  .intro__titre { font-size: clamp(32px, 3.1vw, 50px); white-space: nowrap; }
+  .intro__surtitre { font-size: 14px; margin-bottom: 16px; }
+  .intro__titre { font-size: clamp(28px, 12.5cqi, 68px); line-height: 1.08; }
 
   .hero { margin: 0; }
   .hero.journal {

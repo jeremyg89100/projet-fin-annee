@@ -25,6 +25,9 @@ import { ProductDetailPage } from '../pages/products/ProductDetailPage';
 import { ProductEditPage } from '../pages/products/ProductEditPage';
 import { ProductsPage } from '../pages/products/ProductsPage';
 import { LEGACY_PATHS, PATHS } from './paths';
+import { CheckoutCancelPage } from "../pages/CheckoutCancelPage";
+import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
+
 
 
 export function AppRoutes() {
@@ -43,9 +46,18 @@ export function AppRoutes() {
         <Route element={<SiteLayout />}>
           <Route path={PATHS.home} element={<HomePage />} />
 
-          <Route path={PATHS.emailVerification} element={<EmailVerificationPage />} />
-          <Route path={PATHS.emailVerificationLink} element={<EmailVerificationPage />} />
-          <Route path={LEGACY_PATHS.emailVerification} element={<EmailVerificationPage />} />
+          <Route
+            path={PATHS.emailVerification}
+            element={<EmailVerificationPage />}
+          />
+          <Route
+            path={PATHS.emailVerificationLink}
+            element={<EmailVerificationPage />}
+          />
+          <Route
+            path={LEGACY_PATHS.emailVerification}
+            element={<EmailVerificationPage />}
+          />
           <Route path={PATHS.twoFactor} element={<TwoFactorPage />} />
           <Route path={LEGACY_PATHS.twoFactor} element={<TwoFactorPage />} />
 
@@ -56,6 +68,11 @@ export function AppRoutes() {
           <Route path={PATHS.product} element={<ProductDetailPage />} />
           <Route path={PATHS.productEdit} element={<ProductEditPage />} />
           <Route path={PATHS.cart} element={<CartPage />} />
+          <Route
+            path={PATHS.checkoutSuccess}
+            element={<CheckoutSuccessPage />}
+          />
+          <Route path={PATHS.checkoutCancel} element={<CheckoutCancelPage />} />
           <Route path={PATHS.order} element={<OrderPage />} />
 
           <Route path={PATHS.chat} element={<ChatPage />} />
@@ -64,7 +81,10 @@ export function AppRoutes() {
           <Route path={PATHS.privacy} element={<PrivacyPage />} />
 
           <Route path={PATHS.admin} element={<AdminDashboardPage />} />
-          <Route path={PATHS.adminAddProduct} element={<AdminAddProductPage />} />
+          <Route
+            path={PATHS.adminAddProduct}
+            element={<AdminAddProductPage />}
+          />
           <Route path={PATHS.adminUsers} element={<AdminUsersPage />} />
           <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
           <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />

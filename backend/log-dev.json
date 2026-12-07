@@ -1,5 +1,6 @@
 [
   {
+<<<<<<< HEAD
     "date": "2026-12-07T13:47:16.418Z",
     "statusCode": 401,
     "method": "GET",
@@ -96,5 +97,26 @@
     "method": "GET",
     "path": "/api/v1/products/2",
     "message": "Internal Server Error"
+=======
+    "date": "2026-12-07T13:50:50.585Z",
+    "statusCode": 403,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-07T13:55:35.261Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-07T14:01:05.606Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+>>>>>>> 22ef79355211216febed2745e967a80e383d1cd4
   }
 ]

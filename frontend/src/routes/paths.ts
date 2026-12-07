@@ -31,16 +31,20 @@ export const PATHS = {
   adminRequests: '/admin/requetes',
   adminRequest: '/admin/requetes/:requestId',
   adminLog: '/admin/logs/:logId',
+  checkoutSuccess: "/checkout/success",
+  checkoutCancel: "/checkout/cancel",
 } as const;
 
 /** Anciennes adresses encore utilisées ailleurs, redirigées vers la page actuelle. */
 export const LEGACY_PATHS = {
-  emailVerification: '/verification-email',
-  twoFactor: '/verification-2fa',
+  emailVerification: "/verification-email",
+  twoFactor: "/verification-2fa",
 } as const;
 
-export const productPath = (productId: string) => `/produit/${encodeURIComponent(productId)}`;
-export const productEditPath = (productId: string) => `/produits/${encodeURIComponent(productId)}/edit`;
+export const productPath = (productId: string) =>
+  `/produit/${encodeURIComponent(productId)}`;
+export const productEditPath = (productId: string) =>
+  `/produits/${encodeURIComponent(productId)}/edit`;
 export const orderPath = (orderId: number | string) => `/commande/${orderId}`;
 export const adminRequestPath = (requestId: number | string) =>
   `/admin/requetes/${requestId}`;
