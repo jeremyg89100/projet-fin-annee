@@ -34,7 +34,9 @@ export class orderController {
         throw new Error("UNAUTHORIZED");
       }
 
-      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
+      const page = req.query.page
+        ? Number.parseInt(req.query.page as string, 10)
+        : 1;
 
       const order = await orderService.getUserOrders(userId, page);
 
