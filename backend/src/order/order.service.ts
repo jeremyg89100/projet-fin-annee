@@ -1,3 +1,4 @@
+import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import type { CreateOrderInput } from "../schemas/order.schema.js";
 
@@ -10,7 +11,7 @@ function roundCurrency(amount: number): number {
 
 export class OrderService {
   private async restoreStock(
-    tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+    tx: Prisma.TransactionClient,
     items: { productId: string | null; quantity: number }[],
   ) {
     for (const item of items) {
@@ -267,26 +268,36 @@ export class OrderService {
     return order;
   }
 
+  // On passe mark order as paid en atomique car elle va faire plusieurs actions différentes dans le db donc sécurité soit tout passe soit rien
   async markOrderAsPaid(orderId: string) {
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-    });
+    return await prisma.$transaction(async (tx) => {
+      // Pour la suite on va avoir besoin des produits dans la commande et de l'utilisateur
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: {
+          items: true,
+          user: {
+            select: { firstName: true, lastName: true },
+          },
+        },
+      });
 
-    if (!order) {
-      throw new Error("ORDER_NOT_FOUND");
-    }
+      if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+      }
 
-    if (order.status === "PAID") {
-      return order;
-    }
+      if (order.status === "PAID") {
+        return order;
+      }
 
-    if (order.status !== "PENDING") {
-      throw new Error("ORDER_CANNOT_BE_PAID");
-    }
+      if (order.status !== "PENDING") {
+        throw new Error("ORDER_CANNOT_BE_PAID");
+      }
 
-    return await prisma.order.update({
-      where: { id: orderId },
-      data: { status: "PAID" },
+      return await tx.order.update({
+        where: { id: orderId },
+        data: { status: "PAID" },
+      });
     });
   }
 
@@ -320,7 +331,7 @@ export class OrderService {
 
   async markOrderAsPaymentFailed(orderId: string) {
     return await prisma.$transaction(async (tx) => {
-      const order = await prisma.order.findUnique({
+      const order = await tx.order.findUnique({
         where: { id: orderId },
         include: { items: true },
       });

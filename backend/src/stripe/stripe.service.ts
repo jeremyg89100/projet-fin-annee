@@ -332,8 +332,13 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
    À intégrer ultérieurement dans OrderService.markOrderAsPaid ou via Event Listener.
    ==========================================================================
 
-import { logProductPurchase, logPriceIncrease } from "../logs/publicLog.service.js";
+   import {
+  logProductPurchase,
+  logPriceIncrease,
+} from "../logs/publicLog.service.js";
 import { computeNextPrice } from "../products/products.service.js";
+import { Prisma } from "../generated/prisma/client.js";
+
 
 async function applyDynamicPricingAndLogs(orderId: string): Promise<void> {
   const paidOrder = await prisma.order.findUnique({
@@ -391,4 +396,118 @@ async function applyDynamicPricingAndLogs(orderId: string): Promise<void> {
     }
   }
 }
+
+  private async applyDynamicPricingAndLogs(
+    tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+    order: {
+      items: { productId: string | null; productName: string; quantity: number }[];
+      user: { firstName: string; lastName: string };
+    },
+  ) {
+    for (const item of order.items) {
+      // 1. Log public d'achat (non bloquant)
+      void logProductPurchase({
+        firstName: order.user.firstName,
+        lastName: order.user.lastName,
+        productName: item.productName,
+        quantity: item.quantity,
+      });
+
+      if (!item.productId) continue;
+
+      const product = await tx.product.findUnique({
+        where: { id: item.productId },
+      });
+
+      if (!product) continue;
+
+      // 2. Calcul du prix dynamique basé sur l'état déjà décrémenté/incrémenté en BDD
+      const pricing = computeNextPrice({
+        basePrice: Number(product.basePrice),
+        currentPrice: Number(product.currentPrice),
+        viewsCount: product.viewsCount,
+        purchasesCount: product.purchasesCount,
+        stockQuantity: product.stockQuantity,
+        referenceStock: product.referenceStock,
+      });
+
+      // 3. Mise à jour des cours du produit
+      await tx.product.update({
+        where: { id: product.id },
+        data: {
+          previousPrice: pricing.previousPrice,
+          currentPrice: pricing.currentPrice,
+          trend: pricing.trend,
+        },
+      });
+
+      // 4. Log public si le prix augmente
+      if (pricing.trend === "UP") {
+        void logPriceIncrease({
+          productName: product.name,
+          oldPrice: pricing.previousPrice,
+          newPrice: pricing.currentPrice,
+        });
+      }
+    }
+  }
+
+  // On réutilise la fonction qui était dans le stripe service mais au bon endroit cette fois
+    private async applyDynamicPricingAndLogs(
+      tx: Prisma.TransactionClient,
+      order: {
+        items: {
+          productId: string | null;
+          productName: string;
+          quantity: number;
+        }[];
+        user: { firstName: string; lastName: string };
+      },
+    ) {
+      for (const item of order.items) {
+        // On lance les logs d'achats
+        void logProductPurchase({
+          firstName: order.user.firstName,
+          lastName: order.user.lastName,
+          productName: item.productName,
+          quantity: item.quantity,
+        });
+  
+        if (!item.productId) continue;
+  
+        const product = await tx.product.findUnique({
+          where: { id: item.productId },
+        });
+  
+        if (!product) continue;
+  
+        // On initie le calcul du prix dynamique
+        const pricing = computeNextPrice({
+          basePrice: Number(product.basePrice),
+          currentPrice: Number(product.currentPrice),
+          viewsCount: product.viewsCount,
+          purchasesCount: product.purchasesCount,
+          stockQuantity: product.stockQuantity,
+          referenceStock: product.referenceStock,
+        });
+  
+        // On met a jour le cours du produit
+        await tx.product.update({
+          where: { id: product.id },
+          data: {
+            previousPrice: pricing.previousPrice,
+            currentPrice: pricing.currentPrice,
+            trend: pricing.trend,
+          },
+        });
+  
+        if (pricing.trend === "UP") {
+          void logPriceIncrease({
+            productName: product.name,
+            oldPrice: pricing.previousPrice,
+            newPrice: pricing.currentPrice,
+          });
+        }
+      }
+    }
 ========================================================================== */
