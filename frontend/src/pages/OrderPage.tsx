@@ -1,12 +1,45 @@
+import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { getOrder } from '../api/orderApi';
+import { getUserOrderById } from '../api/orderApi';
 import { useAsyncData } from '../hooks/useAsyncData';
+import { useCurrentUser } from '../hooks/useCurrentUser';
+import { useUnauthorizedRedirect } from '../hooks/useUnauthorizedRedirect';
 import { formatDate, formatPrice } from '../utils/format';
 import '../styles/pages/order.css';
 
 export function OrderPage() {
-  const { orderId } = useParams();
-  const { data: order, error, isLoading } = useAsyncData(() => getOrder(Number(orderId)), [orderId]);
+  const { orderId } = useParams<{ orderId: string }>();
+  const { user } = useCurrentUser();
+  const redirectIfUnauthorized = useUnauthorizedRedirect();
+
+  const userId = user?.id;
+  const hasRequiredParams = Boolean(userId && orderId);
+
+  const { data: order, error, isLoading } = useAsyncData(
+    () => {
+      if (!userId || !orderId) {
+        return Promise.reject(new Error('Identifiant utilisateur ou commande manquant.'));
+      }
+      return getUserOrderById(userId, orderId);
+    },
+    [userId, orderId],
+  );
+
+  useEffect(() => {
+    if (error) {
+      redirectIfUnauthorized(error);
+    }
+  }, [error, redirectIfUnauthorized]);
+
+  if (!hasRequiredParams) {
+    return (
+      <main className="commande-page">
+        <p className="commande-message commande-error">
+          Impossible d'afficher cette commande : utilisateur non connecté ou identifiant invalide.
+        </p>
+      </main>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -27,7 +60,7 @@ export function OrderPage() {
   return (
     <main className="commande-page">
       <div className="commande-shell">
-        <h1 className="commande-title">Commande #{order.id}</h1>
+        <h1 className="commande-title">Commande #{order.orderNumber ?? order.id}</h1>
 
         <section className="commande-card">
           <div className="commande-products">
