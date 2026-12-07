@@ -9,6 +9,7 @@ import likeRouter from "./like/like.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { calendarRouter, notesRouter } from "./calendar/calendar.routes.js";
 import publicLogRouter from "./logs/publicLog.routes.js";
+import orderRouter from "./order/order.routes.js";
 
 export const app = express();
 
@@ -51,5 +52,7 @@ app.use("/api/v1", userRouter);
 app.use("/api/v1/products", productRouter);
 
 app.use("/api/v1/users", userRouter);
+
+app.use("/api/v1/orders", orderRouter);
 
 app.use(errorMiddleware);
