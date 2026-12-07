@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import * as productsService from "./products.service.js";
 import { z } from "zod";
+import { getUserRole } from "../admin/admin.service.js";
+import { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
 
 const limit = 10;
 
@@ -27,12 +29,15 @@ export async function listProducts(req: Request, res: Response) {
 }
 
 export async function getProductById(
-  req: Request<{ productId: string }>,
+  req: AuthenticatedRequest & Request<{ productId: string }>,
   res: Response,
 ) {
   try {
+    const userId = req.user?.userId;
+    const role = userId ? await getUserRole(userId) : null;
+
     const { productId } = req.params;
-    const product = await productsService.getProductById(productId);
+    const product = await productsService.getProductById(productId, role ?? undefined);
 
     if (!product) {
       return res.status(404).json({ error: "Produit introuvable" });
@@ -98,7 +103,7 @@ export async function updateProduct(
 }
 
 export async function purchaseProduct(
-  req: Request<{ productId: string }>,
+  req: AuthenticatedRequest & Request<{ productId: string }>,
   res: Response,
   next: NextFunction,
 ) {
@@ -116,9 +121,13 @@ export async function purchaseProduct(
       });
     }
 
+    const userId = req.user?.userId;
+    const role = userId ? await getUserRole(userId) : null;
+
     const updated = await productsService.purchaseProduct(
       parsedId.data,
       parsedBody.data.quantity,
+      role ?? undefined
     );
     return res.status(200).json({
       message: "Achat enregistré et prix mis à jour.",
