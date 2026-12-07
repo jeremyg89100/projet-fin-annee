@@ -3,6 +3,7 @@ import { OrderService } from "./order.service.js";
 import {
   createOrderSchema,
   orderParamsSchema,
+  refundOrderSchema,
 } from "../schemas/order.schema.js";
 
 const orderService = new OrderService();
@@ -79,6 +80,23 @@ export class OrderController {
       const { orderId } = orderParamsSchema.parse(req.params);
 
       const order = await orderService.markOrderAsCancelled(orderId, userId);
+
+      return res.status(200).json({ order });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async refundOrder(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (req.user?.role !== "ADMIN") {
+        throw new Error("FORBIDDEN");
+      }
+
+      const { orderId } = orderParamsSchema.parse(req.params);
+      const { restoreStock } = refundOrderSchema.parse(req.body ?? {});
+
+      const order = await orderService.refundOrder(orderId, restoreStock);
 
       return res.status(200).json({ order });
     } catch (error) {

@@ -38,5 +38,11 @@ export const orderParamsSchema = z.object({
     .uuid("L'identifiant de commande doit être un UUID valide"),
 });
 
+export const refundOrderSchema = z.object({
+  restoreStock: z.boolean().default(true),
+});
+
+export type RefundOrderInput = z.infer<typeof refundOrderSchema>;
+
 export type OrderItemInput = z.infer<typeof orderItemInputSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
