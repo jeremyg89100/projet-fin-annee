@@ -89,10 +89,6 @@ export class OrderController {
 
   static async refundOrder(req: Request, res: Response, next: NextFunction) {
     try {
-      if (req.user?.role !== "ADMIN") {
-        throw new Error("FORBIDDEN");
-      }
-
       const { orderId } = orderParamsSchema.parse(req.params);
       const { restoreStock } = refundOrderSchema.parse(req.body ?? {});
 
