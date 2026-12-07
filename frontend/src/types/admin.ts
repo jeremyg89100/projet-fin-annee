@@ -24,3 +24,18 @@ export interface AdminOrdersResponse {
   totalPages: number;
   total: number;
 }
+
+export interface ApiAdminOrder {
+  orderId: string;
+  order: string;
+  client?: string;
+  prix: number | string;
+}
+
+export interface ApiAdminOrdersResponse {
+  data: ApiAdminOrder[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPage: number;
+}

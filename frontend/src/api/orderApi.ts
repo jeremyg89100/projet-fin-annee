@@ -1,48 +1,10 @@
 import { apiRequest } from './client';
-import type { Order, OrderSummary } from '../types/order';
-
-interface ApiOrderItem {
-  id?: string | number;
-  productId?: string | number;
-  name?: string;
-  nom?: string;
-  quantity?: number;
-  quantite?: number;
-  price?: number | string;
-  prix?: number | string;
-}
-
-interface ApiUserOrderSummary {
-  id?: string | number;
-  orderId?: string | number;
-  orderNumber?: string;
-  total?: number | string;
-  totalAmount?: number | string;
-  prix?: number | string;
-  status?: string;
-  createdAt?: string;
-}
-
-interface ApiUserOrderDetail extends ApiUserOrderSummary {
-  items?: ApiOrderItem[];
-  produits?: ApiOrderItem[];
-  paymentMethod?: string;
-  moyenPaiement?: string;
-  promoCode?: string | null;
-  codePromo?: string | null;
-  customer?: {
-    firstName?: string;
-    lastName?: string;
-    prenom?: string;
-    nom?: string;
-  };
-  client?: {
-    firstName?: string;
-    lastName?: string;
-    prenom?: string;
-    nom?: string;
-  };
-}
+import type {
+  ApiUserOrderDetail,
+  ApiUserOrderSummary,
+  Order,
+  OrderSummary,
+} from '../types/order';
 
 function extractOrderDetail(
   response: ApiUserOrderDetail | { order?: ApiUserOrderDetail } | null | undefined,
