@@ -18,8 +18,6 @@ export const PATHS = {
   product: "/produit/:productId",
   productEdit: "/produits/:productId/edit",
   cart: "/panier",
-  checkoutSuccess: "/checkout/success",
-  checkoutCancel: "/checkout/cancel",
   order: "/commande/:orderId",
   chat: "/chat",
   contact: "/contact",
@@ -30,6 +28,9 @@ export const PATHS = {
   adminUsers: "/admin/utilisateurs",
   adminOrders: "/admin/commandes",
   adminLogs: "/admin/logs",
+  adminRequests: "/admin/reclamations",
+  checkoutSuccess: "/checkout/success",
+  checkoutCancel: "/checkout/cancel",
 } as const;
 
 /** Anciennes adresses encore utilisées ailleurs, redirigées vers la page actuelle. */

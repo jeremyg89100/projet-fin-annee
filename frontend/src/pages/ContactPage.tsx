@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { sendContactMessage } from '../api/contactApi';
+import { createUserRequest } from '../api/userRequestApi';
 import { BackLink } from '../components/ui/BackLink';
 import { PageHeader } from '../components/ui/PageHeader';
 import { useForm } from '../hooks/useForm';
@@ -30,7 +30,7 @@ export function ContactPage() {
     event.preventDefault();
     setIsSent(false);
     void submit(async (message) => {
-      await sendContactMessage(message);
+      await createUserRequest(message);
       setValues(EMPTY_MESSAGE);
       setIsSent(true);
     });

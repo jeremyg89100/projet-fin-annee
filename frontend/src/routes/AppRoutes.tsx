@@ -9,6 +9,7 @@ import { OrderPage } from "../pages/OrderPage";
 import { PrivacyPage } from "../pages/PrivacyPage";
 import { AccountPage } from "../pages/account/AccountPage";
 import { AdminAddProductPage } from "../pages/admin/AdminAddProductPage";
+import { AdminRequestsPage } from "../pages/admin/AdminRequestsPage";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
 import { AdminLogsPage } from "../pages/admin/AdminLogsPage";
 import { AdminOrdersPage } from "../pages/admin/AdminOrdersPage";
@@ -84,6 +85,7 @@ export function AppRoutes() {
           <Route path={PATHS.adminUsers} element={<AdminUsersPage />} />
           <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
           <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
+          <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />
         </Route>
       </Routes>
     </div>
