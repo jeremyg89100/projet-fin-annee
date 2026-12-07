@@ -76,6 +76,15 @@ export function AdminDashboardPage() {
             Voir la liste des commandes disponibles
           </Link>
         </section>
+        <section className="panneau admin__bloc" aria-labelledby="admin-logger-title">
+          <h2 id="admin-logger-title" className="admin__titre">
+            Logger
+          </h2>
+          <p className="admin__texte">Journal des erreurs du serveur.</p>
+          <Link to={PATHS.adminLogs} className="admin__lien">
+            Voir les logs
+          </Link>
+        </section>
       </div>
     </main>
   );
