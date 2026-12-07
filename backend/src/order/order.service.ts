@@ -1,0 +1,207 @@
+import { prisma } from "../lib/prisma.js";
+import type { CreateOrderInput } from "../schemas/order.schema.js";
+
+// Fonction interne pour arrondir
+function roundCurrency(amount: number): number {
+  return Math.round(amount * 100) / 100;
+}
+
+export class OrderService {
+  async createOrder(userId: string, input: CreateOrderInput) {
+    const { items: requestedItems, discountCode: rawDiscountCode } = input;
+
+    // Le $transaction permet un rollback de la db si l'opération ne va pas au bout
+    return await prisma.$transaction(async (tx) => {
+      const customer = await tx.user.findUnique({
+        where: { id: userId },
+        select: {
+          firstName: true,
+          lastName: true,
+          email: true,
+          isBanned: true,
+        },
+      });
+
+      if (!customer || customer.isBanned) {
+        throw new Error("USER_NOT_ELIGIBLE");
+      }
+
+      const customerFullName =
+        `${customer.firstName} ${customer.lastName}`.trim();
+      const customerEmail = customer.email;
+
+      // On récupère les produits demandés avec l'id
+
+      const requestedProductIds = requestedItems.map((item) => item.productId);
+
+      const catalogProducts = await tx.product.findMany({
+        where: {
+          id: { in: requestedProductIds },
+          isActive: true,
+        },
+        select: {
+          id: true,
+          name: true,
+          currentPrice: true,
+          stockQuantity: true,
+        },
+      });
+
+      if (catalogProducts.length !== requestedProductIds.length) {
+        throw new Error("PRODUCT_NOT_FOUND");
+      }
+
+      const catalogProductsById = new Map(
+        catalogProducts.map((catalogProduct) => [
+          catalogProduct.id,
+          catalogProduct,
+        ]),
+      );
+
+      let calculatedSubtotalAmount = 0;
+
+      for (const requestedItem of requestedItems) {
+        const catalogProduct = catalogProductsById.get(requestedItem.productId);
+
+        if (!catalogProduct) {
+          throw new Error("PRODUCT_NOT_FOUND");
+        }
+
+        // On vérifie que la quantité demandé soit disponible
+        if (catalogProduct.stockQuantity < requestedItem.quantity) {
+          throw new Error(
+            `INSUFFICIENT_STOCK_${catalogProduct.name.toUpperCase().replace(/\s+/g, "_")}`,
+          );
+        }
+
+        // On récupère le prix unitaire
+        const unitPriceAsNumber = Number(catalogProduct.currentPrice);
+
+        // On fait le total du prix en fonction de la quantité demandé et son prix unitaire
+        const lineTotal = roundCurrency(
+          unitPriceAsNumber * requestedItem.quantity,
+        );
+
+        // On additionne au reste des sub des autres produit pour avoir un sub total
+        calculatedSubtotalAmount = roundCurrency(
+          calculatedSubtotalAmount + lineTotal,
+        );
+      }
+
+      let appliedDiscountId: string | null = null;
+      let appliedDiscountCode: string | null = null;
+      let calculatedDiscountAmount = 0;
+
+      // On vérifie la présence d'un code de réduction
+      if (rawDiscountCode) {
+        const normalizedCode = rawDiscountCode.trim().toUpperCase();
+        const currentDate = new Date();
+
+        const discountRecord = await tx.discount.findUnique({
+          where: { code: normalizedCode },
+        });
+
+        // Le code promo doit exister, être actif, et respecter la fenêtre temporelle
+        const isDiscountValid =
+          discountRecord &&
+          discountRecord.isActive &&
+          (!discountRecord.startsAt ||
+            currentDate >= discountRecord.startsAt) &&
+          (!discountRecord.expiresAt ||
+            currentDate <= discountRecord.expiresAt);
+
+        if (!isDiscountValid) {
+          throw new Error("INVALID_OR_EXPIRED_DISCOUNT");
+        }
+
+        appliedDiscountId = discountRecord.id;
+        appliedDiscountCode = discountRecord.code;
+
+        const discountValueAsNumber = Number(discountRecord.amount);
+
+        // Si c'est un pourcentage ou un montant fixe le calcul change donc on vérifie comme c'est un ENUM ca peut que être l'un ou l'autre
+        if (discountRecord.type === "PERCENTAGE") {
+          calculatedDiscountAmount = roundCurrency(
+            (calculatedSubtotalAmount * discountValueAsNumber) / 100,
+          );
+        } else if (discountRecord.type === "FIXED_AMOUNT") {
+          calculatedDiscountAmount = roundCurrency(discountValueAsNumber);
+        }
+
+        // On vérifie que la réduction ne soit pas au dessus du prix total sinon on a un problème
+        calculatedDiscountAmount = Math.min(
+          calculatedSubtotalAmount,
+          Math.max(0, calculatedDiscountAmount),
+        );
+      }
+
+      // Prix total après les remises appliquées
+      const calculatedFinalTotalAmount = roundCurrency(
+        calculatedSubtotalAmount - calculatedDiscountAmount,
+      );
+
+      // On retire le stock direct en db et on ajoute au compteur de l'order
+      for (const requestedItem of requestedItems) {
+        await tx.product.update({
+          where: { id: requestedItem.productId },
+          data: {
+            stockQuantity: {
+              decrement: requestedItem.quantity,
+            },
+            purchasesCount: {
+              increment: requestedItem.quantity,
+            },
+          },
+        });
+      }
+
+      // On génère l'orderNumber sur la base de la date actuelle et un string unique
+      const dateSegment = new Date()
+        .toISOString()
+        .slice(0, 10)
+        .replace(/-/g, "");
+      const randomEntropy = Math.random()
+        .toString(36)
+        .substring(2, 6)
+        .toUpperCase();
+      const generatedOrderNumber = `ORD-${dateSegment}-${randomEntropy}`;
+
+      // On a tout pour créer la commande donc la on envoit juste a tour de rôle nos valeurs
+      const createdOrder = await tx.order.create({
+        data: {
+          orderNumber: generatedOrderNumber,
+          userId,
+          customerName: customerFullName,
+          customerEmail,
+          subtotalAmount: calculatedSubtotalAmount,
+          discountAmount: calculatedDiscountAmount,
+          totalAmount: calculatedFinalTotalAmount,
+          currency: "EUR",
+          status: "PENDING",
+          discountId: appliedDiscountId,
+          discountCode: appliedDiscountCode,
+          // Comme on a plusieurs items dans une commande on les map pour les envoyés
+          items: {
+            create: requestedItems.map((requestedItem) => {
+              const catalogProduct = catalogProductsById.get(
+                requestedItem.productId,
+              )!;
+
+              return {
+                productId: catalogProduct.id,
+                productName: catalogProduct.name,
+                unitPrice: catalogProduct.currentPrice,
+                quantity: requestedItem.quantity,
+              };
+            }),
+          },
+        },
+        include: {
+          items: true,
+        },
+      });
+
+      return createdOrder;
+    });
+  }
+}
