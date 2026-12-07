@@ -6,8 +6,6 @@ import {
   logPriceIncrease,
 } from "../logs/publicLog.service.js";
 import { computeNextPrice } from "../products/products.service.js";
-import { stripeRouter } from "./stripe.routes.js";
-import { finalize } from "zod/v4/core";
 
 let cachedStripeClient: Stripe | null = null;
 
@@ -222,7 +220,7 @@ export async function createCheckoutSessionForOrder(
     cancel_url: `${frontendUrl}/checkout/cancel?order_id=${order.id}`,
   });
 
-  if (!sessionStorage.url) {
+  if (!session.url) {
     throw new StripeServiceError(
       "Stripe n'a pas renvoyé d'URL de paiement",
       502,
@@ -303,7 +301,7 @@ export async function createCheckoutFromCart(params: {
 
     if (product.stockQuantity < quantity) {
       throw new StripeServiceError(
-        `Stock insuffisant pour "${product.name}" (disponible : $${product.stockQuantity}, demandé : ${quantity}).`,
+        `Stock insuffisant pour "${product.name}" (disponible : ${product.stockQuantity}, demandé : ${quantity}).`,
         409,
       );
     }
@@ -512,7 +510,7 @@ export async function cancelPendingOrder(params: {
   });
 
   if (!order) {
-    throw new StripeServiceError("Commande introuvable.", 400);
+    throw new StripeServiceError("Commande introuvable.", 404);
   }
 
   if (
@@ -572,23 +570,7 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
       if (orderId) {
-        const paidOrder = await prisma.order.update({
-          where: { id: orderId },
-          data: { status: "PAID" },
-          include: {
-            items: true,
-            user: { select: { firstName: true, lastName: true } },
-          },
-        });
-
-        for (const item of paidOrder.items) {
-          void logProductPurchase({
-            firstName: paidOrder.user.firstName,
-            lastName: paidOrder.user.lastName,
-            productName: item.productName,
-            quantity: item.quantity,
-          });
-        }
+        await finalizePaidOrder(orderId);
       }
       break;
     }
@@ -597,8 +579,8 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
       if (orderId) {
-        await prisma.order.update({
-          where: { id: orderId },
+        await prisma.order.updateMany({
+          where: { id: orderId, status: "PENDING" },
           data: { status: "CANCELLED" },
         });
       }
@@ -609,13 +591,14 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const intent = event.data.object as Stripe.PaymentIntent;
       const orderId = intent.metadata?.orderId;
       if (orderId) {
-        await prisma.order.update({
-          where: { id: orderId },
+        await prisma.order.updateMany({
+          where: { id: orderId, status: "PENDING" },
           data: { status: "PAYMENT_FAILED" },
         });
       }
       break;
     }
+
     default:
       break;
   }
