@@ -1,122 +1,30 @@
 [
   {
-<<<<<<< HEAD
-    "date": "2026-12-07T13:47:16.418Z",
-    "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/admin/logger-dev",
-    "message": "Unauthorized"
-  },
-  {
-    "date": "2026-12-07T13:47:18.412Z",
-    "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/admin/logger-dev",
-    "message": "Unauthorized"
-  },
-  {
-    "date": "2026-12-07T13:47:19.982Z",
-    "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/admin/logger-dev",
-    "message": "Unauthorized"
-  },
-  {
-    "date": "2026-12-07T14:02:15.430Z",
+    "date": "2026-12-07T15:52:10.182Z",
     "statusCode": 404,
     "method": "GET",
     "path": "/api/v1/user-requests",
     "message": "Not Found"
   },
   {
-    "date": "2026-12-07T14:03:02.240Z",
+    "date": "2026-12-07T15:52:10.275Z",
     "statusCode": 404,
     "method": "GET",
     "path": "/api/v1/user-requests",
     "message": "Not Found"
   },
   {
-    "date": "2026-12-07T14:03:19.083Z",
+    "date": "2026-12-07T15:53:35.665Z",
     "statusCode": 404,
     "method": "GET",
     "path": "/api/v1/user-requests",
     "message": "Not Found"
   },
   {
-    "date": "2026-12-07T14:05:47.533Z",
+    "date": "2026-12-07T15:53:35.672Z",
     "statusCode": 404,
     "method": "GET",
     "path": "/api/v1/user-requests",
     "message": "Not Found"
-  },
-  {
-    "date": "2026-12-07T14:06:23.959Z",
-    "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/me",
-    "message": "Unauthorized"
-  },
-  {
-    "date": "2026-12-07T15:10:48.949Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
-  },
-  {
-    "date": "2026-12-07T15:10:48.991Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
-  },
-  {
-    "date": "2026-12-07T15:11:05.238Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
-  },
-  {
-    "date": "2026-12-07T15:11:05.246Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
-  },
-  {
-    "date": "2026-12-07T15:16:18.914Z",
-    "statusCode": 500,
-    "method": "GET",
-    "path": "/api/v1/products/2",
-    "message": "Internal Server Error"
-  },
-  {
-    "date": "2026-12-07T15:16:18.950Z",
-    "statusCode": 500,
-    "method": "GET",
-    "path": "/api/v1/products/2",
-    "message": "Internal Server Error"
-=======
-    "date": "2026-12-07T13:50:50.585Z",
-    "statusCode": 403,
-    "method": "POST",
-    "path": "/api/v1/auth/login",
-    "message": "Forbidden"
-  },
-  {
-    "date": "2026-12-07T13:55:35.261Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
-  },
-  {
-    "date": "2026-12-07T14:01:05.606Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
->>>>>>> 22ef79355211216febed2745e967a80e383d1cd4
   }
 ]

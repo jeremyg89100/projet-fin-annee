@@ -96,19 +96,13 @@ export function AdminDashboardPage() {
             Voir la liste des commandes disponibles
           </Link>
         </section>
-        <section className="panneau panneau--clair admin__bloc admin__bloc--clair" aria-labelledby="admin-requests-title">
-          <h2 id="admin-requests-title" className="admin__titre">
-            Réclamation
-          </h2>
-          <p className="admin__texte">Demandes envoyées depuis la page Contact.</p>
-          <Link to={PATHS.adminRequests} className="admin__lien">
-            Voir les réclamations
-          </Link>
-        </section>
 
-        <section className="panneau admin__bloc" aria-labelledby="admin-logger-title">
-          <h2 id="admin-logger-title" className="admin__titre">
-            Logger
+        <section
+          className="panneau admin__bloc admin__bloc--requêtes"
+          aria-labelledby="admin-requests-title"
+        >
+          <h2 id="admin-requests-title" className="admin__titre">
+            Réclamations
           </h2>
 
           <p>
