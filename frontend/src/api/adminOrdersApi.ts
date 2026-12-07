@@ -1,20 +1,10 @@
 import { apiRequest } from './client';
-import type { AdminOrder, AdminOrdersResponse } from '../types/admin';
-
-interface ApiAdminOrder {
-  orderId: string;
-  order: string;
-  client?: string;
-  prix: number | string;
-}
-
-interface ApiAdminOrdersResponse {
-  data: ApiAdminOrder[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPage: number;
-}
+import type {
+  AdminOrder,
+  AdminOrdersResponse,
+  ApiAdminOrder,
+  ApiAdminOrdersResponse,
+} from '../types/admin';
 
 function toAdminOrder(item: ApiAdminOrder): AdminOrder {
   return {
