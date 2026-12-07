@@ -1,6 +1,8 @@
 import { Prisma } from "../generated/prisma/client.js";
 import { UserRole } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 export async function getUsers(page: number, limit: number) {
     const [users, total] = await Promise.all([
@@ -117,4 +119,61 @@ export async function postProduct(data: Prisma.ProductCreateInput) {
             currentPrice: true,
         },
     });
+}
+
+export interface DevLogEntry {
+  date: string;
+  statusCode: number;
+  method: string;
+  path: string;
+  message: string;
+  stack?: string;
+}
+
+const MAX_DEV_LOGS = 1000;
+const LOG_FILE_PATH = path.resolve(process.cwd(), "log-dev.json");
+
+let writeQueue: Promise<void> = Promise.resolve();
+
+async function readRawLogs(): Promise<DevLogEntry[]> {
+    try {
+        const content = await fs.readFile(LOG_FILE_PATH, "utf-8");
+        const parsed: unknown = JSON.parse(content);
+        return Array.isArray(parsed) ? (parsed as DevLogEntry[]) : [];
+    } catch {
+        await fs.writeFile(LOG_FILE_PATH, "[]", "utf-8");
+        return [];
+    }
+}
+
+export async function getDevLogs(): Promise<DevLogEntry[]> {
+    const logs = await readRawLogs();
+    return [...logs].reverse();
+}
+
+export function addDevLog(
+    params: Omit<DevLogEntry, "date">,
+): Promise<void> {
+    const entry: DevLogEntry = {
+        date: new Date().toISOString(),
+        ...params,
+    };
+
+    writeQueue = writeQueue
+        .then(async () => {
+        const logs = await readRawLogs();
+
+        while (logs.length >= MAX_DEV_LOGS) {
+            logs.shift();
+        }
+        logs.push(entry);
+        await fs.writeFile(LOG_FILE_PATH, JSON.stringify(logs, null, 2), "utf-8");
+        })
+        .catch((err) => {
+        console.error(
+            "[Dev-Log] Erreur d'écriture dans logger-dev.json :",
+            err,
+        );
+        });
+    return writeQueue;
 }
