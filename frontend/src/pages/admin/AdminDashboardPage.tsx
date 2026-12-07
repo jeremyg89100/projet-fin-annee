@@ -1,0 +1,82 @@
+import { Link } from 'react-router-dom';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { PATHS } from '../../routes/paths';
+import '../../styles/pages/admin-dashboard.css';
+
+// Données de démonstration en attendant les routes admin du backend.
+const LATEST_USER_IDS = [1, 93];
+const LATEST_PRODUCTS = [
+  { id: 1, name: 'Nom' },
+  { id: 2, name: 'Nom' },
+];
+const LATEST_ORDER_IDS = [93, 94];
+
+export function AdminDashboardPage() {
+  return (
+    <main className="contenu-page">
+      <PageHeader eyebrow="Le dernier refuge" title="Administrateur" withGear />
+
+      <div className="contenu admin">
+        <section className="panneau admin__bloc" aria-labelledby="admin-users-title">
+          <h2 id="admin-users-title" className="admin__titre">
+            Nouveaux utilisateurs
+          </h2>
+          <ul className="admin__liste">
+            {LATEST_USER_IDS.map((id) => (
+              <li key={id}>
+                <Link to={PATHS.adminUsers} className="admin__etiquette admin__etiquette--bordee">
+                  Utilisateur #{id}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to={PATHS.adminUsers} className="admin__lien">
+            Voir la liste des utilisateurs
+          </Link>
+        </section>
+
+        <section className="panneau panneau--clair admin__bloc admin__bloc--clair" aria-labelledby="admin-products-title">
+          <h2 id="admin-products-title" className="admin__titre">
+            Nouveaux Produits
+          </h2>
+          <ul className="admin__liste">
+            {LATEST_PRODUCTS.map((product) => (
+              <li key={product.id}>
+                <Link to={PATHS.products} className="admin__mini-produit">
+                  <span className="admin__mini-image" />
+                  {product.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="admin__liens">
+            <Link to={PATHS.products} className="admin__lien">
+              Voir la liste des produits
+            </Link>
+            <Link to={PATHS.adminAddProduct} className="admin__lien">
+              + Ajouter un produit
+            </Link>
+          </div>
+        </section>
+
+        <section className="panneau admin__bloc" aria-labelledby="admin-orders-title">
+          <h2 id="admin-orders-title" className="admin__titre">
+            Nouvelles commandes
+          </h2>
+          <ul className="admin__liste">
+            {LATEST_ORDER_IDS.map((id) => (
+              <li key={id}>
+                <Link to={PATHS.adminOrders} className="admin__etiquette">
+                  Commande #{id}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to={PATHS.adminOrders} className="admin__lien">
+            Voir la liste des commandes disponibles
+          </Link>
+        </section>
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,1160 @@
+/* ==========================================================================
+   FrontAuthTest — Thème Steampunk Post-Apocalyptique ("La Colonie")
+   Approche Mobile-First + CSS3 natif + Accessibilité (A11Y contrastes élevés)
+   ========================================================================== */
+
+:root {
+  --colony-bg: #101314;
+  --colony-surface: #15191b;
+  --colony-surface-elevated: #1c2225;
+  --colony-copper: #c88956;
+  --colony-copper-light: #e4aa7a;
+  --colony-copper-dark: #8c5a32;
+  --colony-cream: #f4eee4;
+  --colony-ink-dark: #161311;
+  --colony-text: #f5efe6;
+  --colony-text-muted: #c7bdb0;
+  --colony-error: #ff7a70;
+  --colony-error-bg: rgba(255, 95, 86, 0.14);
+  --colony-success: #8ce0a8;
+  --colony-success-bg: rgba(102, 204, 138, 0.14);
+  --colony-focus: #ffd6a5;
+  --colony-font-mono: 'Courier New', Courier, 'Lucida Console', monospace;
+}
+
+/* Supprime la bordure blanche par défaut du navigateur */
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--colony-bg);
+}
+
+.colony-auth-page *,
+.colony-auth-page *::before,
+.colony-auth-page *::after {
+  box-sizing: border-box;
+}
+
+/* Conteneur global pleine hauteur avec texture industrielle légère */
+.colony-auth-page {
+  min-height: 100dvh;
+  width: 100%;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(200, 137, 86, 0.12), transparent 38%),
+    radial-gradient(circle at 12% 80%, rgba(200, 137, 86, 0.08), transparent 42%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 40px
+    ),
+    linear-gradient(180deg, #0d1011 0%, var(--colony-bg) 35%, #0b0e0f 100%);
+  color: var(--colony-text);
+  font-family: var(--colony-font-mono);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+/* Enveloppe centrée Mobile-First généreuse */
+.colony-auth-shell {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.75rem;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==================== HEADER ==================== */
+.colony-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  position: relative;
+}
+
+.colony-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-decoration: none;
+  color: var(--colony-text);
+}
+
+.colony-brand-link__text {
+  display: none;
+  flex-direction: column;
+}
+
+.colony-brand-link__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.colony-brand-link__sub {
+  font-size: 0.8rem;
+  color: var(--colony-copper-light);
+}
+
+.colony-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--colony-copper);
+  background: radial-gradient(circle at 30% 30%, #242b2d, var(--colony-surface));
+  box-shadow:
+    inset 0 0 10px rgba(200, 137, 86, 0.28),
+    0 0 0 1px rgba(228, 170, 122, 0.22);
+  color: var(--colony-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.colony-brand-link:hover .colony-logo {
+  border-color: var(--colony-copper-light);
+  transform: scale(1.04);
+}
+
+.colony-logo--small {
+  width: 3.1rem;
+  height: 3.1rem;
+  font-size: 0.85rem;
+}
+
+.colony-menu {
+  position: relative;
+}
+
+.colony-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid var(--colony-copper-dark);
+  background: linear-gradient(180deg, #1d2326 0%, #14181a 100%);
+  color: var(--colony-text);
+  font-family: var(--colony-font-mono);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.colony-menu__trigger:hover {
+  border-color: var(--colony-copper-light);
+}
+
+.colony-menu__chevron {
+  color: var(--colony-copper-light);
+  transition: transform 0.2s ease;
+}
+
+.colony-menu__chevron--open {
+  transform: rotate(180deg);
+}
+
+.colony-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  right: 0;
+  min-width: 14.5rem;
+  background: var(--colony-surface-elevated);
+  border: 1.5px solid var(--colony-copper);
+  border-radius: 0.6rem;
+  padding: 0.45rem;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  z-index: 30;
+}
+
+.colony-menu__item {
+  color: var(--colony-text);
+  text-decoration: none;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.4rem;
+  font-size: 0.95rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.colony-menu__item:hover,
+.colony-menu__item:focus-visible {
+  background: rgba(200, 137, 86, 0.2);
+  color: var(--colony-copper-light);
+}
+
+/* Ligne séparatrice cuivre brossé */
+.colony-divider {
+  border: 0;
+  height: 1.5px;
+  margin: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(200, 137, 86, 0.2) 0%,
+    var(--colony-copper) 50%,
+    rgba(200, 137, 86, 0.2) 100%
+  );
+}
+
+/* ==================== MAIN & HERO ==================== */
+.colony-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem 0 3rem;
+}
+
+.colony-hero {
+  position: relative;
+  padding-right: 5rem;
+}
+
+.colony-hero__content {
+  position: relative;
+  z-index: 2;
+}
+
+.colony-hero__eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 0.88rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--colony-copper-light);
+  font-weight: 700;
+}
+
+.colony-hero__title {
+  margin: 0 0 1rem;
+  font-size: clamp(2.35rem, 7vw, 4rem);
+  line-height: 1.08;
+  font-weight: 700;
+  color: var(--colony-text);
+  letter-spacing: -0.02em;
+}
+
+.colony-hero__subtitle {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--colony-text-muted);
+  max-width: 38ch;
+}
+
+/* Engrenages décoratifs */
+.colony-hero__gears {
+  position: absolute;
+  top: 0.25rem;
+  right: -2.2rem;
+  width: 8.75rem;
+  height: 8.75rem;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.65;
+}
+
+.colony-hero__gear--main {
+  width: 100%;
+  height: 100%;
+  color: var(--colony-copper);
+}
+
+.colony-hero__gear--small {
+  display: none;
+  color: var(--colony-copper-dark);
+}
+
+.colony-form-column {
+  width: 100%;
+}
+
+/* ==================== CARTE CUIVRE + RIVETS ==================== */
+.auth-card {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(28, 34, 37, 0.86) 0%, rgba(18, 22, 24, 0.96) 100%);
+  border: 2px solid var(--colony-copper);
+  border-radius: 0.85rem;
+  padding: 2rem 1.4rem 1.85rem;
+  box-shadow:
+    inset 0 1px 0 rgba(228, 170, 122, 0.3),
+    inset 0 -1px 0 rgba(140, 90, 50, 0.4),
+    0 20px 48px rgba(0, 0, 0, 0.55);
+}
+
+.auth-card__rivet {
+  position: absolute;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--colony-copper-light), var(--colony-copper-dark));
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+}
+
+.auth-card__rivet--tl {
+  top: 0.75rem;
+  left: 0.75rem;
+}
+
+.auth-card__rivet--tr {
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.auth-card__rivet--bl {
+  bottom: 0.75rem;
+  left: 0.75rem;
+}
+
+.auth-card__rivet--br {
+  bottom: 0.75rem;
+  right: 0.75rem;
+}
+
+.auth-card__header {
+  margin-bottom: 1.65rem;
+}
+
+.auth-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.auth-card__line {
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--colony-copper), transparent);
+}
+
+.auth-card__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--colony-text);
+  white-space: nowrap;
+}
+
+/* ==================== FORMULAIRE ==================== */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* Nom & Prénom côte à côte dès mobile */
+.auth-form__row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+@media (min-width: 420px) {
+  .auth-form__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.auth-field__label {
+  font-size: 0.85rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--colony-copper-light);
+  font-weight: 700;
+}
+
+.auth-field__input {
+  width: 100%;
+  min-height: 3.3rem;
+  padding: 0.8rem 1.05rem;
+  border-radius: 0.6rem;
+  border: 2px solid var(--colony-copper-dark);
+  background-color: var(--colony-cream);
+  color: var(--colony-ink-dark);
+  font-family: var(--colony-font-mono);
+  font-size: 1.05rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-field__input--with-toggle {
+  padding-right: 3.25rem;
+}
+
+.auth-field__input::placeholder {
+  color: #7c6757;
+  opacity: 0.85;
+}
+
+.auth-field__input:hover:not(:disabled) {
+  border-color: var(--colony-copper-light);
+}
+
+.auth-field__input--error {
+  border-color: var(--colony-error);
+  box-shadow: 0 0 0 3px rgba(255, 122, 112, 0.25);
+}
+
+.auth-field__input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Conteneur mot de passe + bouton œil */
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: none;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: #5d4532;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-password-toggle:hover:not(:disabled) {
+  background-color: rgba(140, 90, 50, 0.16);
+  color: var(--colony-ink-dark);
+}
+
+.auth-password-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.auth-field__error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--colony-error);
+  font-weight: 700;
+}
+
+/* Case à cocher Politique de confidentialité */
+.auth-policy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.auth-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.auth-checkbox__input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: 0.12rem;
+  flex-shrink: 0;
+  border-radius: 0.3rem;
+  border: 2px solid var(--colony-copper);
+  background-color: #141819;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-checkbox__input::before {
+  content: '';
+  width: 0.65rem;
+  height: 0.65rem;
+  transform: scale(0);
+  transition: transform 0.12s ease-in-out;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  background-color: #14110f;
+}
+
+.auth-checkbox__input:checked {
+  background-color: var(--colony-copper-light);
+  border-color: var(--colony-copper-light);
+}
+
+.auth-checkbox__input:checked::before {
+  transform: scale(1);
+}
+
+.auth-checkbox__text {
+  font-size: 0.9rem;
+  color: var(--colony-text-muted);
+  line-height: 1.45;
+}
+
+/* Messages d'état globaux */
+.auth-feedback {
+  padding: 0.9rem 1.05rem;
+  border-radius: 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.auth-feedback--error {
+  background: var(--colony-error-bg);
+  border: 1.5px solid var(--colony-error);
+  color: #ffc5c0;
+}
+
+.auth-feedback--success {
+  background: var(--colony-success-bg);
+  border: 1.5px solid var(--colony-success);
+  color: #cef5dc;
+}
+
+/* Bouton Créer mon compte (cuivre brossé, désactivé tant que politique non cochée) */
+.auth-submit {
+  margin-top: 0.35rem;
+  width: 100%;
+  min-height: 3.55rem;
+  padding: 0.95rem 1.5rem;
+  border-radius: 0.65rem;
+  border: 2px solid var(--colony-copper-light);
+  background: linear-gradient(180deg, #ebb182 0%, #c98856 100%);
+  color: #14110f;
+  font-family: var(--colony-font-mono);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(200, 137, 86, 0.28);
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.auth-submit:hover:not(:disabled) {
+  filter: brightness(1.07);
+  box-shadow: 0 8px 26px rgba(200, 137, 86, 0.4);
+}
+
+.auth-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.auth-submit:disabled {
+  background: linear-gradient(180deg, #4b3d33 0%, #372d26 100%);
+  border-color: #6b5546;
+  color: #a8998c;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+
+.auth-submit__loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.auth-submit__gear {
+  width: 1.4rem;
+  height: 1.4rem;
+  color: currentColor;
+}
+
+.auth-card__divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(200, 137, 86, 0.35), transparent);
+  margin: 0.25rem 0;
+}
+
+/* Lien bas de carte */
+.auth-card__footer-text {
+  margin: 0;
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--colony-text-muted);
+}
+
+.auth-card__link {
+  color: var(--colony-copper-light);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.auth-card__link:hover {
+  color: var(--colony-focus);
+}
+
+/* ==================== FOOTER ==================== */
+.colony-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.colony-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  padding-top: 0.35rem;
+}
+
+.colony-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.colony-footer__name {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--colony-text);
+}
+
+.colony-footer__tagline {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--colony-text-muted);
+}
+
+.colony-footer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.colony-footer__link {
+  color: var(--colony-copper-light);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.colony-footer__link:hover {
+  text-decoration: underline;
+  color: var(--colony-focus);
+}
+
+/* ==================== ACCESSIBILITÉ CLAVIER (A11Y) ==================== */
+.colony-auth-page a:focus-visible,
+.colony-auth-page button:focus-visible,
+.colony-auth-page input:focus-visible {
+  outline: 3px solid var(--colony-focus);
+  outline-offset: 3px;
+}
+
+/* ==================== ANIMATION ROUAGES ==================== */
+@keyframes steampunk-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.steampunk-gear--spinning {
+  animation: steampunk-spin 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steampunk-gear--spinning {
+    animation: none;
+  }
+  .colony-auth-page * {
+    transition: none !important;
+  }
+}
+
+/* ==================== RESPONSIVE TABLETTE (768px+) ==================== */
+@media (min-width: 768px) {
+  .colony-auth-shell {
+    max-width: 52rem;
+    padding: 2rem 2.5rem 3rem;
+  }
+
+  .colony-brand-link__text {
+    display: flex;
+  }
+
+  .colony-main {
+    padding: 3rem 0 3.5rem;
+    gap: 2.5rem;
+  }
+
+  .colony-hero__gears {
+    right: -0.5rem;
+    width: 10.5rem;
+    height: 10.5rem;
+    opacity: 0.7;
+  }
+
+  .auth-card {
+    padding: 2.75rem 2.75rem 2.4rem;
+  }
+
+  .colony-footer__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .colony-footer__links {
+    flex-direction: row;
+    gap: 2rem;
+    align-items: center;
+  }
+}
+
+/* ==================== RESPONSIVE DESKTOP (1024px+) ==================== */
+@media (min-width: 1024px) {
+  .colony-auth-shell {
+    max-width: 82rem;
+    padding: 2.25rem 3.5rem 3rem;
+  }
+
+  /* Sur grand écran : Hero généreux à gauche + Grande carte formulaire à droite */
+  .colony-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 4.5rem;
+    padding: 3rem 0 3.5rem;
+  }
+
+  .colony-hero {
+    padding-right: 1rem;
+  }
+
+  .colony-hero__subtitle {
+    font-size: 1.15rem;
+    max-width: 42ch;
+  }
+
+  /* Engrenages imbriqués en dessous du texte du Hero sur desktop */
+  .colony-hero__gears {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-top: 2.25rem;
+    width: 11.5rem;
+    height: 11.5rem;
+    opacity: 0.75;
+  }
+
+  .colony-hero__gear--small {
+    display: block;
+    position: absolute;
+    bottom: -1rem;
+    right: -3.25rem;
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .auth-card {
+    padding: 2.85rem 2.85rem 2.5rem;
+  }
+
+  .auth-card__title {
+    font-size: 1.5rem;
+  }
+}
+
+/* ==================== SPÉCIFIQUE PAGE CONNEXION ==================== */
+.colony-hero--login {
+  padding-right: 0;
+}
+
+.colony-manometer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1.85rem auto 0.25rem;
+  width: fit-content;
+}
+
+.colony-manometer__dial {
+  position: relative;
+  width: 11rem;
+  height: 11rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.colony-manometer__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+}
+
+.colony-manometer__label {
+  position: absolute;
+  bottom: 24%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--colony-text-muted);
+  pointer-events: none;
+}
+
+.colony-manometer__gear-left {
+  width: 3.75rem;
+  height: 3.75rem;
+  margin-right: -0.95rem;
+  margin-top: -3.2rem;
+  z-index: 1;
+}
+
+.colony-manometer__gear-right {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-left: -1rem;
+  margin-top: 3.25rem;
+  z-index: 1;
+}
+
+/* Empilement carte Connexion + encart pointillé */
+.auth-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+  width: 100%;
+}
+
+/* Ligne Se souvenir de moi + Mot de passe oublié ? */
+.auth-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 0.1rem;
+}
+
+.auth-checkbox--compact {
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.auth-checkbox--compact .auth-checkbox__input {
+  margin-top: 0;
+}
+
+.auth-forgot-link {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--colony-copper-light);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.auth-forgot-link:hover {
+  color: var(--colony-focus);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Encart pointillé bas de colonne (fidèle à la maquette) */
+.auth-switch-box {
+  border: 1.5px dashed var(--colony-copper-dark);
+  border-radius: 0.75rem;
+  background: rgba(21, 25, 27, 0.7);
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.auth-switch-box__text {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--colony-text);
+}
+
+.auth-secondary-btn {
+  min-width: 13.5rem;
+  min-height: 3.05rem;
+  padding: 0.75rem 1.65rem;
+  border-radius: 0.55rem;
+  border: 1.5px solid var(--colony-copper);
+  background: linear-gradient(180deg, rgba(28, 34, 37, 0.9) 0%, rgba(18, 22, 24, 0.95) 100%);
+  color: var(--colony-copper-light);
+  font-family: var(--colony-font-mono);
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.auth-secondary-btn:hover {
+  border-color: var(--colony-copper-light);
+  background: rgba(200, 137, 86, 0.16);
+  color: var(--colony-focus);
+}
+
+@media (min-width: 1024px) {
+  .colony-manometer {
+    margin: 2.5rem 0 0;
+    justify-content: flex-start;
+  }
+
+  .colony-manometer__dial {
+    width: 13rem;
+    height: 13rem;
+  }
+
+  .colony-manometer__label {
+    font-size: 0.82rem;
+  }
+
+  .colony-manometer__gear-left {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-top: -3.8rem;
+  }
+
+  .colony-manometer__gear-right {
+    width: 5.25rem;
+    height: 5.25rem;
+    margin-top: 3.9rem;
+  }
+}
+
+/* ==================== TRANSITION & ÉCRAN DE CHARGEMENT ROUAGES ==================== */
+@keyframes steampunk-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes gear-overlay-fade {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes gear-bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes colony-page-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.colony-page-enter {
+  animation: colony-page-reveal 0.28s ease-out both;
+}
+
+.gear-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at center, rgba(200, 137, 86, 0.16) 0%, rgba(16, 19, 20, 0.94) 55%),
+    rgba(11, 14, 15, 0.96);
+  backdrop-filter: blur(6px);
+  animation: gear-overlay-fade 0.48s ease-in-out forwards;
+}
+
+.gear-transition-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.15rem;
+  font-family: var(--colony-font-mono);
+}
+
+.gear-cluster {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 11.5rem;
+  height: 7.5rem;
+}
+
+.gear-cluster__item {
+  display: block;
+  filter: drop-shadow(0 0 14px rgba(200, 137, 86, 0.28));
+}
+
+.gear-cluster__item--main {
+  width: 6.25rem;
+  height: 6.25rem;
+  z-index: 2;
+}
+
+.gear-cluster__item--left {
+  width: 3.1rem;
+  height: 3.1rem;
+  margin-right: -0.65rem;
+  margin-top: -2.4rem;
+  z-index: 1;
+}
+
+.gear-cluster__item--right {
+  width: 3.8rem;
+  height: 3.8rem;
+  margin-left: -0.75rem;
+  margin-top: 2.35rem;
+  z-index: 1;
+}
+
+.steampunk-gear--spin-fast {
+  animation: steampunk-spin 1.1s linear infinite;
+}
+
+.steampunk-gear--spin-reverse {
+  animation: steampunk-spin-reverse 0.78s linear infinite;
+}
+
+.gear-transition-label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--colony-copper-light);
+  text-align: center;
+}
+
+.gear-transition-bar {
+  width: 11rem;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(200, 137, 86, 0.2);
+  overflow: hidden;
+  border: 1px solid rgba(200, 137, 86, 0.35);
+}
+
+.gear-transition-bar__fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--colony-copper-dark), var(--colony-copper-light));
+  animation: gear-bar-fill 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .colony-page-enter,
+  .gear-transition-overlay,
+  .steampunk-gear--spin-fast,
+  .steampunk-gear--spin-reverse,
+  .gear-transition-bar__fill {
+    animation: none;
+  }
+}
+
+/* ---------- Validation et erreurs des formulaires ---------- */
+.auth-field__error {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #e07a5f;
+}
+
+.auth-field__input[aria-invalid="true"] {
+  border-color: #b5532f;
+  box-shadow: 0 0 0 1px #b5532f;
+}
+
+.auth-server-error {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #b5532f;
+  border-radius: 10px;
+  background: rgba(181, 83, 47, 0.12);
+  color: #f2b8a8;
+  font-size: 14px;
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+/* Liens qui reprennent le style du bouton cuivre (ex. « Se connecter » après une réinitialisation) */
+a.auth-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+}

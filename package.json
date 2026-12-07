@@ -28,7 +28,8 @@
     "@swc/core@1.16.22": true,
     "@parcel/watcher@2.6.0": true,
     "argon2@0.45.2": true,
-    "jsonwebtoken@9.0.3": true
+    "jsonwebtoken@9.0.3": true,
+    "msgpackr-extract@3.0.7": true
   },
   "engines": {
     "node": ">=24 <25",

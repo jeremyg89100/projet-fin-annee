@@ -1,10 +1,11 @@
 import { Router } from "express";
 import { requireAdmin } from "../middlewares/admin.middleware.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { listProducts, listUsers, listOrders, changeRole, addProducts } from "./admin.controller.js";
 
 const router = Router();
 
-router.use(requireAdmin)
+router.use(authMiddleware, requireAdmin)
 
 router.get('/users', listUsers);
 
