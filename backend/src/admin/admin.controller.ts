@@ -1,4 +1,4 @@
-import { Response, Request } from "express";
+import { Response, Request, NextFunction } from "express";
 import { UserRole } from "../generated/prisma/enums.js";
 import * as adminService from "./admin.service.js"
 
@@ -97,4 +97,17 @@ export async function addProducts(req: Request, res: Response) {
         console.error(err);
         res.status(500).json({ error: "Erreur interne"});
     }
+}
+
+export async function listLogger(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const logs = await adminService.getDevLogs();
+    return res.status(200).json({ logs });
+  } catch (error) {
+    return next(error);
+  }
 }

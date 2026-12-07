@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { calculateCartTotals, getCartItems, removeCartItem, updateCartItemQuantity } from '../api/cartApi';
+import { getCartItems, removeCartItem, updateCartItemQuantity } from '../services/cartService';
 import { PageHeader } from '../components/ui/PageHeader';
 import { QuantityPicker } from '../components/ui/QuantityPicker';
 import { useAsyncData } from '../hooks/useAsyncData';
@@ -16,9 +16,8 @@ interface CartState {
 }
 
 /** Récupère les totaux calculés par le serveur (TVA, réduction) pour une liste d'articles. */
-async function withTotals(items: CartItem[], promoCode?: string): Promise<CartState> {
-  const totals = items.length > 0 ? await calculateCartTotals(items, promoCode) : null;
-  return { items, totals };
+async function withTotals(items: CartItem[]): Promise<CartState> {
+  return { items, totals: null };
 }
 
 export function CartPage() {
@@ -53,13 +52,22 @@ export function CartPage() {
 
   const changeQuantity = (productId: string, quantity: number) => {
     if (!Number.isInteger(quantity) || quantity < 1) return;
-    void runCartAction(async () => withTotals(await updateCartItemQuantity(productId, quantity), promoCode.trim()));
+
+    void runCartAction(async () => {
+      await updateCartItemQuantity(productId, quantity);
+      return withTotals(await getCartItems());
+    });
   };
 
   const removeItem = (productId: string) =>
-    runCartAction(async () => withTotals(await removeCartItem(productId), promoCode.trim()));
+    runCartAction(async () => {
+      await removeCartItem(productId);
+      return withTotals(await getCartItems());
+    });
 
-  const applyPromoCode = () => runCartAction(() => withTotals(items, promoCode.trim()), 'Code promo vérifié.');
+  const applyPromoCode = () => {
+  setMessage('La vérification des codes promo sera disponible lors de la commande.');
+};
 
   const displayedError = error ?? loadError;
 
