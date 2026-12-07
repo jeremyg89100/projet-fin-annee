@@ -95,9 +95,10 @@ model UserRequest {
   subject   String   @db.VarChar(200)
   message   String   @db.Text
   createdAt DateTime @default(now()) @db.Timestamptz(6) @map("created_at")
+  deletedAt       DateTime? @db.Timestamptz(6)
 
   @@map("userRequest")
-  @@index([createdAt])
+  @@index([deletedAt, createdAt])
 }
 
 model Product {
