@@ -1,0 +1,270 @@
+/* Jauge de toxicité : tube de verre vertical, collé au bord gauche de la page. */
+
+.page.page--avec-jauge {
+  flex-direction: row;
+  align-items: flex-start;
+  /* « clip » et non « hidden » : sinon la jauge ne reste pas collée en haut au défilement. */
+  overflow: clip;
+}
+
+.page__colonne {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.jauge {
+  --jauge-largeur: 30px;
+  /* Hauteur totale (valve, tube et plaque compris). */
+  --jauge-hauteur: min(64vh, 520px);
+  /* Écart à garder en haut pour centrer la jauge dans l'écran. */
+  --jauge-centrage: calc((100vh - var(--jauge-hauteur)) / 2);
+  position: sticky;
+  top: var(--jauge-centrage);
+  z-index: 5;
+  flex-shrink: 0;
+  height: var(--jauge-hauteur);
+  margin: var(--jauge-centrage) 0 18px 16px;
+  padding-top: 14px; /* place pour la valve qui dépasse au-dessus du tube */
+  box-sizing: border-box;
+}
+
+.jauge__corps {
+  --liquide-haut: #d8743f;
+  --liquide-bas: #8f3a1f;
+  --lueur: rgba(181, 83, 47, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+.jauge__corps--calme {
+  --liquide-haut: #8cc5a8;
+  --liquide-bas: #3f7a60;
+  --lueur: rgba(111, 165, 140, 0.4);
+}
+.jauge__corps--inconnue {
+  --liquide-haut: var(--gris-ligne);
+  --liquide-bas: var(--gris-ligne);
+  --lueur: transparent;
+}
+.jauge__corps--critique {
+  --liquide-haut: #f0603a;
+  --liquide-bas: #8a1f12;
+  --lueur: rgba(224, 72, 40, 0.6);
+}
+
+/* Bouchons en cuivre */
+.jauge__bouchon {
+  position: relative;
+  z-index: 2;
+  width: calc(var(--jauge-largeur) + 10px);
+  height: 14px;
+  border: 1px solid #6b4226;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6b4226 0%, var(--cuivre-clair) 35%, var(--cuivre) 60%, #6b4226 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+.jauge__bouchon::before,
+.jauge__bouchon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--creme), var(--brun));
+  transform: translateY(-50%);
+}
+.jauge__bouchon::before { left: 4px; }
+.jauge__bouchon::after { right: 4px; }
+.jauge__bouchon--haut { margin-bottom: -3px; }
+.jauge__bouchon--bas { margin-top: -3px; }
+
+.jauge__valve {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 8px;
+  height: 10px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #6b4226, var(--cuivre-clair), #6b4226);
+  transform: translateX(-50%);
+}
+.jauge__valve::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cuivre);
+  transform: translateX(-50%);
+}
+
+/* Tube de verre */
+.jauge__tube {
+  position: relative;
+  flex: 1;
+  width: var(--jauge-largeur);
+  overflow: hidden;
+  border: 2px solid rgba(218, 160, 120, 0.55);
+  border-radius: 0 0 calc(var(--jauge-largeur) / 2) calc(var(--jauge-largeur) / 2);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.04) 45%, rgba(0, 0, 0, 0.5)),
+    #1a1f1d;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8), 0 0 18px var(--lueur);
+  transition: box-shadow 0.6s;
+}
+
+.jauge__graduations {
+  position: absolute;
+  inset: 4% 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.jauge__graduations li {
+  width: 40%;
+  height: 1px;
+  background: rgba(243, 235, 221, 0.45);
+}
+.jauge__graduations li:nth-child(even) { width: 25%; }
+
+.jauge__liquide {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--niveau);
+  background: linear-gradient(180deg, var(--liquide-haut) 0%, var(--liquide-bas) 100%);
+  box-shadow: inset 0 6px 8px rgba(255, 255, 255, 0.15);
+  transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Surface du liquide, légèrement ondulée */
+.jauge__liquide::before {
+  content: '';
+  position: absolute;
+  left: -25%;
+  top: -5px;
+  width: 150%;
+  height: 10px;
+  border-radius: 45%;
+  background: var(--liquide-haut);
+  animation: jauge-vague 3.5s ease-in-out infinite;
+}
+
+.jauge__bulle {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 240, 225, 0.55);
+  animation: jauge-bulle 4s ease-in infinite;
+}
+.jauge__bulle:nth-child(1) { left: 25%; animation-delay: 0s; }
+.jauge__bulle:nth-child(2) { left: 60%; width: 3px; height: 3px; animation-delay: 1.3s; }
+.jauge__bulle:nth-child(3) { left: 40%; width: 5px; height: 5px; animation-delay: 2.4s; }
+.jauge__bulle:nth-child(4) { left: 70%; animation-delay: 3.1s; }
+
+.jauge__reflet {
+  position: absolute;
+  top: 3%;
+  bottom: 8%;
+  left: 18%;
+  z-index: 4;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05));
+}
+
+/* Trait du seuil d'alerte (70 %) */
+.jauge__seuil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 0;
+  border-top: 2px dashed rgba(240, 96, 58, 0.85);
+  pointer-events: none;
+}
+
+/* Plaque de lecture */
+.jauge__plaque {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 10px 0 0;
+  padding: 5px 4px;
+  min-width: calc(var(--jauge-largeur) + 14px);
+  border: 1px solid var(--cuivre);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--surface-haute), var(--fond));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.jauge__valeur {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--creme);
+}
+.jauge__etat {
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--liquide-haut);
+}
+
+.jauge__corps--critique .jauge__tube { animation: jauge-alerte 1.6s ease-in-out infinite; }
+.jauge__corps--critique .jauge__plaque { border-color: #f0603a; }
+.jauge__corps--critique .jauge__etat { font-weight: 700; }
+.jauge__corps--inconnue .jauge__liquide::before,
+.jauge__corps--inconnue .jauge__bulle { display: none; }
+
+@keyframes jauge-vague {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  50% { transform: translateX(-12%) rotate(2deg); }
+}
+
+@keyframes jauge-bulle {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateY(calc(-1 * var(--jauge-hauteur) * 0.5)); opacity: 0; }
+}
+
+@keyframes jauge-alerte {
+  0%, 100% { box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8), 0 0 12px var(--lueur); }
+  50% { box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8), 0 0 26px var(--lueur); }
+}
+
+@media (min-width: 768px) {
+  .jauge {
+    --jauge-largeur: 38px;
+    margin-left: 28px;
+  }
+  .jauge__valeur { font-size: 15px; }
+  .jauge__etat { font-size: 9px; }
+}
+
+@media (min-width: 1024px) {
+  .jauge {
+    --jauge-largeur: 44px;
+    margin-left: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jauge__liquide,
+  .jauge__tube { transition: none; }
+  .jauge__liquide::before,
+  .jauge__bulle,
+  .jauge__corps--critique .jauge__tube { animation: none; }
+  .jauge__bulle { display: none; }
+}
