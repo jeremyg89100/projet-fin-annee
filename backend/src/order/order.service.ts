@@ -1,6 +1,8 @@
 import { prisma } from "../lib/prisma.js";
 import type { CreateOrderInput } from "../schemas/order.schema.js";
 
+const ORDERS_PAGE_SIZE = 10;
+
 // Fonction interne pour arrondir
 function roundCurrency(amount: number): number {
   return Math.round(amount * 100) / 100;
@@ -203,5 +205,44 @@ export class OrderService {
 
       return createdOrder;
     });
+  }
+
+  async getUserOrders(userId: string, page: number = 1) {
+    // Petite vérification de sécurité car si sur page 0 on serait en négatif sinon
+    const sanitizedPage = Math.max(1, page);
+    const skip = (sanitizedPage - 1) * ORDERS_PAGE_SIZE;
+
+    return await prisma.order.findMany({
+      where: { userId },
+      skip,
+      take: ORDERS_PAGE_SIZE,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        subtotalAmount: true,
+        discountAmount: true,
+        totalAmount: true,
+        currency: true,
+        createdAt: true,
+        _count: {
+          select: { items: true },
+        },
+      },
+    });
+  }
+
+  async getOrderDetails(userId: string, orderId: string) {
+    const order = await prisma.order.findFirst({
+      where: { id: orderId, userId },
+      include: { items: true },
+    });
+
+    if (!order) {
+      throw new Error("ORDER_NOT_FOUND");
+    }
+
+    return order;
   }
 }

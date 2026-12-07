@@ -32,5 +32,11 @@ export const createOrderSchema = z.object({
     .optional(),
 });
 
+export const orderParamsSchema = z.object({
+  orderId: z
+    .string()
+    .uuid("L'identifiant de commande doit être un UUID valide"),
+});
+
 export type OrderItemInput = z.infer<typeof orderItemInputSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
