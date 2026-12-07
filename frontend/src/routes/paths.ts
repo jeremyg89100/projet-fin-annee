@@ -27,6 +27,7 @@ export const PATHS = {
   adminAddProduct: '/admin/produits/ajouter',
   adminUsers: '/admin/utilisateurs',
   adminOrders: '/admin/commandes',
+  adminLogs: '/admin/logs',
 } as const;
 
 /** Anciennes adresses encore utilisées ailleurs, redirigées vers la page actuelle. */
