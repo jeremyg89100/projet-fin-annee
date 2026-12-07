@@ -10,6 +10,7 @@ import { PrivacyPage } from '../pages/PrivacyPage';
 import { AccountPage } from '../pages/account/AccountPage';
 import { AdminAddProductPage } from '../pages/admin/AdminAddProductPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
+import { AdminLogsPage } from '../pages/admin/AdminLogsPage';
 import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { EmailVerificationPage } from '../pages/auth/EmailVerificationPage';
@@ -63,6 +64,7 @@ export function AppRoutes() {
           <Route path={PATHS.adminAddProduct} element={<AdminAddProductPage />} />
           <Route path={PATHS.adminUsers} element={<AdminUsersPage />} />
           <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
+          <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
         </Route>
       </Routes>
     </div>
