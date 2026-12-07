@@ -1,11 +1,8 @@
 import Stripe from "stripe";
 import { prisma } from "../lib/prisma.js";
-import {
-  logProductPurchase,
-  logPriceIncrease,
-} from "../logs/publicLog.service.js";
-import { computeNextPrice } from "../products/products.service.js";
+import { OrderService } from "../order/order.service.js";
 
+const orderService = new OrderService();
 let cachedStripeClient: Stripe | null = null;
 
 function getStripeClient(): Stripe {
@@ -54,79 +51,6 @@ export class StripeServiceError extends Error {
   constructor(message: string, statusCode: number) {
     super(message);
     this.statusCode = statusCode;
-  }
-}
-
-export interface CartCheckoutItemInput {
-  productId: string;
-  quantity: number;
-}
-
-async function finalizePaidOrder(orderId: string): Promise<void> {
-  const transition = await prisma.order.updateMany({
-    where: { id: orderId, status: "PENDING" },
-    data: { status: "PAID" },
-  });
-
-  if (transition.count === 0) {
-    return;
-  }
-
-  const paidOrder = await prisma.order.findUnique({
-    where: { id: orderId },
-    include: {
-      items: true,
-      user: { select: { firstName: true, lastName: true } },
-    },
-  });
-
-  if (!paidOrder) return;
-
-  for (const item of paidOrder.items) {
-    void logProductPurchase({
-      firstName: paidOrder.user.firstName,
-      lastName: paidOrder.user.lastName,
-      productName: item.productName,
-      quantity: item.quantity,
-    });
-
-    if (!item.productId) continue;
-
-    const product = await prisma.product.findUnique({
-      where: { id: item.productId },
-    });
-
-    if (!product) continue;
-
-    const nextStock = Math.max(0, product.stockQuantity - item.quantity);
-    const nextPurchases = product.purchasesCount + item.quantity;
-    const pricing = computeNextPrice({
-      basePrice: Number(product.basePrice),
-      currentPrice: Number(product.currentPrice),
-      viewsCount: product.viewsCount,
-      purchasesCount: nextPurchases,
-      stockQuantity: nextStock,
-      referenceStock: product.referenceStock,
-    });
-
-    await prisma.product.update({
-      where: { id: product.id },
-      data: {
-        stockQuantity: nextStock,
-        purchasesCount: nextPurchases,
-        previousPrice: pricing.previousPrice,
-        currentPrice: pricing.currentPrice,
-        trend: pricing.trend,
-      },
-    });
-
-    if (pricing.trend === "UP") {
-      void logPriceIncrease({
-        productName: product.name,
-        oldPrice: pricing.previousPrice,
-        newPrice: pricing.currentPrice,
-      });
-    }
   }
 }
 
@@ -189,11 +113,11 @@ export async function createCheckoutSessionForOrder(
         },
         quantity: item.quantity,
       }));
+
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     customer_email: order.customerEmail,
     client_reference_id: order.id,
-
     metadata: {
       orderId: order.id,
       orderNumber: order.orderNumber,
@@ -250,7 +174,7 @@ export async function verifyCheckoutSession(params: {
   });
 
   if (!existingOrder) {
-    throw new StripeServiceError("Commande Introuvable.", 404);
+    throw new StripeServiceError("Commande introuvable.", 404);
   }
 
   if (
@@ -263,18 +187,14 @@ export async function verifyCheckoutSession(params: {
     );
   }
 
-  if (session.payment_status === "paid") {
-    await finalizePaidOrder(existingOrder.id);
+  if (session.payment_status === "paid" && existingOrder.status === "PENDING") {
+    await orderService.markOrderAsPaid(existingOrder.id);
   }
 
-  const updatedOrder = await prisma.order.findUnique({
-    where: { id: existingOrder.id },
-    include: { items: true },
-  });
-
-  if (!updatedOrder) {
-    throw new StripeServiceError("Commande introuvable.", 404);
-  }
+  const updatedOrder = await orderService.getOrderDetails(
+    existingOrder.userId,
+    existingOrder.id,
+  );
 
   return {
     paymentStatus: session.payment_status,
@@ -325,14 +245,14 @@ export async function cancelPendingOrder(params: {
   }
 
   if (order.status === "PENDING") {
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "CANCELLED" },
-    });
+    const cancelledOrder = await orderService.markOrderAsCancelled(
+      order.id,
+      order.userId,
+    );
     return {
-      orderId: order.id,
-      orderNumber: order.orderNumber,
-      status: "CANCELLED",
+      orderId: cancelledOrder.id,
+      orderNumber: cancelledOrder.orderNumber,
+      status: cancelledOrder.status,
     };
   }
 
@@ -371,7 +291,7 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
       if (orderId) {
-        await finalizePaidOrder(orderId);
+        await orderService.markOrderAsPaid(orderId);
       }
       break;
     }
@@ -380,10 +300,13 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
       if (orderId) {
-        await prisma.order.updateMany({
-          where: { id: orderId, status: "PENDING" },
-          data: { status: "CANCELLED" },
+        const order = await prisma.order.findUnique({
+          where: { id: orderId },
+          select: { id: true, userId: true },
         });
+        if (order) {
+          await orderService.markOrderAsCancelled(order.id, order.userId);
+        }
       }
       break;
     }
@@ -392,10 +315,7 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const intent = event.data.object as Stripe.PaymentIntent;
       const orderId = intent.metadata?.orderId;
       if (orderId) {
-        await prisma.order.updateMany({
-          where: { id: orderId, status: "PENDING" },
-          data: { status: "PAYMENT_FAILED" },
-        });
+        await orderService.markOrderAsPaymentFailed(orderId);
       }
       break;
     }
@@ -406,3 +326,69 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
 
   return { received: true, eventType: event.type };
 }
+
+/* ==========================================================================
+   CODE EN ATTENTE DE REFACTORISATION (computeNextPrice & logs publics)
+   À intégrer ultérieurement dans OrderService.markOrderAsPaid ou via Event Listener.
+   ==========================================================================
+
+import { logProductPurchase, logPriceIncrease } from "../logs/publicLog.service.js";
+import { computeNextPrice } from "../products/products.service.js";
+
+async function applyDynamicPricingAndLogs(orderId: string): Promise<void> {
+  const paidOrder = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      items: true,
+      user: { select: { firstName: true, lastName: true } },
+    },
+  });
+
+  if (!paidOrder) return;
+
+  for (const item of paidOrder.items) {
+    void logProductPurchase({
+      firstName: paidOrder.user.firstName,
+      lastName: paidOrder.user.lastName,
+      productName: item.productName,
+      quantity: item.quantity,
+    });
+
+    if (!item.productId) continue;
+
+    const product = await prisma.product.findUnique({
+      where: { id: item.productId },
+    });
+
+    if (!product) continue;
+
+    // Attention : le stock a déjà été décrémenté par OrderService à la création.
+    // nextPurchases est également déjà incrémenté si géré à la commande.
+    const pricing = computeNextPrice({
+      basePrice: Number(product.basePrice),
+      currentPrice: Number(product.currentPrice),
+      viewsCount: product.viewsCount,
+      purchasesCount: product.purchasesCount,
+      stockQuantity: product.stockQuantity,
+      referenceStock: product.referenceStock,
+    });
+
+    await prisma.product.update({
+      where: { id: product.id },
+      data: {
+        previousPrice: pricing.previousPrice,
+        currentPrice: pricing.currentPrice,
+        trend: pricing.trend,
+      },
+    });
+
+    if (pricing.trend === "UP") {
+      void logPriceIncrease({
+        productName: product.name,
+        oldPrice: pricing.previousPrice,
+        newPrice: pricing.currentPrice,
+      });
+    }
+  }
+}
+========================================================================== */
