@@ -2,6 +2,8 @@ export interface ProductSummary {
   id: string;
   name: string;
   price: number;
+  likesCount: number;
+  liked?: boolean;
 }
 
 export interface ProductPage {
@@ -18,3 +20,23 @@ export interface Product {
 }
 
 export type ProductUpdate = Product;
+
+/** Format renvoyé par GET /products */
+export interface ProductListResponse {
+  data: {
+    productId: string;
+    nom: string;
+    prix: number | string;
+    likesCount?: number;
+    liked?: boolean;
+  }[];
+  totalPage: number;
+}
+
+export interface ProductResponse {
+  name: string;
+  currentPrice: number | string;
+  description: string | null;
+  imageUrl: string | null;
+  stockQuantity: number;
+}

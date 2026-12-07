@@ -6,6 +6,8 @@ import { Pagination } from '../../components/ui/Pagination';
 import { ProductCard } from '../../components/ui/ProductCard';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
+import { useProductLikes } from '../../hooks/useProductLikes';
+import { useUnauthorizedRedirect } from '../../hooks/useUnauthorizedRedirect';
 import { productEditPath } from '../../routes/paths';
 import type { ProductSummary } from '../../types/product';
 import { formatPrice } from '../../utils/format';
@@ -21,19 +23,31 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
 ];
 
 function sortProducts(products: ProductSummary[], order: SortOrder): ProductSummary[] {
-  if (order === 'price-asc') return [...products].sort((a, b) => a.price - b.price);
-  if (order === 'price-desc') return [...products].sort((a, b) => b.price - a.price);
+  if (order === 'price-asc') return [...products].sort((first, second) => first.price - second.price);
+  if (order === 'price-desc') return [...products].sort((first, second) => second.price - first.price);
   return products;
 }
 
 export function ProductsPage() {
   const { hasRole } = useCurrentUser();
+  const redirectIfUnauthorized = useUnauthorizedRedirect();
   const canEdit = hasRole(['ADMIN', 'EDITOR']);
   const [currentPage, setCurrentPage] = useState(1);
   const [sortOrder, setSortOrder] = useState<SortOrder>('');
-  const { data, error, isLoading } = useAsyncData(() => getProducts(currentPage), [currentPage]);
 
-  const products = sortProducts(data?.products ?? [], sortOrder);
+  const {
+    data: productPage,
+    error: loadError,
+    isLoading,
+    setData: setProductPage,
+  } = useAsyncData(() => getProducts(currentPage), [currentPage]);
+
+  const { pendingProductId, likeError, toggleLike } = useProductLikes({
+    setProductPage,
+    onUnauthorized: redirectIfUnauthorized,
+  });
+
+  const products = sortProducts(productPage?.products ?? [], sortOrder);
 
   return (
     <main className="contenu-page">
@@ -63,22 +77,36 @@ export function ProductsPage() {
 
             {isLoading && <p className="produits__message">Chargement des produits...</p>}
 
-            {error && (
+            {loadError && (
               <p className="produits__erreur" role="alert">
-                {error}
+                {loadError}
               </p>
             )}
 
-            {!isLoading && !error && products.length === 0 && (
+            {likeError && (
+              <p className="produits__erreur" role="alert">
+                {likeError}
+              </p>
+            )}
+
+            {!isLoading && !loadError && products.length === 0 && (
               <p className="produits__message">Aucun produit disponible pour le moment.</p>
             )}
 
-            {!isLoading && !error && products.length > 0 && (
+            {!isLoading && !loadError && products.length > 0 && (
               <>
                 <div className="grille-produits">
                   {products.map((product) => (
                     <div key={product.id} className="produit-item">
-                      <ProductCard id={product.id} name={product.name} price={formatPrice(product.price)} likes="—" />
+                      <ProductCard
+                        id={product.id}
+                        name={product.name}
+                        price={formatPrice(product.price)}
+                        likes={String(product.likesCount ?? 0)}
+                        liked={Boolean(product.liked)}
+                        isLikePending={pendingProductId === product.id}
+                        onToggleLike={() => toggleLike(product.id)}
+                      />
                       {canEdit && (
                         <Link to={productEditPath(product.id)} className="produit-item__editer">
                           Éditer
@@ -90,7 +118,7 @@ export function ProductsPage() {
 
                 <Pagination
                   currentPage={currentPage}
-                  totalPages={data?.totalPages ?? 1}
+                  totalPages={productPage?.totalPages ?? 1}
                   onPageChange={setCurrentPage}
                 />
               </>
