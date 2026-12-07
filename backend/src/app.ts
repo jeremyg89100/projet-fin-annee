@@ -11,6 +11,10 @@ import { calendarRouter, notesRouter } from "./calendar/calendar.routes.js";
 import publicLogRouter from "./logs/publicLog.routes.js";
 import orderRouter from "./order/order.routes.js";
 import toxicityRouter from "./toxicity/toxicity.routes.js";
+import {
+  devErrorCollector,
+  devLogMiddleware,
+} from "./middlewares/devLog.middleware.js";
 
 export const app = express();
 
@@ -23,6 +27,8 @@ app.use((req, res, next) => {
 app.use("/api/v1/stripe", stripeWebhookRouter);
 
 app.use(express.json());
+
+app.use(devLogMiddleware);
 
 app.use("/api/v1/invoices", invoiceRouter);
 
@@ -58,4 +64,5 @@ app.use("/api/v1/users", userRouter);
 
 app.use("/api/v1/orders", orderRouter);
 
+app.use(devErrorCollector);
 app.use(errorMiddleware);
