@@ -5,6 +5,7 @@ import { verifyEmailTransporter } from "./lib/mailer.js";
 import { startVerificationEmailWorker } from "./queues/checkEmail.queue.js";
 import { createSocketServer } from "./socket/index.js";
 import { startPriceDecayjob } from "./products/products.service.js";
+import { startToxicityMonitor } from "./toxicity/toxicity.service.js";
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -30,7 +31,8 @@ async function startServer(): Promise<void> {
 
   // Socket.IO partage le même serveur HTTP (donc le même port) qu'Express
   const httpServer = createServer(app);
-  createSocketServer(httpServer);
+  const io = createSocketServer(httpServer);
+  startToxicityMonitor(io);
   startPriceDecayjob();
 
   httpServer.listen(port, () => {
