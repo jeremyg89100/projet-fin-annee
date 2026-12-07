@@ -245,4 +245,159 @@ export class OrderService {
 
     return order;
   }
+
+  async markOrderAsPaid(orderId: string) {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+    });
+
+    if (!order) {
+      throw new Error("ORDER_NOT_FOUND");
+    }
+
+    if (order.status === "PAID") {
+      return order;
+    }
+
+    if (order.status !== "PENDING") {
+      throw new Error("ORDER_CANNOT_BE_PAID");
+    }
+
+    return await prisma.order.update({
+      where: { id: orderId },
+      data: { status: "PAID" },
+    });
+  }
+
+  async markOrderAsCancelled(orderId: string) {
+    return await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+
+      if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+      }
+
+      if (order.status === "CANCELLED") {
+        return order;
+      }
+
+      if (order.status !== "PENDING") {
+        throw new Error("ORDER_CANNOT_BE_CANCELLED");
+      }
+
+      for (const item of order.items) {
+        if (item.productId) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stockQuantity: {
+                increment: item.quantity,
+              },
+              purchasesCount: {
+                decrement: item.quantity,
+              },
+            },
+          });
+        }
+      }
+
+      return await tx.order.update({
+        where: { id: orderId },
+        data: { status: "CANCELLED" },
+      });
+    });
+  }
+
+  async markOrderAsPaymentFailed(orderId: string) {
+    return await prisma.$transaction(async (tx) => {
+      const order = await prisma.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+
+      if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+      }
+
+      if (order.status === "PAYMENT_FAILED") {
+        return order;
+      }
+
+      if (order.status !== "PENDING") {
+        throw new Error("ORDER_CANNOT_BE_FAILED");
+      }
+
+      for (const item of order.items) {
+        if (item.productId) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stockQuantity: {
+                increment: item.quantity,
+              },
+              purchasesCount: {
+                decrement: item.quantity,
+              },
+            },
+          });
+        }
+      }
+
+      return await tx.order.update({
+        where: { id: orderId },
+        data: { status: "PAYMENT_FAILED" },
+      });
+    });
+  }
+
+  /**
+   * Rembourse une commande préalablement payée et gère la restitution optionnelle du stock.
+   */
+  async refundOrder(orderId: string, restoreStock: boolean = true) {
+    return await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+
+      if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+      }
+
+      if (order.status === "REFUNDED") {
+        return order;
+      }
+
+      if (order.status !== "PAID") {
+        throw new Error("ORDER_CANNOT_BE_REFUNDED");
+      }
+
+      // On conditionne la restitution du stock a l'existence de ce stock sinon ca n'a pas de sens
+      if (restoreStock) {
+        for (const item of order.items) {
+          if (item.productId) {
+            await tx.product.update({
+              where: { id: item.productId },
+              data: {
+                stockQuantity: {
+                  increment: item.quantity,
+                },
+                purchasesCount: {
+                  decrement: item.quantity,
+                },
+              },
+            });
+          }
+        }
+      }
+
+      return await tx.order.update({
+        where: { id: orderId },
+        data: { status: "REFUNDED" },
+      });
+    });
+  }
 }

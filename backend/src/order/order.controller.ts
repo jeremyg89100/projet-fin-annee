@@ -7,7 +7,7 @@ import {
 
 const orderService = new OrderService();
 
-export class orderController {
+export class OrderController {
   static async createOrder(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.user?.userId;
