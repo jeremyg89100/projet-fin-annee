@@ -35,7 +35,7 @@ export function AdminRequestsPage() {
 
   const handleDelete = async (request: UserRequest) => {
     const confirmed = window.confirm(
-      `Supprimer définitivement la réclamation de ${request.nom} ?`,
+      `Supprimer définitivement la réclamation de ${request.name} ?`,
     );
 
     if (!confirmed) return;
@@ -116,7 +116,7 @@ export function AdminRequestsPage() {
                     </div>
 
                     <p className="admin-requests__identite">
-                      <strong>{request.nom}</strong>
+                      <strong>{request.name}</strong>
                       <a href={`mailto:${request.email}`}>
                         {request.email}
                       </a>
