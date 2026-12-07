@@ -1,0 +1,16 @@
+[
+  {
+    "date": "2026-12-07T14:17:00.036Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/3",
+    "message": "Internal Server Error"
+  },
+  {
+    "date": "2026-12-07T14:17:00.081Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/3",
+    "message": "Internal Server Error"
+  }
+]

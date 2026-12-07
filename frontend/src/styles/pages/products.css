@@ -24,6 +24,73 @@
   font-size: 18px;
   cursor: pointer;
 }
+
+.produit__likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(17, 21, 20, 0.55);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+}
+
+.produit__likes:focus,
+.produit__likes:active {
+  outline: none;
+}
+
+.produit__likes:focus-visible {
+  outline: 2px solid var(--cuivre, #c5a46d);
+  outline-offset: 2px;
+}
+
+.produit__likes:hover:not(:disabled) {
+  background: rgba(17, 21, 20, 0.72);
+}
+
+.produit__likes:active:not(:disabled) .produit__likes-coeur {
+  transform: scale(0.88);
+}
+
+.produit__likes:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.produit__likes-coeur {
+  display: block;
+  width: 22px;
+  height: 20px;
+  flex-shrink: 0;
+  background-color: #fff;
+  -webkit-mask: url('../../assets/heart.svg') center / contain no-repeat;
+  mask: url('../../assets/heart.svg') center / contain no-repeat;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.produit__likes-compteur {
+  display: inline-block;
+  transition: color 0.15s ease;
+}
+
+.produit__likes--actif .produit__likes-coeur {
+  background-color: #ff2e4c;
+}
+
+.produit__likes--actif .produit__likes-compteur {
+  color: #ff4d6d;
+}
+
 .produit-item__editer {
   display: block;
   width: 100%;
@@ -58,6 +125,7 @@
   outline: 3px solid #c5a46d;
   outline-offset: 3px;
 }
+
 .produits__bas { height: 20px; }
 
 @media (min-width: 1024px) {
