@@ -34,7 +34,9 @@ export class orderController {
         throw new Error("UNAUTHORIZED");
       }
 
-      const order = await orderService.getUserOrders(userId);
+      const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
+
+      const order = await orderService.getUserOrders(userId, page);
 
       return res.status(200).json({ order });
     } catch (error) {
@@ -55,10 +57,6 @@ export class orderController {
       }
 
       const { orderId } = orderParamsSchema.parse(req.params);
-
-      if (!orderId) {
-        throw new Error("ORDER_ID_REQUIRED");
-      }
 
       const order = await orderService.getOrderDetails(userId, orderId);
 
