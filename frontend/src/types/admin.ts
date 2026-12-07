@@ -10,3 +10,17 @@ export interface AdminUser {
   isEmailVerified: boolean;
   isBanned: boolean;
 }
+
+export interface AdminOrder {
+  id: string;
+  orderNumber: string;
+  clientLabel: string;
+  price: number;
+}
+
+export interface AdminOrdersResponse {
+  orders: AdminOrder[];
+  currentPage: number;
+  totalPages: number;
+  total: number;
+}
