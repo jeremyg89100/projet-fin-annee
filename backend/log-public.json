@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "date": "2026-12-07T14:06:20.685Z",
+    "message": "Alexis Mathieu vient d'acheter 3x \"Lot d'Engrenages et Soupapes de Récupération\"."
+  },
+  {
+    "date": "2026-12-07T14:06:20.694Z",
+    "message": "Le prix du produit \"Lot d'Engrenages et Soupapes de Récupération\" a augmenté : 19.58 € → 20.34 €."
+  },
+  {
+    "date": "2026-12-07T14:06:20.694Z",
+    "message": "Alexis Mathieu vient d'acheter 1x \"Accumulateur Artisanal au Plomb-Acide\"."
+  },
+  {
+    "date": "2026-12-07T14:06:20.702Z",
+    "message": "Le prix du produit \"Accumulateur Artisanal au Plomb-Acide\" a augmenté : 75.30 € → 77.18 €."
+  },
+  {
+    "date": "2026-12-07T14:06:20.702Z",
+    "message": "Alexis Mathieu vient d'acheter 10x \"Bocal de Viande Séchée et Racines Saumurées\"."
+  },
+  {
+    "date": "2026-12-07T14:06:20.708Z",
+    "message": "Le prix du produit \"Bocal de Viande Séchée et Racines Saumurées\" a augmenté : 18.08 € → 20.86 €."
+  },
+  {
+    "date": "2026-12-07T14:06:20.708Z",
+    "message": "Alexis Mathieu vient d'acheter 1x \"Masque Filtrant en Cuir Bouilli et Laiton\"."
+  },
+  {
+    "date": "2026-12-07T14:06:20.718Z",
+    "message": "Le prix du produit \"Masque Filtrant en Cuir Bouilli et Laiton\" a augmenté : 65.27 € → 66.74 €."
+  }
+]
