@@ -3,6 +3,8 @@ import { SiteLayout } from "../components/layout/SiteLayout";
 import { CalendarPage } from "../pages/CalendarPage";
 import { CartPage } from "../pages/CartPage";
 import { ChatPage } from "../pages/ChatPage";
+import { CheckoutCancelPage } from "../pages/CheckoutCancelPage";
+import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
 import { ContactPage } from "../pages/ContactPage";
 import { HomePage } from "../pages/HomePage";
 import { OrderPage } from "../pages/OrderPage";
@@ -12,6 +14,7 @@ import { AdminAddProductPage } from "../pages/admin/AdminAddProductPage";
 import { AdminDashboardPage } from "../pages/admin/AdminDashboardPage";
 import { AdminLogsPage } from "../pages/admin/AdminLogsPage";
 import { AdminOrdersPage } from "../pages/admin/AdminOrdersPage";
+import { AdminRequestsPage } from "../pages/admin/AdminRequestsPage";
 import { AdminUsersPage } from "../pages/admin/AdminUsersPage";
 import { EmailVerificationPage } from "../pages/auth/EmailVerificationPage";
 import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage";
@@ -23,8 +26,6 @@ import { ProductDetailPage } from "../pages/products/ProductDetailPage";
 import { ProductEditPage } from "../pages/products/ProductEditPage";
 import { ProductsPage } from "../pages/products/ProductsPage";
 import { LEGACY_PATHS, PATHS } from "./paths";
-import { CheckoutCancelPage } from "../pages/CheckoutCancelPage";
-import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
 
 export function AppRoutes() {
   const location = useLocation();
@@ -84,6 +85,7 @@ export function AppRoutes() {
           <Route path={PATHS.adminUsers} element={<AdminUsersPage />} />
           <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
           <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
+          <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />
         </Route>
       </Routes>
     </div>

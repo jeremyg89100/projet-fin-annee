@@ -3,8 +3,7 @@
  * Les chemins restent en français : ce sont les adresses visibles par les utilisateurs
  * (et celles des liens envoyés par mail par le backend).
  */
-export const PATHS = {
-  home: "/",
+home: "/",
   login: "/connexion",
   register: "/inscription",
   forgotPassword: "/mot-de-passe-oublie",
@@ -30,6 +29,7 @@ export const PATHS = {
   adminUsers: "/admin/utilisateurs",
   adminOrders: "/admin/commandes",
   adminLogs: "/admin/logs",
+  adminRequests: "/admin/reclamations",
 } as const;
 
 /** Anciennes adresses encore utilisées ailleurs, redirigées vers la page actuelle. */
