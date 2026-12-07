@@ -61,30 +61,37 @@ export async function getProducts(page: number, limit: number) {
 }
 
 export async function getOrders(page: number, limit: number) {
-    const [orders, total] = await Promise.all([
-        prisma.order.findMany({
-            skip: (page - 1) * limit,
-            take: limit,
-            orderBy: {id: "asc"},
-            select: {
-                id: true,
-                orderNumber: true,
-                totalAmount: true,
-            },
-        }),
-        prisma.order.count(),
-    ]);
-    return {
-        data: orders.map((db) => ({
-            orderId: db.id,
-            order: db.orderNumber,
-            prix: db.totalAmount,
-        })),
-        page,
-        limit,
-        total,
-        totalPage: Math.ceil(total/limit),
-    }    
+  const [orders, total] = await Promise.all([
+    prisma.order.findMany({
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        orderNumber: true,
+        customerName: true,
+        totalAmount: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+    prisma.order.count(),
+  ]);
+
+  return {
+    data: orders.map((db) => ({
+      orderId: db.id,
+      order: db.orderNumber,
+      client: db.customerName,
+      prix: Number(db.totalAmount),
+      status: db.status,
+      createdAt: db.createdAt,
+    })),
+    page,
+    limit,
+    total,
+    totalPage: Math.ceil(total / limit),
+  };
 }
 
 export async function updateRole(id: string, role: UserRole) {
