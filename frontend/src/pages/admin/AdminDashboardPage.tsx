@@ -1,15 +1,29 @@
+
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { PATHS } from '../../routes/paths';
+import {
+  PATHS,
+  adminLogPath,
+} from '../../routes/paths';
 import '../../styles/pages/admin-dashboard.css';
 
 // Données de démonstration en attendant les routes admin du backend.
 const LATEST_USER_IDS = [1, 93];
+
 const LATEST_PRODUCTS = [
   { id: 1, name: 'Nom' },
   { id: 2, name: 'Nom' },
 ];
+
+const LATEST_LOGS = [
+  {
+    id: 4,
+    topic: 'Thème du log',
+  },
+];
+
 const LATEST_ORDER_IDS = [93, 94];
+
 
 export function AdminDashboardPage() {
   return (
@@ -21,6 +35,7 @@ export function AdminDashboardPage() {
           <h2 id="admin-users-title" className="admin__titre">
             Nouveaux utilisateurs
           </h2>
+
           <ul className="admin__liste">
             {LATEST_USER_IDS.map((id) => (
               <li key={id}>
@@ -30,6 +45,7 @@ export function AdminDashboardPage() {
               </li>
             ))}
           </ul>
+
           <Link to={PATHS.adminUsers} className="admin__lien">
             Voir la liste des utilisateurs
           </Link>
@@ -39,6 +55,7 @@ export function AdminDashboardPage() {
           <h2 id="admin-products-title" className="admin__titre">
             Nouveaux Produits
           </h2>
+
           <ul className="admin__liste">
             {LATEST_PRODUCTS.map((product) => (
               <li key={product.id}>
@@ -49,6 +66,7 @@ export function AdminDashboardPage() {
               </li>
             ))}
           </ul>
+
           <div className="admin__liens">
             <Link to={PATHS.products} className="admin__lien">
               Voir la liste des produits
@@ -59,10 +77,11 @@ export function AdminDashboardPage() {
           </div>
         </section>
 
-        <section className="panneau admin__bloc" aria-labelledby="admin-orders-title">
+        <section className="panneau admin__bloc admin__bloc--commandes" aria-labelledby="admin-orders-title">
           <h2 id="admin-orders-title" className="admin__titre">
             Nouvelles commandes
           </h2>
+
           <ul className="admin__liste">
             {LATEST_ORDER_IDS.map((id) => (
               <li key={id}>
@@ -72,17 +91,55 @@ export function AdminDashboardPage() {
               </li>
             ))}
           </ul>
+
           <Link to={PATHS.adminOrders} className="admin__lien">
             Voir la liste des commandes disponibles
           </Link>
         </section>
-        <section className="panneau admin__bloc" aria-labelledby="admin-logger-title">
-          <h2 id="admin-logger-title" className="admin__titre">
-            Logger
+
+        <section
+          className="panneau admin__bloc admin__bloc--requêtes"
+          aria-labelledby="admin-requests-title"
+        >
+          <h2 id="admin-requests-title" className="admin__titre">
+            Réclamations
           </h2>
-          <p className="admin__texte">Journal des erreurs du serveur.</p>
+
+          <p>
+            Consulte les demandes et les messages envoyés par les utilisateurs.
+          </p>
+
+          <Link to={PATHS.adminRequests} className="admin__lien">
+            Voir toutes les réclamations
+          </Link>
+        </section>
+        {/* Derniers logs */}
+        <section
+          className="panneau admin__bloc admin__bloc--logs"
+          aria-labelledby="admin-logs-title"
+        >
+          <h2 id="admin-logs-title" className="admin__titre">
+            Derniers logs
+          </h2>
+
+          <ul className="admin__liste admin__liste--verticale">
+            {LATEST_LOGS.map((log) => (
+              <li key={log.id}>
+                <Link
+                  to={adminLogPath(log.id)}
+                  className="admin__log"
+                >
+                  <span>Log #{log.id}</span>
+                  <span className="admin__log-thème">
+                    {log.topic}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
           <Link to={PATHS.adminLogs} className="admin__lien">
-            Voir les logs
+            Voir la liste des logs
           </Link>
         </section>
       </div>

@@ -1,0 +1,100 @@
+[
+  {
+    "date": "2026-12-07T13:47:16.418Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/logger-dev",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-07T13:47:18.412Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/logger-dev",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-07T13:47:19.982Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/logger-dev",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-07T14:02:15.430Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T14:03:02.240Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T14:03:19.083Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T14:05:47.533Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T14:06:23.959Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/me",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-07T15:10:48.949Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T15:10:48.991Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T15:11:05.238Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T15:11:05.246Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T15:16:18.914Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/2",
+    "message": "Internal Server Error"
+  },
+  {
+    "date": "2026-12-07T15:16:18.950Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/2",
+    "message": "Internal Server Error"
+  }
+]

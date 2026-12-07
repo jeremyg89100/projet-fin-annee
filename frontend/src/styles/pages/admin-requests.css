@@ -1,0 +1,105 @@
+
+.admin-requests {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.admin-requests__etat {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.admin-requests__etat--erreur {
+  color: #b42318;
+}
+
+.admin-requests__compte {
+  color: #d9a078;
+  font-weight: 600;
+}
+
+.admin-requests__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.admin-requests__carte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.5rem;
+}
+
+.admin-requests__entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-requests__entete h2 {
+  margin: 0;
+  color: #d9a078;
+  font-size: 1.1rem;
+}
+
+.admin-requests__entete span {
+  color: #d9d9d9;
+  font-size: 0.9rem;
+}
+
+.admin-requests__identite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.admin-requests__identite a {
+  color: #d9a078;
+  text-decoration: underline;
+}
+
+.admin-requests__message {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-requests__supprimer {
+  align-self: flex-end;
+}
+
+.admin-requests__pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.admin-requests__pagination span {
+  color: #d9d9d9;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .admin-requests__carte {
+    padding: 1rem;
+  }
+
+  .admin-requests__entete {
+    align-items: flex-start;
+  }
+
+  .admin-requests__pagination {
+    gap: 0.5rem;
+  }
+}

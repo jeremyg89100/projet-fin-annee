@@ -11,8 +11,10 @@ import { AccountPage } from '../pages/account/AccountPage';
 import { AdminAddProductPage } from '../pages/admin/AdminAddProductPage';
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdminLogsPage } from '../pages/admin/AdminLogsPage';
+import { AdminRequestsPage } from '../pages/admin/AdminRequestPage';
 import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
+import { AdminLogDetailPage } from '../pages/admin/AdminLogDetailPage';
 import { EmailVerificationPage } from '../pages/auth/EmailVerificationPage';
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { LoginPage } from '../pages/auth/LoginPage';
@@ -23,6 +25,7 @@ import { ProductDetailPage } from '../pages/products/ProductDetailPage';
 import { ProductEditPage } from '../pages/products/ProductEditPage';
 import { ProductsPage } from '../pages/products/ProductsPage';
 import { LEGACY_PATHS, PATHS } from './paths';
+
 
 export function AppRoutes() {
   const location = useLocation();
@@ -64,7 +67,9 @@ export function AppRoutes() {
           <Route path={PATHS.adminAddProduct} element={<AdminAddProductPage />} />
           <Route path={PATHS.adminUsers} element={<AdminUsersPage />} />
           <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
+          <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />
           <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
+          <Route path={PATHS.adminLog} element={<AdminLogDetailPage />} />
         </Route>
       </Routes>
     </div>

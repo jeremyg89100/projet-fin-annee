@@ -28,6 +28,9 @@ export const PATHS = {
   adminUsers: '/admin/utilisateurs',
   adminOrders: '/admin/commandes',
   adminLogs: '/admin/logs',
+  adminRequests: '/admin/requetes',
+  adminRequest: '/admin/requetes/:requestId',
+  adminLog: '/admin/logs/:logId',
 } as const;
 
 /** Anciennes adresses encore utilisées ailleurs, redirigées vers la page actuelle. */
@@ -39,3 +42,8 @@ export const LEGACY_PATHS = {
 export const productPath = (productId: string) => `/produit/${encodeURIComponent(productId)}`;
 export const productEditPath = (productId: string) => `/produits/${encodeURIComponent(productId)}/edit`;
 export const orderPath = (orderId: number | string) => `/commande/${orderId}`;
+export const adminRequestPath = (requestId: number | string) =>
+  `/admin/requetes/${requestId}`;
+
+export const adminLogPath = (logId: number | string) =>
+  `/admin/logs/${logId}`;
