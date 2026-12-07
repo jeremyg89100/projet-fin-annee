@@ -4,37 +4,43 @@
  * (et celles des liens envoyés par mail par le backend).
  */
 export const PATHS = {
-  home: '/',
-  login: '/connexion',
-  register: '/inscription',
-  forgotPassword: '/mot-de-passe-oublie',
-  resetPassword: '/reset-password',
-  emailVerification: '/verification',
-  emailVerificationLink: '/verify-2fa',
-  twoFactor: '/code-a2f',
-  account: '/compte',
-  dashboard: '/dashboard',
-  products: '/produits',
-  product: '/produit/:productId',
-  productEdit: '/produits/:productId/edit',
-  cart: '/panier',
-  order: '/commande/:orderId',
-  chat: '/chat',
-  contact: '/contact',
-  calendar: '/calendrier',
-  privacy: '/confidentialite',
-  admin: '/admin',
-  adminAddProduct: '/admin/produits/ajouter',
-  adminUsers: '/admin/utilisateurs',
-  adminOrders: '/admin/commandes',
+  home: "/",
+  login: "/connexion",
+  register: "/inscription",
+  forgotPassword: "/mot-de-passe-oublie",
+  resetPassword: "/reset-password",
+  emailVerification: "/verification",
+  emailVerificationLink: "/verify-2fa",
+  twoFactor: "/code-a2f",
+  account: "/compte",
+  dashboard: "/dashboard",
+  products: "/produits",
+  product: "/produit/:productId",
+  productEdit: "/produits/:productId/edit",
+  cart: "/panier",
+  order: "/commande/:orderId",
+  chat: "/chat",
+  contact: "/contact",
+  calendar: "/calendrier",
+  privacy: "/confidentialite",
+  admin: "/admin",
+  adminAddProduct: "/admin/produits/ajouter",
+  adminUsers: "/admin/utilisateurs",
+  adminOrders: "/admin/commandes",
+  adminLogs: "/admin/logs",
+  adminRequests: "/admin/reclamations",
+  checkoutSuccess: "/checkout/success",
+  checkoutCancel: "/checkout/cancel",
 } as const;
 
 /** Anciennes adresses encore utilisées ailleurs, redirigées vers la page actuelle. */
 export const LEGACY_PATHS = {
-  emailVerification: '/verification-email',
-  twoFactor: '/verification-2fa',
+  emailVerification: "/verification-email",
+  twoFactor: "/verification-2fa",
 } as const;
 
-export const productPath = (productId: string) => `/produit/${encodeURIComponent(productId)}`;
-export const productEditPath = (productId: string) => `/produits/${encodeURIComponent(productId)}/edit`;
+export const productPath = (productId: string) =>
+  `/produit/${encodeURIComponent(productId)}`;
+export const productEditPath = (productId: string) =>
+  `/produits/${encodeURIComponent(productId)}/edit`;
 export const orderPath = (orderId: number | string) => `/commande/${orderId}`;

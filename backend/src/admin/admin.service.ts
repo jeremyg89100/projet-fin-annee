@@ -1,6 +1,8 @@
 import { Prisma } from "../generated/prisma/client.js";
 import { UserRole } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 export async function getUsers(page: number, limit: number) {
     const [users, total] = await Promise.all([
@@ -61,30 +63,37 @@ export async function getProducts(page: number, limit: number) {
 }
 
 export async function getOrders(page: number, limit: number) {
-    const [orders, total] = await Promise.all([
-        prisma.order.findMany({
-            skip: (page - 1) * limit,
-            take: limit,
-            orderBy: {id: "asc"},
-            select: {
-                id: true,
-                orderNumber: true,
-                totalAmount: true,
-            },
-        }),
-        prisma.order.count(),
-    ]);
-    return {
-        data: orders.map((db) => ({
-            orderId: db.id,
-            order: db.orderNumber,
-            prix: db.totalAmount,
-        })),
-        page,
-        limit,
-        total,
-        totalPage: Math.ceil(total/limit),
-    }    
+  const [orders, total] = await Promise.all([
+    prisma.order.findMany({
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        orderNumber: true,
+        customerName: true,
+        totalAmount: true,
+        status: true,
+        createdAt: true,
+      },
+    }),
+    prisma.order.count(),
+  ]);
+
+  return {
+    data: orders.map((db) => ({
+      orderId: db.id,
+      order: db.orderNumber,
+      client: db.customerName,
+      prix: Number(db.totalAmount),
+      status: db.status,
+      createdAt: db.createdAt,
+    })),
+    page,
+    limit,
+    total,
+    totalPage: Math.ceil(total / limit),
+  };
 }
 
 export async function updateRole(id: string, role: UserRole) {
@@ -126,4 +135,61 @@ export async function getUserRole(userId: string): Promise<string | null> {
   });
 
   return user?.role ?? null;
+}
+
+export interface DevLogEntry {
+  date: string;
+  statusCode: number;
+  method: string;
+  path: string;
+  message: string;
+  stack?: string;
+}
+
+const MAX_DEV_LOGS = 1000;
+const LOG_FILE_PATH = path.resolve(process.cwd(), "log-dev.json");
+
+let writeQueue: Promise<void> = Promise.resolve();
+
+async function readRawLogs(): Promise<DevLogEntry[]> {
+    try {
+        const content = await fs.readFile(LOG_FILE_PATH, "utf-8");
+        const parsed: unknown = JSON.parse(content);
+        return Array.isArray(parsed) ? (parsed as DevLogEntry[]) : [];
+    } catch {
+        await fs.writeFile(LOG_FILE_PATH, "[]", "utf-8");
+        return [];
+    }
+}
+
+export async function getDevLogs(): Promise<DevLogEntry[]> {
+    const logs = await readRawLogs();
+    return [...logs].reverse();
+}
+
+export function addDevLog(
+    params: Omit<DevLogEntry, "date">,
+): Promise<void> {
+    const entry: DevLogEntry = {
+        date: new Date().toISOString(),
+        ...params,
+    };
+
+    writeQueue = writeQueue
+        .then(async () => {
+        const logs = await readRawLogs();
+
+        while (logs.length >= MAX_DEV_LOGS) {
+            logs.shift();
+        }
+        logs.push(entry);
+        await fs.writeFile(LOG_FILE_PATH, JSON.stringify(logs, null, 2), "utf-8");
+        })
+        .catch((err) => {
+        console.error(
+            "[Dev-Log] Erreur d'écriture dans logger-dev.json :",
+            err,
+        );
+        });
+    return writeQueue;
 }

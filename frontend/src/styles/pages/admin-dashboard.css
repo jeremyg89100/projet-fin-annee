@@ -99,3 +99,9 @@
   }
   .admin__bloc { justify-content: space-between; padding: 28px 24px; }
 }
+
+.admin__texte {
+  margin: 0;
+  text-align: center;
+  color: var(--texte-doux);
+}

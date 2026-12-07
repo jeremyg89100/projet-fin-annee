@@ -110,12 +110,16 @@ export class AuthService {
   }
 
   static async logout(userId: string) {
-    await prisma.accessLog.create({
-      data: {
-        userId,
-        type: "LOGOUT",
-      },
-    });
+    try {
+      await prisma.accessLog.create({
+        data: {
+          userId,
+          type: "LOGOUT",
+        },
+      });
+    } catch (logError) {
+      console.error("[auth.service.logout] Impossible d'enregistrer l'AccessLog :", logError);
+    }
 
     return { success: true };
   }

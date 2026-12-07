@@ -1,0 +1,95 @@
+.admin-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.admin-logs__etat {
+  margin: 12px 0;
+  text-align: center;
+  color: var(--texte-doux);
+}
+.admin-logs__etat--erreur { color: #e07a5f; }
+
+.admin-logs__compte {
+  margin: 0;
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.admin-logs__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-logs__carte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-left: 4px solid var(--rouille);
+}
+
+.admin-logs__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-logs__niveau,
+.admin-logs__statut {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.admin-logs__niveau { background: rgba(181, 83, 47, 0.2); color: #e07a5f; }
+.admin-logs__statut { background: rgba(218, 160, 120, 0.15); color: var(--cuivre-clair); }
+
+.admin-logs__date {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.admin-logs__route {
+  margin: 0;
+  font-family: var(--police-mono);
+  font-size: 13px;
+  color: var(--cuivre-clair);
+  word-break: break-all;
+}
+
+.admin-logs__message {
+  margin: 0;
+  color: var(--creme);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.admin-logs__details summary {
+  font-size: 13px;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+
+.admin-logs__details pre {
+  max-height: 320px;
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--gris-ligne);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  color: var(--creme);
+  font-family: var(--police-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
