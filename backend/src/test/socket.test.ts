@@ -22,27 +22,60 @@ vi.mock("../lib/prisma.js", () => ({
   },
 }));
 
+import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
 import { createSocketServer } from "../socket/index.js";
 
-const SECRET = "secret-de-test";
+const SECRET = env.JWT_SECRET;
 const tokenFor = (userId: string, secret = SECRET) =>
   jwt.sign({ userId, role: "IGNORÉ" }, secret);
 
 // "Table" des utilisateurs : le rôle fait foi ICI (en base), pas dans le JWT
 const users: Record<
   string,
-  { firstName: string; lastName: string; role: string; isBanned: boolean }
+  {
+    firstName: string;
+    lastName: string;
+    role: string;
+    isBanned: boolean;
+    deletedAt: Date | null;
+  }
 > = {
-  ana: { firstName: "Ana", lastName: "Admin", role: "ADMIN", isBanned: false },
+  ana: {
+    firstName: "Ana",
+    lastName: "Admin",
+    role: "ADMIN",
+    isBanned: false,
+    deletedAt: null,
+  },
   eli: {
     firstName: "Eli",
     lastName: "Editor",
     role: "EDITOR",
     isBanned: false,
+    deletedAt: null,
   },
-  uma: { firstName: "Uma", lastName: "User", role: "USER", isBanned: false },
-  ben: { firstName: "Ben", lastName: "Banni", role: "ADMIN", isBanned: true },
+  uma: {
+    firstName: "Uma",
+    lastName: "User",
+    role: "USER",
+    isBanned: false,
+    deletedAt: null,
+  },
+  ben: {
+    firstName: "Ben",
+    lastName: "Banni",
+    role: "ADMIN",
+    isBanned: true,
+    deletedAt: null,
+  },
+  del: {
+    firstName: "Del",
+    lastName: "Supprime",
+    role: "ADMIN",
+    isBanned: false,
+    deletedAt: new Date("2026-01-01T00:00:00Z"),
+  },
 };
 
 let httpServer: HttpServer;
@@ -55,7 +88,6 @@ const findMessages = vi.mocked(prisma.chatMessage.findMany);
 const createMessage = vi.mocked(prisma.chatMessage.create);
 
 beforeAll(async () => {
-  process.env.JWT_SECRET = SECRET;
   httpServer = createServer();
   ioServer = createSocketServer(httpServer);
   await new Promise<void>((resolve) => httpServer.listen(0, resolve));
@@ -145,6 +177,10 @@ describe("authentification de la connexion", () => {
   it("refuse un compte banni, même administrateur", async () => {
     await expect(login(tokenFor("ben"))).rejects.toThrow("UNAUTHORIZED");
   });
+});
+
+it("refuse un compte supprimé, même administrateur", async () => {
+  await expect(login(tokenFor("del"))).rejects.toThrow("UNAUTHORIZED");
 });
 
 describe("réservé aux éditeurs et administrateurs", () => {
