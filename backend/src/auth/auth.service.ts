@@ -82,6 +82,10 @@ export class AuthService {
       throw new Error("EMAIL_NOT_VERIFIED");
     }
 
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
+    }
+
     if (user.is2FA) {
       await AuthService.createCodeChallenge(user.id);
 
@@ -132,6 +136,10 @@ export class AuthService {
 
     if (!user) {
       throw new Error("USER_NOT_FOUND");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     return user;
@@ -194,7 +202,6 @@ export class AuthService {
       where: {
         codeHash: codeHash,
         usedAt: null,
-        // gt -> greater than -> expiresAt > new Date()
         expiresAt: { gt: new Date() },
       },
     });
@@ -240,7 +247,6 @@ export class AuthService {
       },
     });
 
-    // Intégration de la queue de manière non bloquante pour la réponse http
     try {
       await verificationEmailQueue.add("send-verification-email", {
         recipientEmail: user.email,
@@ -269,7 +275,6 @@ export class AuthService {
       },
     });
 
-    // Ne pas révéler si l'adresse email possède un compte
     if (!user || user.isEmailVerified) {
       return { success: true };
     }
@@ -327,6 +332,10 @@ export class AuthService {
 
     if (!user) {
       throw new Error("Utilisateur non trouvé ");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";

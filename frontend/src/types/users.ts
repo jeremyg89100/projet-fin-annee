@@ -5,6 +5,7 @@ export interface ApiUser {
   nom: string;
   prenom: string;
   role: string;
+  isBanned?: boolean;
 }
 
 export interface ApiUsersResponse {
