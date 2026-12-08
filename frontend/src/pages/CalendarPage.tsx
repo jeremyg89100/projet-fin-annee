@@ -12,7 +12,6 @@ import {
 import { PageHeader } from "../components/ui/PageHeader";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useCurrentUser } from "../hooks/useCurrentUser";
-import { PATHS } from "../routes/paths";
 import {
   MONTH_NAMES,
   WEEKDAY_NAMES,
