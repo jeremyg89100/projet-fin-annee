@@ -5,6 +5,10 @@ import {
   loginSchema,
   resetPasswordSchema,
   forgotPasswordSchema,
+  verifyTokenQuerySchema,
+  verifyCodeSchema,
+  userIdBodySchema,
+  resendVerificationEmailSchema,
 } from "../schemas/auth.schema.js";
 import { z } from "zod";
 import { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
@@ -66,26 +70,32 @@ export class AuthController {
       if (result.requires2FA) {
         return response.status(200).json({
           message:
-            "Un lien ou code de vérification vous a été envoyé par email ",
+            "Un lien ou code de vérification vous a été envoyé par email",
           ...result,
         });
       }
 
       return response.status(200).json({
-        message: "Connexion réussie ",
+        message: "Connexion réussie",
         ...result,
       });
     } catch (error: any) {
       if (error.message === "INVALID_CREDENTIALS") {
         return response.status(401).json({
-          error: "Email ou mot de passe incorrect ",
+          error: "Email ou mot de passe incorrect",
         });
       }
 
       if (error.message === "EMAIL_NOT_VERIFIED") {
         return response.status(403).json({
           error:
-            "Veuillez vérifier votre adresse email avant de vous connecter ",
+            "Veuillez vérifier votre adresse email avant de vous connecter",
+        });
+      }
+
+      if (error.message === "USER_BANNED") {
+        return response.status(403).json({
+          error: "Votre compte a été suspendu",
         });
       }
 
@@ -102,13 +112,13 @@ export class AuthController {
       const userId = req.user?.userId;
 
       if (!userId) {
-        return res.status(401).json({ error: "Non autorisé " });
+        return res.status(401).json({ error: "Non autorisé" });
       }
 
       await AuthService.logout(userId);
 
       return res.status(200).json({
-        message: "Déconnexion réussie ",
+        message: "Déconnexion réussie",
       });
     } catch (error) {
       return next(error);
@@ -134,7 +144,10 @@ export class AuthController {
       });
     } catch (error: any) {
       if (error.message === "USER_NOT_FOUND") {
-        return res.status(404).json({ error: "Utilisateur non trouvé " });
+        return res.status(404).json({ error: "Utilisateur non trouvé" });
+      }
+      if (error.message === "USER_BANNED") {
+        return res.status(403).json({ error: "Votre compte a été suspendu" });
       }
       return next(error);
     }
@@ -146,18 +159,19 @@ export class AuthController {
     next: NextFunction,
   ) {
     try {
-      const token = request.query.token as string;
+      const parsed = verifyTokenQuerySchema.safeParse(request.query);
 
-      if (!token || typeof token !== "string") {
-        return response
-          .status(400)
-          .json({ error: "Le token de vérification valide est requis " });
+      if (!parsed.success) {
+        return response.status(400).json({
+          error: "Le token de vérification valide est requis",
+          details: z.treeifyError(parsed.error),
+        });
       }
 
-      const result = await AuthService.verifyChallenge(token);
+      const result = await AuthService.verifyChallenge(parsed.data.token);
 
       return response.status(200).json({
-        message: "Vérification effectuée avec succès ",
+        message: "Vérification effectuée avec succès",
         ...result,
       });
     } catch (error: any) {
@@ -171,21 +185,30 @@ export class AuthController {
     next: NextFunction,
   ) {
     try {
-      const { userId, code } = request.body;
+      const parsed = verifyCodeSchema.safeParse(request.body);
 
-      if (!userId || typeof code !== "string" || code.length !== 6) {
-        return response
-          .status(400)
-          .json({ error: "Code à 6 chiffres requis " });
+      if (!parsed.success) {
+        return response.status(400).json({
+          error: "Code à 6 chiffres requis",
+          details: z.treeifyError(parsed.error),
+        });
       }
 
-      const result = await AuthService.verifyCodeChallenge(userId, code);
+      const result = await AuthService.verifyCodeChallenge(
+        parsed.data.userId,
+        parsed.data.code,
+      );
 
       return response.status(200).json({
-        message: "Authentification 2FA réussie ",
+        message: "Authentification 2FA réussie",
         ...result,
       });
     } catch (error: any) {
+      if (error.message === "USER_BANNED") {
+        return response
+          .status(403)
+          .json({ error: "Votre compte a été suspendu" });
+      }
       return next(error);
     }
   }
@@ -196,18 +219,19 @@ export class AuthController {
     next: NextFunction,
   ) {
     try {
-      const { userId } = request.body;
+      const parsed = userIdBodySchema.safeParse(request.body);
 
-      if (!userId || typeof userId !== "string") {
-        return response
-          .status(400)
-          .json({ error: "L'identifiant utilisateur est requis " });
+      if (!parsed.success) {
+        return response.status(400).json({
+          error: "L'identifiant utilisateur est requis",
+          details: z.treeifyError(parsed.error),
+        });
       }
 
-      const result = await AuthService.createChallenge(userId);
+      const result = await AuthService.createChallenge(parsed.data.userId);
 
       return response.status(200).json({
-        message: "Un nouveau lien de vérification a été envoyé par email ",
+        message: "Un nouveau lien de vérification a été envoyé par email",
         ...result,
       });
     } catch (error: any) {
@@ -221,18 +245,19 @@ export class AuthController {
     next: NextFunction,
   ) {
     try {
-      const { userId } = request.body;
+      const parsed = userIdBodySchema.safeParse(request.body);
 
-      if (!userId || typeof userId !== "string") {
-        return response
-          .status(400)
-          .json({ error: "L'identifiant utilisateur est requis " });
+      if (!parsed.success) {
+        return response.status(400).json({
+          error: "L'identifiant utilisateur est requis",
+          details: z.treeifyError(parsed.error),
+        });
       }
 
-      await AuthService.createCodeChallenge(userId);
+      await AuthService.createCodeChallenge(parsed.data.userId);
 
       return response.status(200).json({
-        message: "Un nouveau code de vérification a été envoyé par email ",
+        message: "Un nouveau code de vérification a été envoyé par email",
       });
     } catch (error: any) {
       return next(error);
@@ -258,7 +283,7 @@ export class AuthController {
 
       return res.status(200).json({
         message:
-          "Si un compte est associé à cet email, un lien de réinitialisation a été envoyé ",
+          "Si un compte est associé à cet email, un lien de réinitialisation a été envoyé",
       });
     } catch (error) {
       return next(error);
@@ -286,31 +311,33 @@ export class AuthController {
       );
 
       return res.status(200).json({
-        message: "Mot de passe réinitialisé avec succès ",
+        message: "Mot de passe réinitialisé avec succès",
       });
     } catch (error: any) {
       if (error.message === "INVALID_OR_EXPIRED_TOKEN") {
-        return res.status(400).json({ error: "Lien invalide ou expiré " });
+        return res.status(400).json({ error: "Lien invalide ou expiré" });
       }
 
       return next(error);
     }
   }
+
   static async resendVerificationEmailHandler(
     request: Request,
     response: Response,
     next: NextFunction,
   ) {
     try {
-      const { email } = request.body;
+      const parsed = resendVerificationEmailSchema.safeParse(request.body);
 
-      if (!email || typeof email !== "string") {
+      if (!parsed.success) {
         return response.status(400).json({
           error: "Une adresse email valide est requise",
+          details: z.treeifyError(parsed.error),
         });
       }
 
-      await AuthService.resendVerificationEmail(email);
+      await AuthService.resendVerificationEmail(parsed.data.email);
 
       return response.status(200).json({
         message:
