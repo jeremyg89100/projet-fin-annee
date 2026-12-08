@@ -15,7 +15,6 @@ interface PriceTrendArrowProps {
 /** Flèche en laiton à côté d'un prix : ↗ hausse, → stable, ↘ baisse. Rien si la tendance est inconnue. */
 export function PriceTrendArrow({ trend }: PriceTrendArrowProps) {
   const gradientId = useId();
-  if (!trend) return null;
 
   return (
     <span className={`tendance tendance--${trend}`} role="img" aria-label={LABELS[trend]} title={LABELS[trend]}>
