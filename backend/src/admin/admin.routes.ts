@@ -17,6 +17,6 @@ router.patch('/userRole/:userId', adminController.changeRole);
 
 router.get('/logger-dev', adminController.listLogger)
 
-router.post('promo-code', adminController.ajoutCodePromo);
+router.post('/promo-code', adminController.ajoutCodePromo);
 
 export default router;

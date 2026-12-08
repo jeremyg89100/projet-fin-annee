@@ -1,12 +1,16 @@
 import { apiRequest } from './client';
-import type { ToggleLikeResponse } from '../types/like';
 
-export function toggleProductLike(productId: string): Promise<ToggleLikeResponse> {
-  return apiRequest<ToggleLikeResponse>(`/products/${encodeURIComponent(productId)}/like`, {
+export interface LikeResult {
+  liked: boolean;
+  likesCount: number;
+}
+
+/** Ajoute ou retire le like de l'utilisateur connecté sur un produit. */
+export function toggleProductLike(productId: string): Promise<LikeResult> {
+  return apiRequest<LikeResult>(`/products/${encodeURIComponent(productId)}/like`, {
     method: 'POST',
     errorMessages: {
-      400: 'Identifiant produit invalide.',
-      401: 'Tu dois être connecté pour liker un produit.',
+      401: 'Connecte-toi pour aimer un produit.',
       404: 'Produit introuvable.',
     },
   });

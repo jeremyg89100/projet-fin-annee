@@ -6,5 +6,5 @@ export interface NewPromoCode {
   amount: number;
   /** Dates ISO 8601. */
   startsAt: string;
-  endsAt: string;
+  expiresAt: string;
 }
