@@ -28,7 +28,8 @@ export const updatePasswordSchema = z.object({
   oldPassword: z.string().min(1, "L'ancien mot de passe est requis."),
   newPassword: z
     .string()
-    .min(8, "Le nouveau mot de passe doit contenir au moins 8 caractères."),
+    .min(8, "Le nouveau mot de passe doit contenir au moins 8 caractères.")
+    .max(128, "Le nouveau mot de passe ne doit pas dépasser 128 caractères."),
 });
 
 export type UpdatePasswordDto = z.infer<typeof updatePasswordSchema>;
@@ -48,3 +49,7 @@ export const deleteAccountSchema = z.object({
 });
 
 export type DeleteAccountDto = z.infer<typeof deleteAccountSchema>;
+
+export interface ValidateUserOptions {
+  requirePasswordHash?: boolean;
+}

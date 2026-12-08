@@ -18,12 +18,14 @@ export class UserController {
       const userId = request.user?.userId;
 
       if (!userId) {
-        return response.status(401).json({ message: "Non autorisé" });
+        return response
+          .status(401)
+          .json({ error: "Authentification requise." });
       }
 
       const user = await UserService.getProfile(userId);
 
-      response.status(200).json(user);
+      return response.status(200).json(user);
     } catch (error) {
       return next(error);
     }
@@ -38,7 +40,9 @@ export class UserController {
       const userId = request.user?.userId;
 
       if (!userId) {
-        return response.status(401).json({ message: "Non autorisé" });
+        return response
+          .status(401)
+          .json({ error: "Authentification requise." });
       }
 
       const parsedInput = updateProfileSchema.safeParse(request.body);
@@ -70,7 +74,9 @@ export class UserController {
       const userId = request.user?.userId;
 
       if (!userId) {
-        return response.status(401).json({ message: "Non autorisé" });
+        return response
+          .status(401)
+          .json({ error: "Authentification requise." });
       }
 
       const parsedInput = updatePasswordSchema.safeParse(request.body);
@@ -102,7 +108,9 @@ export class UserController {
       const userId = request.user?.userId;
 
       if (!userId) {
-        return response.status(401).json({ message: "Non autorisé" });
+        return response
+          .status(401)
+          .json({ error: "Authentification requise." });
       }
 
       const parsedInput = toggle2FaSchema.safeParse(request.body);
@@ -131,7 +139,9 @@ export class UserController {
       const userId = request.user?.userId;
 
       if (!userId) {
-        return response.status(401).json({ message: "Non autorisé" });
+        return response
+          .status(401)
+          .json({ error: "Authentification requise." });
       }
 
       const parsedInput = deleteAccountSchema.safeParse(request.body);

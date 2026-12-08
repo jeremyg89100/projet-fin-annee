@@ -1,16 +1,14 @@
 import argon2 from "argon2";
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-import {
+import type {
   DeleteAccountDto,
   Toggle2FaDto,
   UpdatePasswordDto,
   UpdateProfileDto,
+  ValidateUserOptions,
 } from "../schemas/user.schema.js";
 import { revokeUser } from "../security/blacklist.service.js";
-
-interface ValidateUserOptions {
-  requirePasswordHash?: boolean;
-}
 
 export class UserService {
   private static async getValidUser(
@@ -22,18 +20,19 @@ export class UserService {
     });
 
     if (!user || user.deletedAt !== null) {
-      throw { status: 404, message: "Utilisateur introuvable." };
+      throw new AppError(404, "Utilisateur introuvable.", "USER_NOT_FOUND");
     }
 
     if (user.isBanned) {
-      throw { status: 403, message: "Votre compte est banni." };
+      throw new AppError(403, "Votre compte est banni.", "USER_BANNED");
     }
 
     if (options.requirePasswordHash && !user.passwordHash) {
-      throw {
-        status: 400,
-        message: "Ce compte ne possède pas de mot de passe.",
-      };
+      throw new AppError(
+        400,
+        "Ce compte ne possède pas de mot de passe.",
+        "NO_PASSWORD_SET",
+      );
     }
 
     return user;
@@ -66,7 +65,11 @@ export class UserService {
     );
 
     if (!isPasswordValid) {
-      throw { status: 400, message: "L’ancien mot de passe est incorrect." };
+      throw new AppError(
+        400,
+        "L’ancien mot de passe est incorrect.",
+        "INVALID_PASSWORD",
+      );
     }
 
     const newPasswordHash = await argon2.hash(dto.newPassword);
@@ -90,7 +93,7 @@ export class UserService {
     );
 
     if (!isPasswordValid) {
-      throw { status: 400, message: "Mot de passe incorrect." };
+      throw new AppError(400, "Mot de passe incorrect.", "INVALID_PASSWORD");
     }
 
     const COOLDOWN_MS = 15 * 60 * 1000;
@@ -100,10 +103,11 @@ export class UserService {
 
       if (timePassed < COOLDOWN_MS) {
         const remainingMinutes = Math.ceil((COOLDOWN_MS - timePassed) / 60000);
-        throw {
-          status: 429,
-          message: `Veuillez attendre ${remainingMinutes} minutes avant de pouvoir modifier la double authentification à nouveau.`,
-        };
+        throw new AppError(
+          429,
+          `Veuillez attendre ${remainingMinutes} minutes avant de pouvoir modifier la double authentification à nouveau.`,
+          "TWO_FACTOR_COOLDOWN",
+        );
       }
     }
 
@@ -140,7 +144,7 @@ export class UserService {
     );
 
     if (!isPasswordValid) {
-      throw { status: 400, message: "Mot de passe incorrect." };
+      throw new AppError(400, "Mot de passe incorrect.", "INVALID_PASSWORD");
     }
 
     const now = new Date();
