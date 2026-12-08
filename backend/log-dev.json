@@ -1,0 +1,30 @@
+[
+  {
+    "date": "2026-12-07T15:52:10.182Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T15:52:10.275Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T15:53:35.665Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-07T15:53:35.672Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  }
+]

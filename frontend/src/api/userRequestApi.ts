@@ -19,10 +19,10 @@ const text = (raw: RawUserRequest, keys: string[]): string => {
 
 function toUserRequest(raw: RawUserRequest): UserRequest {
   return {
-    id: text(raw, ['id', '_id', 'requestId', 'userRequestId']),
+    id: Number(text(raw, ['id', '_id', 'requestId', 'userRequestId'])),
     name: text(raw, ['nom', 'name']),
     email: text(raw, ['email', 'mail']),
-    subject: text(raw, ['sujet', 'subject']),
+    sujet: text(raw, ['sujet', 'subject']),
     message: text(raw, ['message', 'content']),
     createdAt: text(raw, ['createdAt', 'date']) || null,
   };
