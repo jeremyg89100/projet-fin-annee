@@ -21,10 +21,6 @@
     "message": "Conflict"
   },
   {
-    "date": "2026-12-08T08:44:03.566Z",
-    "statusCode": 404,
-    "method": "POST",
-    "path": "/api/v1/admin/promo-code",
     "date": "2026-12-07T15:53:35.665Z",
     "statusCode": 404,
     "method": "GET",
@@ -93,5 +89,100 @@
     "method": "POST",
     "path": "/api/v1/auth/login",
     "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-08T10:15:04.507Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "[object Object]",
+    "stack": "Error: [object Object]\n    at devErrorCollector (/app/backend/src/middlewares/devLog.middleware.ts:44:54)\n    at Layer.handleError (/app/node_modules/router/lib/layer.js:118:33)\n    at trimPrefix (/app/node_modules/router/index.js:354:13)\n    at /app/node_modules/router/index.js:311:9\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at /app/node_modules/router/index.js:724:15\n    at next (/app/node_modules/router/index.js:290:14)\n    at next (/app/node_modules/router/lib/route.js:138:14)\n    at getProfileHandler (/app/backend/src/user/user.controller.ts:28:14)"
+  },
+  {
+    "date": "2026-12-08T10:15:04.693Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "[object Object]",
+    "stack": "Error: [object Object]\n    at devErrorCollector (/app/backend/src/middlewares/devLog.middleware.ts:44:54)\n    at Layer.handleError (/app/node_modules/router/lib/layer.js:118:33)\n    at trimPrefix (/app/node_modules/router/index.js:354:13)\n    at /app/node_modules/router/index.js:311:9\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at /app/node_modules/router/index.js:724:15\n    at next (/app/node_modules/router/index.js:290:14)\n    at next (/app/node_modules/router/lib/route.js:138:14)\n    at getProfileHandler (/app/backend/src/user/user.controller.ts:28:14)"
+  },
+  {
+    "date": "2026-12-08T10:15:42.730Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "[object Object]",
+    "stack": "Error: [object Object]\n    at devErrorCollector (/app/backend/src/middlewares/devLog.middleware.ts:44:54)\n    at Layer.handleError (/app/node_modules/router/lib/layer.js:118:33)\n    at trimPrefix (/app/node_modules/router/index.js:354:13)\n    at /app/node_modules/router/index.js:311:9\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at /app/node_modules/router/index.js:724:15\n    at next (/app/node_modules/router/index.js:290:14)\n    at next (/app/node_modules/router/lib/route.js:138:14)\n    at getProfileHandler (/app/backend/src/user/user.controller.ts:28:14)"
+  },
+  {
+    "date": "2026-12-08T10:15:42.911Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "[object Object]",
+    "stack": "Error: [object Object]\n    at devErrorCollector (/app/backend/src/middlewares/devLog.middleware.ts:44:54)\n    at Layer.handleError (/app/node_modules/router/lib/layer.js:118:33)\n    at trimPrefix (/app/node_modules/router/index.js:354:13)\n    at /app/node_modules/router/index.js:311:9\n    at processParams (/app/node_modules/router/index.js:619:12)\n    at next (/app/node_modules/router/index.js:305:5)\n    at /app/node_modules/router/index.js:724:15\n    at next (/app/node_modules/router/index.js:290:14)\n    at next (/app/node_modules/router/lib/route.js:138:14)\n    at getProfileHandler (/app/backend/src/user/user.controller.ts:28:14)"
+  },
+  {
+    "date": "2026-12-08T10:24:29.675Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T10:25:01.363Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T10:25:09.499Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T10:25:34.585Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T10:25:37.560Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T10:30:56.735Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T10:31:22.699Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T10:31:28.624Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T10:44:10.110Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
   }
 ]

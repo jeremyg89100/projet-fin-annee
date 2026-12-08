@@ -68,7 +68,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!user?.passwordHash) {
+    if (!user?.passwordHash || user.deletedAt !== null) {
       throw new Error("INVALID_CREDENTIALS");
     }
 
@@ -122,7 +122,10 @@ export class AuthService {
         },
       });
     } catch (logError) {
-      console.error("[auth.service.logout] Impossible d'enregistrer l'AccessLog :", logError);
+      console.error(
+        "[auth.service.logout] Impossible d'enregistrer l'AccessLog :",
+        logError,
+      );
     }
 
     return { success: true };
@@ -134,7 +137,7 @@ export class AuthService {
       omit: { passwordHash: true },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt !== null) {
       throw new Error("USER_NOT_FOUND");
     }
 
@@ -330,7 +333,7 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt !== null) {
       throw new Error("Utilisateur non trouvé ");
     }
 
@@ -357,7 +360,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!existingUser) {
+    if (!existingUser || existingUser.deletedAt !== null) {
       return { success: true };
     }
 
