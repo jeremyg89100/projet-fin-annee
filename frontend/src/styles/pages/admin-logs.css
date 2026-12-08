@@ -93,3 +93,27 @@
   font-size: 12px;
   line-height: 1.5;
 }
+
+.admin-logs__lien {
+  display: block;
+  padding: 22px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: inherit;
+}
+
+.admin-logs__lien:hover {
+  background: #292F2B;
+}
+
+.admin-logs__lien:focus-visible {
+  outline: 2px solid #D9A078;
+  outline-offset: 3px;
+}
+
+.admin-logs__action {
+  display: inline-block;
+  margin-top: 14px;
+  color: #D9A078;
+  font-weight: 600;
+}

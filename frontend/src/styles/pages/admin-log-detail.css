@@ -1,0 +1,67 @@
+
+.admin-log-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 28px;
+}
+
+.admin-log-detail__etat {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #F1E9DD;
+}
+
+.admin-log-detail__etat--erreur {
+  color: #D98972;
+}
+
+.admin-log-detail__entete {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 18px;
+}
+
+.admin-log-detail__entete > div,
+.admin-log-detail__bloc {
+  padding: 20px;
+  background: #292F2B;
+  border: 1px solid #B77A43;
+  border-radius: 10px;
+}
+
+.admin-log-detail__label {
+  color: #D9A078;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.admin-log-detail__entete p,
+.admin-log-detail__bloc p {
+  margin: 10px 0 0;
+  color: #F1E9DD;
+  overflow-wrap: anywhere;
+}
+
+.admin-log-detail__bloc h2 {
+  margin: 0;
+  color: #D9A078;
+  font-size: 1rem;
+}
+
+.admin-log-detail__json {
+  margin: 16px 0 0;
+  padding: 20px;
+  max-height: 500px;
+  overflow: auto;
+  background: #1C211F;
+  border: 1px solid #B77A43;
+  border-radius: 8px;
+  color: #F1E9DD;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

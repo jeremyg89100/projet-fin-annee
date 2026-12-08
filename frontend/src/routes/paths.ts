@@ -4,31 +4,33 @@
  * (et celles des liens envoyés par mail par le backend).
  */
 export const PATHS = {
-  home: "/",
-  login: "/connexion",
-  register: "/inscription",
-  forgotPassword: "/mot-de-passe-oublie",
-  resetPassword: "/reset-password",
-  emailVerification: "/verification",
-  emailVerificationLink: "/verify-2fa",
-  twoFactor: "/code-a2f",
-  account: "/compte",
-  dashboard: "/dashboard",
-  products: "/produits",
-  product: "/produit/:productId",
-  productEdit: "/produits/:productId/edit",
-  cart: "/panier",
-  order: "/commande/:orderId",
-  chat: "/chat",
-  contact: "/contact",
-  calendar: "/calendrier",
-  privacy: "/confidentialite",
-  admin: "/admin",
-  adminAddProduct: "/admin/produits/ajouter",
-  adminUsers: "/admin/utilisateurs",
-  adminOrders: "/admin/commandes",
-  adminLogs: "/admin/logs",
-  adminRequests: "/admin/reclamations",
+  home: '/',
+  login: '/connexion',
+  register: '/inscription',
+  forgotPassword: '/mot-de-passe-oublie',
+  resetPassword: '/reset-password',
+  emailVerification: '/verification',
+  emailVerificationLink: '/verify-2fa',
+  twoFactor: '/code-a2f',
+  account: '/compte',
+  dashboard: '/dashboard',
+  products: '/produits',
+  product: '/produit/:productId',
+  productEdit: '/produits/:productId/edit',
+  cart: '/panier',
+  order: '/commande/:orderId',
+  chat: '/chat',
+  contact: '/contact',
+  calendar: '/calendrier',
+  privacy: '/confidentialite',
+  admin: '/admin',
+  adminAddProduct: '/admin/produits/ajouter',
+  adminUsers: '/admin/utilisateurs',
+  adminOrders: '/admin/commandes',
+  adminLogs: '/admin/logs',
+  adminRequests: '/admin/requetes',
+  adminRequest: '/admin/requetes/:requestId',
+  adminLog: '/admin/logs/:logId',
   checkoutSuccess: "/checkout/success",
   checkoutCancel: "/checkout/cancel",
 } as const;
@@ -44,3 +46,8 @@ export const productPath = (productId: string) =>
 export const productEditPath = (productId: string) =>
   `/produits/${encodeURIComponent(productId)}/edit`;
 export const orderPath = (orderId: number | string) => `/commande/${orderId}`;
+export const adminRequestPath = (requestId: number | string) =>
+  `/admin/requetes/${requestId}`;
+
+export const adminLogPath = (logId: number | string) =>
+  `/admin/logs/${logId}`;
