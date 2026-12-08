@@ -57,18 +57,20 @@ services:
       - path: backend/.env # SMTP_PASS, etc. (optionnel)
         required: false
     environment: # prioritaire sur backend/.env
+      NODE_OPTIONS: "--max-old-space-size=2048"
       DATABASE_URL: postgresql://app:app@db:5432/app
       PORT: "3000"
       FRONTEND_URL: http://127.0.0.1:5173 # liens des e-mails (vérification, reset) => le front, pas l'API
       REDIS_HOST: redis
       REDIS_PORT: "6379"
+    mem_limit: 3g
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
       db:
         condition: service_healthy
       redis:
-        condition: service_healthy
+        condition: service_started # ou service_healthy selon ta config actuelle
 
 volumes:
   pgdata:
