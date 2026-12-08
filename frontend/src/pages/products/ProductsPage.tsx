@@ -83,7 +83,7 @@ export function ProductsPage() {
                         name={product.name}
                         price={formatPrice(product.price)}
                         trend={product.trend}
-                        likes="—"
+                        likes={product.likes}
                       />
                       {canEdit && (
                         <Link to={productEditPath(product.id)} className="produit-item__editer">

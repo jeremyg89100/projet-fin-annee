@@ -57,7 +57,7 @@ export class StripeServiceError extends Error {
 export async function createCheckoutSessionForOrder(params: {
   orderId: string;
   requesterUserId: string;
-  requesterRole: string;
+  requesterRole?: string;
   requestOrigin?: string;
 }) {
   const order = await prisma.order.findUnique({

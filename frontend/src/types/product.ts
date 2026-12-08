@@ -7,6 +7,8 @@ export interface ProductSummary {
   price: number;
   /** `null` si le backend ne la renvoie pas encore dans la liste. */
   trend: PriceTrend | null;
+  /** `null` si le backend ne renvoie pas le nombre de likes. */
+  likes: number | null;
 }
 
 export interface ProductPage {
