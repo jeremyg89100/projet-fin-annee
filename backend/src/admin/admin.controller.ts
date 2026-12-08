@@ -5,6 +5,7 @@ import { AuthenticatedRequest } from "../middlewares/admin.middleware.js";
 
 const limit = 10;
 
+// Test
 export async function listUsers(req: Request, res: Response) {
     try {
         const page = Math.max(parseInt(req.query.page as string) || 1, 1);
@@ -176,5 +177,7 @@ export async function toggleBan(req: Request<{ userId: string }>, res: Response)
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Erreur interne" });
+
   }
+
 }

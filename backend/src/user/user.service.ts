@@ -142,9 +142,17 @@ export class UserService {
       throw { status: 400, message: "Mot de passe incorrect." };
     }
 
+    const now = new Date();
+    const datePart = `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`;
+    const archivedEmail =
+      `${user.email}_deleted_${datePart}_${Date.now()}`.slice(0, 320);
+
     await prisma.user.update({
       where: { id: userId },
-      data: { deletedAt: new Date() },
+      data: {
+        email: archivedEmail,
+        deletedAt: now,
+      },
     });
 
     return { message: "Compte supprimé avec succès !" };
