@@ -32,10 +32,12 @@ export interface Order {
 export interface ApiOrderItem {
   id?: string | number;
   productId?: string | number;
+  productName?: string;
   name?: string;
   nom?: string;
   quantity?: number;
   quantite?: number;
+  unitPrice?: number | string;
   price?: number | string;
   prix?: number | string;
 }
@@ -58,6 +60,8 @@ export interface ApiUserOrderDetail extends ApiUserOrderSummary {
   moyenPaiement?: string;
   promoCode?: string | null;
   codePromo?: string | null;
+  discountCode?: string | null;
+  customerName?: string;
   customer?: {
     firstName?: string;
     lastName?: string;
