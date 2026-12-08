@@ -1,0 +1,226 @@
+/* =========================================================
+   accueil.css — styles propres à la page d'accueil
+   (le reste vient de global.css)
+   ========================================================= */
+
+.intro {
+  --taille-rouage: clamp(84px, 24vw, 140px);
+  position: relative;
+  min-height: var(--taille-rouage);
+  /* Le rouage reste dans la marge du contenu pour ne pas toucher la jauge à gauche. */
+  padding: 26px var(--marge) 0 calc(var(--marge) + var(--taille-rouage) + 14px);
+}
+.rouage {
+  position: absolute;
+  left: var(--marge);
+  top: 20px;
+  width: var(--taille-rouage);
+  height: var(--taille-rouage);
+  pointer-events: none;
+}
+.intro__texte {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  /* La taille du titre suit la largeur de cette colonne (unités cqi) : il ne déborde jamais. */
+  container-type: inline-size;
+}
+.intro__surtitre {
+  margin: 0 0 8px;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--cuivre-clair);
+  text-transform: uppercase;
+}
+.intro__titre {
+  margin: 0;
+  /* « reste debout. » = 13 caractères en police mono (≈ 0,6 em chacun) → 12cqi tient toujours sur la largeur. */
+  font-size: clamp(20px, 12cqi, 36px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--creme);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.hero {
+  margin: 22px var(--marge) 0;
+}
+.filet--section { margin-top: 29px; }
+
+.nouveautes { padding: 18px var(--marge) 0; }
+.section-titre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: clamp(24px, 6.8vw, 28px);
+  font-weight: 700;
+  color: var(--creme);
+}
+.section-titre::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--bronze), transparent);
+}
+.nouveautes .panneau { margin-top: 20px; }
+
+/* ---------- Journal (slider des logs) ---------- */
+.hero.journal {
+  min-height: clamp(220px, 58vw, 260px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px clamp(18px, 5vw, 26px) 16px;
+}
+.journal__entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gris-ligne);
+  font-family: var(--police-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cuivre-clair);
+}
+.journal__voyant {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cuivre-clair);
+  box-shadow: 0 0 8px var(--cuivre-clair);
+}
+.journal__numero {
+  white-space: nowrap;
+  margin-left: auto;
+  color: var(--texte-doux);
+}
+.journal__corps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.journal__date {
+  margin: 0;
+  font-family: var(--police-mono);
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.journal__titre {
+  margin: 0;
+  font-size: clamp(18px, 5vw, 22px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--creme);
+}
+.journal__texte {
+  margin: 0;
+  font-size: clamp(13px, 3.6vw, 15px);
+  line-height: 1.45;
+  color: var(--texte-doux);
+}
+.journal__pied {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.journal__fleche {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--cuivre-clair);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cuivre-clair);
+  font-size: 0;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.journal__fleche::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+}
+.journal__fleche[aria-label="Log suivant"]::before {
+  transform: translateX(-2px) rotate(45deg);
+}
+.journal__fleche[aria-label="Log précédent"]::before {
+  transform: translateX(2px) rotate(-135deg);
+}
+.journal__fleche:hover {
+  background: var(--cuivre-clair);
+  color: var(--fond);
+}
+.journal__points {
+  display: flex;
+  gap: 8px;
+}
+.journal__points button {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid var(--cuivre-clair);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.journal__points button.actif { background: var(--cuivre-clair); }
+
+/* ---------- Ordinateur ---------- */
+@media (min-width: 980px) {
+  .accueil-haut {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 36px;
+    padding: 56px var(--marge) 0;
+  }
+  .intro {
+    --taille-rouage: clamp(110px, 9vw, 150px);
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    padding: 0 0 0 calc(var(--taille-rouage) + 22px);
+  }
+  .rouage {
+    left: 0;
+    top: 50%;
+    margin-top: calc(var(--taille-rouage) / -2);
+  }
+  .intro__surtitre { font-size: 14px; margin-bottom: 16px; }
+  .intro__titre { font-size: clamp(28px, 12.5cqi, 68px); line-height: 1.08; }
+
+  .hero { margin: 0; }
+  .hero.journal {
+    min-height: 320px;
+    padding: 30px 36px 22px;
+    gap: 20px;
+  }
+  .journal__entete { font-size: 12px; }
+  .journal__titre { font-size: 26px; }
+  .journal__texte { font-size: 16px; max-width: 52ch; }
+
+  .filet--section { margin-top: 64px; }
+
+  .nouveautes { padding-top: 40px; }
+  .section-titre { font-size: 34px; }
+  .nouveautes .panneau { margin-top: 28px; }
+  .nouveautes .grille-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .nouveautes .grille-produits { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}

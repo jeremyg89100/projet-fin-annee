@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma.js";
+import { logColonyEvent } from "../logs/publicLog.service.js";
 
 export type CalendarCategoryInput =
   | "SUPPLY"
@@ -70,6 +71,12 @@ export async function createCalendarEvent(input: {
       pressureLevel: true,
       createdAt: true,
     },
+  });
+
+  void logColonyEvent({
+    title: created.title,
+    type: created.category,
+    date: created.eventDate.toISOString().slice(0, 10),
   });
 
   return {

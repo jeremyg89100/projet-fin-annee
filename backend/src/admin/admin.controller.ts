@@ -1,9 +1,11 @@
-import { Response, Request } from "express";
+import { Response, Request, NextFunction } from "express";
 import { UserRole } from "../generated/prisma/enums.js";
 import * as adminService from "./admin.service.js"
+import { AuthenticatedRequest } from "../middlewares/admin.middleware.js";
 
 const limit = 10;
 
+// Test
 export async function listUsers(req: Request, res: Response) {
     try {
         const page = Math.max(parseInt(req.query.page as string) || 1, 1);
@@ -97,4 +99,85 @@ export async function addProducts(req: Request, res: Response) {
         console.error(err);
         res.status(500).json({ error: "Erreur interne"});
     }
+}
+
+export async function listLogger(
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+) {
+    try {
+        const logs = await adminService.getDevLogs();
+        return res.status(200).json({ logs });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+export async function ajoutCodePromo(req: AuthenticatedRequest, res: Response) {
+    const { code, type, amount, startsAt, expiresAt } = req.body ?? {};
+
+    if (typeof code !== "string" || !/^[A-Z0-9_-]{3,30}$/.test(code.trim().toUpperCase())) {
+        return res.status(400).json({ error: "code invalide (3 à 30 caractères : A-Z, 0-9, _ ou -)" });
+    }
+    if (!["PERCENTAGE", "FIXED_AMOUNT"].includes(type)) {
+        return res.status(400).json({ error: "type doit être PERCENT ou FIXED" });
+    }
+    if (typeof amount !== "number" || amount <= 0) {
+        return res.status(400).json({ error: "amount doit être un nombre positif" });
+    }
+    if (type === "PERCENT" && amount > 100) {
+        return res.status(400).json({ error: "Un pourcentage ne peut pas dépasser 100" });
+    }
+
+    const start = startsAt === undefined ? new Date() : new Date(startsAt);
+    if (isNaN(start.getTime())) {
+        return res.status(400).json({ error: "startsAt doit être une date valide" });
+    }
+
+    if (expiresAt === undefined) {
+        return res.status(400).json({ error: "expiresAt est obligatoire" });
+    }
+    const end = new Date(expiresAt);
+    if (isNaN(end.getTime()) || end <= new Date()) {
+        return res.status(400).json({ error: "expiresAt doit être une date future valide" });
+    }
+    if (end <= start) {
+        return res.status(400).json({ error: "expiresAt doit être postérieure à startsAt" });
+    }
+
+    try {
+        const discount = await adminService.ajoutCodePromo({
+        code: code.trim().toUpperCase(),
+        type,
+        amount,
+        startsAt: start,
+        expiresAt: end,
+        });
+        return res.status(201).json(discount);
+    } catch (err: any) {
+        if (err.code === "P2002") {
+        return res.status(409).json({ error: "Ce code promo existe déjà" });
+        }
+        console.error(err);
+        return res.status(500).json({ error: "Erreur interne" });
+    }
+}
+
+export async function toggleBan(req: Request<{ userId: string }>, res: Response) {
+  try {
+    const { userId } = req.params;
+    const updatedUser = await adminService.toggleUserBan(userId);
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
+
+    return res.json(updatedUser);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Erreur interne" });
+
+  }
+
 }

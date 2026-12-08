@@ -1,20 +1,24 @@
 import { Router } from "express";
 import { requireAdmin } from "../middlewares/admin.middleware.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
-import { listProducts, listUsers, listOrders, changeRole, addProducts, listLogger} from "./admin.controller.js";
+import * as adminController from "./admin.controller.js";
 
 const router = Router();
 
-router.use(requireAdmin)
+router.use(authMiddleware, requireAdmin);
 
-router.get('/users', listUsers);
+router.get('/users', adminController.listUsers);
 
-router.get('/products', listProducts);
+router.get('/products', adminController.listProducts);
 
-router.post('/products', addProducts)
+router.post('/products', adminController.addProducts);
 
-router.get('/orders', listOrders);
+router.get('/orders', adminController.listOrders);
 
-router.patch('/userRole/:userId', changeRole);
+router.patch('/userRole/:userId', adminController.changeRole);
+
+router.get('/logger-dev', adminController.listLogger)
+
+router.post('/promo-code', adminController.ajoutCodePromo);
 
 export default router;

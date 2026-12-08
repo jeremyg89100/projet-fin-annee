@@ -68,7 +68,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!user?.passwordHash) {
+    if (!user?.passwordHash || user.deletedAt !== null) {
       throw new Error("INVALID_CREDENTIALS");
     }
 
@@ -80,6 +80,10 @@ export class AuthService {
 
     if (!user.isEmailVerified) {
       throw new Error("EMAIL_NOT_VERIFIED");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     if (user.is2FA) {
@@ -110,12 +114,19 @@ export class AuthService {
   }
 
   static async logout(userId: string) {
-    await prisma.accessLog.create({
-      data: {
-        userId,
-        type: "LOGOUT",
-      },
-    });
+    try {
+      await prisma.accessLog.create({
+        data: {
+          userId,
+          type: "LOGOUT",
+        },
+      });
+    } catch (logError) {
+      console.error(
+        "[auth.service.logout] Impossible d'enregistrer l'AccessLog :",
+        logError,
+      );
+    }
 
     return { success: true };
   }
@@ -126,8 +137,12 @@ export class AuthService {
       omit: { passwordHash: true },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt !== null) {
       throw new Error("USER_NOT_FOUND");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     return user;
@@ -160,7 +175,7 @@ export class AuthService {
       },
     });
 
-    const baseUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
+    const baseUrl = process.env.FRONTEND_URL ?? "http://127.0.0.1:5173";
     const verificationUrl = `${baseUrl}${path}?token=${rawToken}`;
 
     try {
@@ -190,7 +205,6 @@ export class AuthService {
       where: {
         codeHash: codeHash,
         usedAt: null,
-        // gt -> greater than -> expiresAt > new Date()
         expiresAt: { gt: new Date() },
       },
     });
@@ -236,7 +250,6 @@ export class AuthService {
       },
     });
 
-    // Intégration de la queue de manière non bloquante pour la réponse http
     try {
       await verificationEmailQueue.add("send-verification-email", {
         recipientEmail: user.email,
@@ -265,7 +278,6 @@ export class AuthService {
       },
     });
 
-    // Ne pas révéler si l'adresse email possède un compte
     if (!user || user.isEmailVerified) {
       return { success: true };
     }
@@ -321,8 +333,12 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt !== null) {
       throw new Error("Utilisateur non trouvé ");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
@@ -344,7 +360,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!existingUser) {
+    if (!existingUser || existingUser.deletedAt !== null) {
       return { success: true };
     }
 
