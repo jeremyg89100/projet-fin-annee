@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { AuthController } from "./auth.controller.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
 import {
-  authMiddleware,
   loginLimiter,
   resendCodeLimiter,
-} from "../middlewares/auth.middleware.js";
+} from "../middlewares/rate-limite.middleware.js";
 
 const router = Router();
 

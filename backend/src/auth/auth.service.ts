@@ -3,6 +3,8 @@ import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
+import type { LoginInput, RegisterInput } from "../schemas/auth.schema.js";
+import { env } from "../config/env.js";
 
 export interface ChallengeResult {
   success: boolean;
@@ -11,20 +13,28 @@ export interface ChallengeResult {
   token?: string;
 }
 
-export interface RegisterParams {
-  email: string;
-  firstName: string;
-  lastName: string;
-  password: string;
-}
+// On fait une fonction d'aide qui compare deux hash sécuriser en temps
+export function hashesMatch(
+  storedHash: string,
+  candidateHash: string,
+): boolean {
+  if (storedHash.length !== candidateHash.length) {
+    return false;
+  }
 
-export interface LoginParams {
-  email: string;
-  password: string;
+  const storedBuffer = Buffer.from(storedHash, "hex");
+  const candidateBuffer = Buffer.from(candidateHash, "hex");
+
+  if (storedBuffer.length !== candidateBuffer.length) {
+    return false;
+  }
+
+  // Permet de vérifier l'égalité en protègeant le temps de réponse qui peut servir d'indice d'attaque
+  return crypto.timingSafeEqual(storedBuffer, candidateBuffer);
 }
 
 export class AuthService {
-  static async register(data: RegisterParams) {
+  static async register(data: RegisterInput) {
     const normalizedEmail = data.email.trim().toLowerCase();
 
     const existingUser = await prisma.user.findUnique({
@@ -61,14 +71,14 @@ export class AuthService {
     return createdUser;
   }
 
-  static async login({ email, password }: LoginParams) {
+  static async login({ email, password }: LoginInput) {
     const normalizedEmail = email.trim().toLowerCase();
 
     const user = await prisma.user.findUnique({
       where: { email: normalizedEmail },
     });
 
-    if (!user?.passwordHash || user.deletedAt !== null) {
+    if (!user?.passwordHash || user.deletedAt) {
       throw new Error("INVALID_CREDENTIALS");
     }
 
@@ -95,10 +105,13 @@ export class AuthService {
       };
     }
 
-    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
-    const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
-      expiresIn: "24h",
-    });
+    const token = jwt.sign(
+      { userId: user.id, role: user.role },
+      env.JWT_SECRET,
+      {
+        expiresIn: "24h",
+      },
+    );
 
     return {
       requires2FA: false as const,
@@ -137,7 +150,7 @@ export class AuthService {
       omit: { passwordHash: true },
     });
 
-    if (!user || user.deletedAt !== null) {
+    if (!user || user.deletedAt) {
       throw new Error("USER_NOT_FOUND");
     }
 
@@ -157,25 +170,32 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (!user) {
-      throw new Error(`Utilisateur avec l'ID "${userId}" introuvable.`);
+    if (!user || user.deletedAt) {
+      throw new Error("USER_NOT_FOUND");
     }
 
+    const purpose =
+      jobType === "FORGOT_PASSWORD" ? "PASSWORD_RESET" : "EMAIL_VERIFICATION";
+
     const rawToken = crypto.randomBytes(32).toString("hex");
-
     const codeHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+    await prisma.twoFactorChallenge.updateMany({
+      where: { userId, purpose, usedAt: null },
+      data: { usedAt: new Date() },
+    });
 
     await prisma.twoFactorChallenge.create({
       data: {
         userId,
+        purpose,
         codeHash,
         expiresAt,
       },
     });
 
-    const baseUrl = process.env.FRONTEND_URL ?? "http://127.0.0.1:5173";
+    const baseUrl = env.FRONTEND_URL;
     const verificationUrl = `${baseUrl}${path}?token=${rawToken}`;
 
     try {
@@ -201,31 +221,41 @@ export class AuthService {
   static async verifyChallenge(rawToken: string): Promise<ChallengeResult> {
     const codeHash = crypto.createHash("sha256").update(rawToken).digest("hex");
 
-    const challenge = await prisma.twoFactorChallenge.findFirst({
-      where: {
-        codeHash: codeHash,
-        usedAt: null,
-        expiresAt: { gt: new Date() },
-      },
-    });
+    // On passe en transaction pour rollback et s'assurer que tout le flux soit utilisé jusqu'au bout ou on rollback
+    const userId = await prisma.$transaction(async (tx) => {
+      const challenge = await tx.twoFactorChallenge.findFirst({
+        where: {
+          codeHash,
+          purpose: "EMAIL_VERIFICATION",
+          usedAt: null,
+          expiresAt: { gt: new Date() },
+        },
+      });
 
-    if (!challenge) {
-      throw new Error("Lien de vérification invalide ou expiré ");
-    }
+      if (!challenge) {
+        throw new Error("Lien de vérification invalide ou expiré");
+      }
 
-    await prisma.twoFactorChallenge.update({
-      where: { id: challenge.id },
-      data: { usedAt: new Date() },
-    });
+      const consumed = await tx.twoFactorChallenge.updateMany({
+        where: { id: challenge.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
 
-    await prisma.user.update({
-      where: { id: challenge.userId },
-      data: { isEmailVerified: true },
+      if (consumed.count === 0) {
+        throw new Error("Lien de vérification invalide ou expiré");
+      }
+
+      await tx.user.update({
+        where: { id: challenge.userId },
+        data: { isEmailVerified: true },
+      });
+
+      return challenge.userId;
     });
 
     return {
       success: true,
-      userId: challenge.userId,
+      userId,
     };
   }
 
@@ -234,17 +264,28 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (!user) {
-      throw new Error(`Utilisateur avec l'ID "${userId}" introuvable `);
+    if (!user || user.deletedAt) {
+      throw new Error("USER_NOT_FOUND");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     const otpCode = crypto.randomInt(100000, 1000000).toString();
     const codeHash = crypto.createHash("sha256").update(otpCode).digest("hex");
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
+    // On invalide les anciens mails de liés a la personne s'ils sont inutilisés
+    await prisma.twoFactorChallenge.updateMany({
+      where: { userId, purpose: "TWO_FACTOR_OTP", usedAt: null },
+      data: { usedAt: new Date() },
+    });
+
     await prisma.twoFactorChallenge.create({
       data: {
         userId,
+        purpose: "TWO_FACTOR_OTP",
         codeHash,
         expiresAt,
       },
@@ -275,10 +316,11 @@ export class AuthService {
       select: {
         id: true,
         isEmailVerified: true,
+        deletedAt: true,
       },
     });
 
-    if (!user || user.isEmailVerified) {
+    if (!user || user.deletedAt || user.isEmailVerified) {
       return { success: true };
     }
 
@@ -294,6 +336,7 @@ export class AuthService {
     const challenge = await prisma.twoFactorChallenge.findFirst({
       where: {
         userId,
+        purpose: "TWO_FACTOR_OTP",
         usedAt: null,
         expiresAt: { gt: new Date() },
       },
@@ -301,7 +344,7 @@ export class AuthService {
     });
 
     if (!challenge) {
-      throw new Error("Code de vérification expiré ou introuvable ");
+      throw new Error("Code de vérification expiré ou introuvable");
     }
 
     if (challenge.attempts >= 5) {
@@ -310,41 +353,65 @@ export class AuthService {
         data: { usedAt: new Date() },
       });
       throw new Error(
-        "Nombre maximal de tentatives atteint, demandez un nouveau code ",
+        "Nombre maximal de tentatives atteint, demandez un nouveau code",
       );
     }
 
-    if (challenge.codeHash !== codeHash) {
+    // Si l'utilisateur ne renvoit pas le bon code par rapport a celui recu en mail
+    if (!hashesMatch(challenge.codeHash, codeHash)) {
+      const nextAttempts = challenge.attempts + 1;
+      const hasReachedMaxAttempts = nextAttempts >= 5;
+
+      const updateData: { attempts: number; usedAt?: Date } = {
+        attempts: nextAttempts,
+      };
+
+      // Si on a atteint la quantité max d'essai on invalide le code
+      if (hasReachedMaxAttempts) {
+        updateData.usedAt = new Date();
+      }
+
       await prisma.twoFactorChallenge.update({
         where: { id: challenge.id },
-        data: { attempts: challenge.attempts + 1 },
+        data: updateData,
       });
+
+      const remaining = 5 - nextAttempts;
       throw new Error(
-        `Code incorrect, il vous reste ${4 - challenge.attempts} tentatives`,
+        remaining > 0
+          ? `Code incorrect, il vous reste ${remaining} tentatives`
+          : "Nombre maximal de tentatives atteint, demandez un nouveau code",
       );
     }
 
-    await prisma.twoFactorChallenge.update({
-      where: { id: challenge.id },
+    const consumed = await prisma.twoFactorChallenge.updateMany({
+      where: { id: challenge.id, usedAt: null },
       data: { usedAt: new Date() },
     });
+
+    if (consumed.count === 0) {
+      throw new Error("Code de vérification expiré ou déjà utilisé");
+    }
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
     });
 
-    if (!user || user.deletedAt !== null) {
-      throw new Error("Utilisateur non trouvé ");
+    if (!user || user.deletedAt) {
+      throw new Error("USER_NOT_FOUND");
     }
 
     if (user.isBanned) {
       throw new Error("USER_BANNED");
     }
 
-    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
-    const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
-      expiresIn: "24h",
-    });
+    const token = jwt.sign(
+      { userId: user.id, role: user.role },
+      env.JWT_SECRET,
+      {
+        expiresIn: "24h",
+      },
+    );
 
     return {
       success: true,
@@ -360,7 +427,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!existingUser || existingUser.deletedAt !== null) {
+    if (!existingUser || existingUser.deletedAt || existingUser.isBanned) {
       return { success: true };
     }
 
@@ -377,25 +444,36 @@ export class AuthService {
     const challenge = await prisma.twoFactorChallenge.findFirst({
       where: {
         codeHash,
+        purpose: "PASSWORD_RESET",
         usedAt: null,
         expiresAt: { gt: new Date() },
       },
+      include: {
+        user: { select: { deletedAt: true, isBanned: true } },
+      },
     });
 
-    if (!challenge) {
+    if (!challenge || challenge.user.deletedAt || challenge.user.isBanned) {
       throw new Error("INVALID_OR_EXPIRED_TOKEN");
     }
 
-    await prisma.twoFactorChallenge.update({
-      where: { id: challenge.id },
-      data: { usedAt: new Date() },
-    });
-
     const hashedPassword = await argon2.hash(newPassword);
 
-    await prisma.user.update({
-      where: { id: challenge.userId },
-      data: { passwordHash: hashedPassword },
+    // On passe par une transaction comme ca si on a un problème on rollback
+    await prisma.$transaction(async (tx) => {
+      const consumed = await tx.twoFactorChallenge.updateMany({
+        where: { id: challenge.id, usedAt: null },
+        data: { usedAt: new Date() },
+      });
+
+      if (consumed.count === 0) {
+        throw new Error("INVALID_OR_EXPIRED_TOKEN");
+      }
+
+      await tx.user.update({
+        where: { id: challenge.userId },
+        data: { passwordHash: hashedPassword },
+      });
     });
 
     return { success: true };

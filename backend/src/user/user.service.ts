@@ -6,6 +6,7 @@ import {
   UpdatePasswordDto,
   UpdateProfileDto,
 } from "../schemas/user.schema.js";
+import { revokeUser } from "../security/blacklist.service.js";
 
 interface ValidateUserOptions {
   requirePasswordHash?: boolean;
@@ -154,6 +155,8 @@ export class UserService {
         deletedAt: now,
       },
     });
+
+    await revokeUser(userId);
 
     return { message: "Compte supprimé avec succès !" };
   }
