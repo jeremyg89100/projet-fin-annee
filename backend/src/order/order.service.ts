@@ -1,5 +1,11 @@
+import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import type { CreateOrderInput } from "../schemas/order.schema.js";
+import {
+  logProductPurchase,
+  logPriceIncrease,
+} from "../logs/publicLog.service.js";
+import { computeNextPrice } from "../products/products.service.js";
 
 const ORDERS_PAGE_SIZE = 10;
 
@@ -10,7 +16,7 @@ function roundCurrency(amount: number): number {
 
 export class OrderService {
   private async restoreStock(
-    tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+    tx: Prisma.TransactionClient,
     items: { productId: string | null; quantity: number }[],
   ) {
     for (const item of items) {
@@ -25,6 +31,65 @@ export class OrderService {
               decrement: item.quantity,
             },
           },
+        });
+      }
+    }
+  }
+
+  // On réutilise la fonction qui était dans le stripe service mais au bon endroit cette fois
+  private async applyDynamicPricingAndLogs(
+    tx: Prisma.TransactionClient,
+    order: {
+      items: {
+        productId: string | null;
+        productName: string;
+        quantity: number;
+      }[];
+      user: { firstName: string; lastName: string };
+    },
+  ) {
+    for (const item of order.items) {
+      // On lance les logs d'achats
+      void logProductPurchase({
+        firstName: order.user.firstName,
+        lastName: order.user.lastName,
+        productName: item.productName,
+        quantity: item.quantity,
+      });
+
+      if (!item.productId) continue;
+
+      const product = await tx.product.findUnique({
+        where: { id: item.productId },
+      });
+
+      if (!product) continue;
+
+      // On initie le calcul du prix dynamique
+      const pricing = computeNextPrice({
+        basePrice: Number(product.basePrice),
+        currentPrice: Number(product.currentPrice),
+        viewsCount: product.viewsCount,
+        purchasesCount: product.purchasesCount,
+        stockQuantity: product.stockQuantity,
+        referenceStock: product.referenceStock,
+      });
+
+      // On met a jour le cours du produit
+      await tx.product.update({
+        where: { id: product.id },
+        data: {
+          previousPrice: pricing.previousPrice,
+          currentPrice: pricing.currentPrice,
+          trend: pricing.trend,
+        },
+      });
+
+      if (pricing.trend === "UP") {
+        void logPriceIncrease({
+          productName: product.name,
+          oldPrice: pricing.previousPrice,
+          newPrice: pricing.currentPrice,
         });
       }
     }
@@ -267,26 +332,38 @@ export class OrderService {
     return order;
   }
 
+  // On passe mark order as paid en atomique car elle va faire plusieurs actions différentes dans le db donc sécurité soit tout passe soit rien
   async markOrderAsPaid(orderId: string) {
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-    });
+    return await prisma.$transaction(async (tx) => {
+      // Pour la suite on va avoir besoin des produits dans la commande et de l'utilisateur
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: {
+          items: true,
+          user: {
+            select: { firstName: true, lastName: true },
+          },
+        },
+      });
 
-    if (!order) {
-      throw new Error("ORDER_NOT_FOUND");
-    }
+      if (!order) {
+        throw new Error("ORDER_NOT_FOUND");
+      }
 
-    if (order.status === "PAID") {
-      return order;
-    }
+      if (order.status === "PAID") {
+        return order;
+      }
 
-    if (order.status !== "PENDING") {
-      throw new Error("ORDER_CANNOT_BE_PAID");
-    }
+      if (order.status !== "PENDING") {
+        throw new Error("ORDER_CANNOT_BE_PAID");
+      }
 
-    return await prisma.order.update({
-      where: { id: orderId },
-      data: { status: "PAID" },
+      await this.applyDynamicPricingAndLogs(tx, order);
+
+      return await tx.order.update({
+        where: { id: orderId },
+        data: { status: "PAID" },
+      });
     });
   }
 
@@ -320,7 +397,7 @@ export class OrderService {
 
   async markOrderAsPaymentFailed(orderId: string) {
     return await prisma.$transaction(async (tx) => {
-      const order = await prisma.order.findUnique({
+      const order = await tx.order.findUnique({
         where: { id: orderId },
         include: { items: true },
       });
