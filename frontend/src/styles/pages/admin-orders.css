@@ -56,3 +56,12 @@
   }
   .admin-commandes__sep { display: none; }
 }
+
+/* Téléphones : le prix passe sous le nom du client */
+@media (max-width: 599px) {
+  .admin-commandes__haut {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-commandes__carte { gap: 20px; }
+}
