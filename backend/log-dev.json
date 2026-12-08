@@ -14,7 +14,6 @@
     "message": "Not Found"
   },
   {
-<<<<<<< HEAD
     "date": "2026-12-07T14:01:05.606Z",
     "statusCode": 409,
     "method": "POST",
@@ -26,7 +25,6 @@
     "statusCode": 404,
     "method": "POST",
     "path": "/api/v1/admin/promo-code",
-=======
     "date": "2026-12-07T15:53:35.665Z",
     "statusCode": 404,
     "method": "GET",
@@ -38,7 +36,6 @@
     "statusCode": 404,
     "method": "GET",
     "path": "/api/v1/user-requests",
->>>>>>> dbc40ebd49063c9a528f6258a56e84ec6ad38477
     "message": "Not Found"
   }
 ]
