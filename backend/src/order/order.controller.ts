@@ -1,14 +1,12 @@
 import type { Request, Response, NextFunction } from "express";
+import { AppError } from "../lib/errors.js";
 import { OrderService } from "./order.service.js";
 import {
   createOrderSchema,
   orderParamsSchema,
   refundOrderSchema,
 } from "../schemas/order.schema.js";
-import {
-  createCheckoutSessionForOrder,
-  StripeServiceError,
-} from "../stripe/stripe.service.js";
+import { createCheckoutSessionForOrder } from "../stripe/stripe.service.js";
 
 const orderService = new OrderService();
 
@@ -18,7 +16,7 @@ export class OrderController {
       const userId = req.user?.userId;
 
       if (!userId) {
-        throw new Error("UNAUTHORIZED");
+        throw new AppError(401, "Authentification requise.", "UNAUTHORIZED");
       }
 
       const parsedData = createOrderSchema.parse(req.body);
@@ -29,18 +27,12 @@ export class OrderController {
         const session = await createCheckoutSessionForOrder({
           orderId: order.id,
           requesterUserId: userId,
+          requesterRole: req.user?.role,
           requestOrigin: req.headers.origin,
         });
         return res.status(201).json({ order, checkoutUrl: session.url });
       } catch (stripeError) {
         await orderService.markOrderAsCancelled(order.id, userId);
-
-        if (stripeError instanceof StripeServiceError) {
-          return res
-            .status(stripeError.statusCode)
-            .json({ error: stripeError.message });
-        }
-
         throw stripeError;
       }
     } catch (error) {
@@ -53,7 +45,7 @@ export class OrderController {
       const userId = req.user?.userId;
 
       if (!userId) {
-        throw new Error("UNAUTHORIZED");
+        throw new AppError(401, "Authentification requise.", "UNAUTHORIZED");
       }
 
       const page = req.query.page
@@ -77,7 +69,7 @@ export class OrderController {
       const userId = req.user?.userId;
 
       if (!userId) {
-        throw new Error("UNAUTHORIZED");
+        throw new AppError(401, "Authentification requise.", "UNAUTHORIZED");
       }
 
       const { orderId } = orderParamsSchema.parse(req.params);
@@ -95,7 +87,7 @@ export class OrderController {
       const userId = req.user?.userId;
 
       if (!userId) {
-        throw new Error("UNAUTHORIZED");
+        throw new AppError(401, "Authentification requise.", "UNAUTHORIZED");
       }
 
       const { orderId } = orderParamsSchema.parse(req.params);

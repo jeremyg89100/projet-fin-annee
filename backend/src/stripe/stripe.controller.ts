@@ -4,7 +4,6 @@ import type { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
 import {
   createCheckoutSessionForOrder,
   handleStripeWebhook,
-  StripeServiceError,
   verifyCheckoutSession,
 } from "./stripe.service.js";
 
@@ -45,9 +44,6 @@ export async function createCheckoutSessionController(
     });
     return res.status(200).json(session);
   } catch (error) {
-    if (error instanceof StripeServiceError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
     return next(error);
   }
 }
@@ -77,14 +73,15 @@ export async function verifyCheckoutSessionController(
 
     return res.status(200).json(result);
   } catch (error) {
-    if (error instanceof StripeServiceError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
     return next(error);
   }
 }
 
-export async function stripeWebhookController(req: Request, res: Response) {
+export async function stripeWebhookController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const signature = req.headers["stripe-signature"];
 
   if (typeof signature !== "string" || !Buffer.isBuffer(req.body)) {
@@ -97,11 +94,6 @@ export async function stripeWebhookController(req: Request, res: Response) {
     const result = await handleStripeWebhook(req.body, signature);
     return res.status(200).json(result);
   } catch (error) {
-    if (error instanceof StripeServiceError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
-    return res
-      .status(500)
-      .json({ error: "Erreur lors du traitement du webhook de Stripe" });
+    return next(error);
   }
 }

@@ -19,6 +19,10 @@ const envSchema = z.object({
     .string()
     .startsWith("sk_", "Clé Stripe invalide")
     .optional(),
+  STRIPE_WEBHOOK_SECRET: z
+    .string()
+    .startsWith("whsec_", "Secret webhook stripe invalide")
+    .optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
