@@ -14,7 +14,8 @@
     "db:seed": "npm run db:seed --workspace=backend",
     "db:studio": "npm run db:studio --workspace=backend",
     "dev:backend": "npm run dev --workspace=backend",
-    "test:backend": "npm test --workspace=backend"
+    "test:backend": "npm test --workspace=backend",
+    "test:frontend": "npm run test --workspace=frontend"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.10",

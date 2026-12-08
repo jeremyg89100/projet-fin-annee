@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - name: front
-            run: npm run lint:frontend && npm run build:frontend
+            run: npm run lint:frontend && npm run test:frontend && npm run build:frontend
           - name: back
             run: npx prisma generate --schema=backend/prisma/schema.prisma && npm run test:backend
     steps:
