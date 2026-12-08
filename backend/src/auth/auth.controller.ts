@@ -36,16 +36,7 @@ export class AuthController {
           "Compte créé avec succès. Un lien de vérification a été envoyé.",
         user: createdUser,
       });
-    } catch (error: any) {
-      if (
-        error.message === "Un compte existe déjà avec cette adresse email" ||
-        error.code === "P2002"
-      ) {
-        return response.status(409).json({
-          error: "Cette adresse email est déjà utilisée",
-        });
-      }
-
+    } catch (error) {
       return next(error);
     }
   }
@@ -79,26 +70,7 @@ export class AuthController {
         message: "Connexion réussie",
         ...result,
       });
-    } catch (error: any) {
-      if (error.message === "INVALID_CREDENTIALS") {
-        return response.status(401).json({
-          error: "Email ou mot de passe incorrect",
-        });
-      }
-
-      if (error.message === "EMAIL_NOT_VERIFIED") {
-        return response.status(403).json({
-          error:
-            "Veuillez vérifier votre adresse email avant de vous connecter",
-        });
-      }
-
-      if (error.message === "USER_BANNED") {
-        return response.status(403).json({
-          error: "Votre compte a été suspendu",
-        });
-      }
-
+    } catch (error) {
       return next(error);
     }
   }
@@ -142,13 +114,7 @@ export class AuthController {
       return res.status(200).json({
         user,
       });
-    } catch (error: any) {
-      if (error.message === "USER_NOT_FOUND") {
-        return res.status(404).json({ error: "Utilisateur non trouvé" });
-      }
-      if (error.message === "USER_BANNED") {
-        return res.status(403).json({ error: "Votre compte a été suspendu" });
-      }
+    } catch (error) {
       return next(error);
     }
   }
@@ -203,12 +169,7 @@ export class AuthController {
         message: "Authentification 2FA réussie",
         ...result,
       });
-    } catch (error: any) {
-      if (error.message === "USER_BANNED") {
-        return response
-          .status(403)
-          .json({ error: "Votre compte a été suspendu" });
-      }
+    } catch (error) {
       return next(error);
     }
   }
@@ -313,11 +274,7 @@ export class AuthController {
       return res.status(200).json({
         message: "Mot de passe réinitialisé avec succès",
       });
-    } catch (error: any) {
-      if (error.message === "INVALID_OR_EXPIRED_TOKEN") {
-        return res.status(400).json({ error: "Lien invalide ou expiré" });
-      }
-
+    } catch (error) {
       return next(error);
     }
   }

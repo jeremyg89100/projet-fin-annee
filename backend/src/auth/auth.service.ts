@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
+import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
+import { AppError } from "../lib/errors.js";
 import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth.schema.js";
 import { env } from "../config/env.js";
@@ -43,28 +45,47 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new Error("Un compte existe déjà avec cette adresse email");
+      throw new AppError(
+        409,
+        "Cette adresse email est déjà utilisée",
+        "EMAIL_ALREADY_USED",
+      );
     }
 
     const hashedPassword = await argon2.hash(data.password);
 
-    const createdUser = await prisma.user.create({
-      data: {
-        email: normalizedEmail,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        passwordHash: hashedPassword,
-      },
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        email: true,
-        role: true,
-        isEmailVerified: true,
-        createdAt: true,
-      },
-    });
+    let createdUser;
+    try {
+      createdUser = await prisma.user.create({
+        data: {
+          email: normalizedEmail,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          passwordHash: hashedPassword,
+        },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+          isEmailVerified: true,
+          createdAt: true,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002"
+      ) {
+        throw new AppError(
+          409,
+          "Cette adresse email est déjà utilisée",
+          "EMAIL_ALREADY_USED",
+        );
+      }
+      throw error;
+    }
 
     await AuthService.createChallenge(createdUser.id);
 
@@ -79,21 +100,33 @@ export class AuthService {
     });
 
     if (!user?.passwordHash || user.deletedAt) {
-      throw new Error("INVALID_CREDENTIALS");
+      throw new AppError(
+        401,
+        "Email ou mot de passe incorrect",
+        "INVALID_CREDENTIALS",
+      );
     }
 
     const isPasswordValid = await argon2.verify(user.passwordHash, password);
 
     if (!isPasswordValid) {
-      throw new Error("INVALID_CREDENTIALS");
+      throw new AppError(
+        401,
+        "Email ou mot de passe incorrect",
+        "INVALID_CREDENTIALS",
+      );
     }
 
     if (!user.isEmailVerified) {
-      throw new Error("EMAIL_NOT_VERIFIED");
+      throw new AppError(
+        403,
+        "Veuillez vérifier votre adresse email avant de vous connecter",
+        "EMAIL_NOT_VERIFIED",
+      );
     }
 
     if (user.isBanned) {
-      throw new Error("USER_BANNED");
+      throw new AppError(403, "Votre compte a été suspendu", "USER_BANNED");
     }
 
     if (user.is2FA) {
@@ -151,11 +184,11 @@ export class AuthService {
     });
 
     if (!user || user.deletedAt) {
-      throw new Error("USER_NOT_FOUND");
+      throw new AppError(404, "Utilisateur non trouvé", "USER_NOT_FOUND");
     }
 
     if (user.isBanned) {
-      throw new Error("USER_BANNED");
+      throw new AppError(403, "Votre compte a été suspendu", "USER_BANNED");
     }
 
     return user;
@@ -171,7 +204,7 @@ export class AuthService {
     });
 
     if (!user || user.deletedAt) {
-      throw new Error("USER_NOT_FOUND");
+      throw new AppError(404, "Utilisateur non trouvé", "USER_NOT_FOUND");
     }
 
     const purpose =
@@ -233,7 +266,11 @@ export class AuthService {
       });
 
       if (!challenge) {
-        throw new Error("Lien de vérification invalide ou expiré");
+        throw new AppError(
+          400,
+          "Lien de vérification invalide ou expiré",
+          "INVALID_OR_EXPIRED_TOKEN",
+        );
       }
 
       const consumed = await tx.twoFactorChallenge.updateMany({
@@ -242,7 +279,11 @@ export class AuthService {
       });
 
       if (consumed.count === 0) {
-        throw new Error("Lien de vérification invalide ou expiré");
+        throw new AppError(
+          400,
+          "Lien de vérification invalide ou expiré",
+          "INVALID_OR_EXPIRED_TOKEN",
+        );
       }
 
       await tx.user.update({
@@ -265,11 +306,11 @@ export class AuthService {
     });
 
     if (!user || user.deletedAt) {
-      throw new Error("USER_NOT_FOUND");
+      throw new AppError(404, "Utilisateur non trouvé", "USER_NOT_FOUND");
     }
 
     if (user.isBanned) {
-      throw new Error("USER_BANNED");
+      throw new AppError(403, "Votre compte a été suspendu", "USER_BANNED");
     }
 
     const otpCode = crypto.randomInt(100000, 1000000).toString();
@@ -344,7 +385,11 @@ export class AuthService {
     });
 
     if (!challenge) {
-      throw new Error("Code de vérification expiré ou introuvable");
+      throw new AppError(
+        400,
+        "Code de vérification expiré ou introuvable",
+        "INVALID_OR_EXPIRED_CODE",
+      );
     }
 
     if (challenge.attempts >= 5) {
@@ -352,8 +397,10 @@ export class AuthService {
         where: { id: challenge.id },
         data: { usedAt: new Date() },
       });
-      throw new Error(
+      throw new AppError(
+        429,
         "Nombre maximal de tentatives atteint, demandez un nouveau code",
+        "TOO_MANY_ATTEMPTS",
       );
     }
 
@@ -377,10 +424,12 @@ export class AuthService {
       });
 
       const remaining = 5 - nextAttempts;
-      throw new Error(
+      throw new AppError(
+        remaining > 0 ? 400 : 429,
         remaining > 0
-          ? `Code incorrect, il vous reste ${remaining} tentatives`
+          ? `Code incorrect, il vous reste ${remaining} tentatives}`
           : "Nombre maximal de tentatives atteint, demandez un nouveau code",
+        remaining > 0 ? "INVALID_CODE" : "TOO_MANY_ATTEMPTS",
       );
     }
 
@@ -390,7 +439,11 @@ export class AuthService {
     });
 
     if (consumed.count === 0) {
-      throw new Error("Code de vérification expiré ou déjà utilisé");
+      throw new AppError(
+        400,
+        "Code de vérification expiré ou déjà utilisé",
+        "INVALID_OR_EXPIRED_CODE",
+      );
     }
 
     const user = await prisma.user.findUnique({
@@ -398,11 +451,11 @@ export class AuthService {
     });
 
     if (!user || user.deletedAt) {
-      throw new Error("USER_NOT_FOUND");
+      throw new AppError(404, "Utilisateur non trouvé", "USER_NOT_FOUND");
     }
 
     if (user.isBanned) {
-      throw new Error("USER_BANNED");
+      throw new AppError(403, "Votre compte a été suspendu", "USER_BANNED");
     }
 
     const token = jwt.sign(
@@ -454,7 +507,11 @@ export class AuthService {
     });
 
     if (!challenge || challenge.user.deletedAt || challenge.user.isBanned) {
-      throw new Error("INVALID_OR_EXPIRED_TOKEN");
+      throw new AppError(
+        400,
+        "Lien invalide ou expiré",
+        "INVALID_OR_EXPIRED_TOKEN",
+      );
     }
 
     const hashedPassword = await argon2.hash(newPassword);
@@ -467,7 +524,11 @@ export class AuthService {
       });
 
       if (consumed.count === 0) {
-        throw new Error("INVALID_OR_EXPIRED_TOKEN");
+        throw new AppError(
+          400,
+          "Lien invalide ou expiré",
+          "INVALID_OR_EXPIRED_TOKEN",
+        );
       }
 
       await tx.user.update({
