@@ -1,0 +1,56 @@
+/* Pagination horizontale : ← Page x/y → (les flèches inutiles sont remplacées par un espace vide pour garder le texte centré). */
+.pagination-nav {
+  display: grid;
+  grid-template-columns: 44px auto 44px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 28px);
+  margin-top: 20px;
+}
+
+.pagination-nav__page {
+  margin: 0;
+  font-size: clamp(20px, 5.5vw, 26px);
+  color: #fff;
+  white-space: nowrap;
+}
+
+.pagination-nav__fleche {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.pagination-nav__fleche img {
+  width: 34px;
+  height: 34px;
+}
+
+.pagination-nav__fleche--precedente img { transform: rotate(180deg); }
+
+.pagination-nav__fleche:hover,
+.pagination-nav__fleche:focus-visible {
+  background: rgba(218, 160, 120, 0.12);
+  outline: none;
+}
+.pagination-nav__fleche--precedente:hover { transform: translateX(-3px); }
+.pagination-nav__fleche--suivante:hover { transform: translateX(3px); }
+
+.pagination-nav__vide {
+  width: 44px;
+  height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagination-nav__fleche { transition: none; }
+  .pagination-nav__fleche:hover { transform: none; }
+}

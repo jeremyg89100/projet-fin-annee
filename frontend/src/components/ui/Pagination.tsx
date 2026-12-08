@@ -1,4 +1,5 @@
 import arrow from '../../assets/arrow-right.svg';
+import '../../styles/components/pagination.css';
 
 interface PaginationProps {
   currentPage: number;
@@ -6,26 +7,47 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-/** Pagination circulaire : après la dernière page, on revient à la première. */
+/**
+ * Pagination horizontale : flèche gauche, « Page x/y », flèche droite.
+ * Une flèche n'est affichée que si elle mène quelque part (pas de gauche sur la 1re page, pas de droite sur la dernière).
+ */
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
   if (totalPages <= 1) return null;
 
-  const previousPage = currentPage === 1 ? totalPages : currentPage - 1;
-  const nextPage = currentPage === totalPages ? 1 : currentPage + 1;
+  const hasPrevious = currentPage > 1;
+  const hasNext = currentPage < totalPages;
 
   return (
-    <nav className="pagination" aria-label="Pagination">
-      <button type="button" aria-label="Page précédente" onClick={() => onPageChange(previousPage)}>
-        <img src={arrow} width={50} height={50} alt="" style={{ transform: 'rotate(180deg)' }} />
-      </button>
+    <nav className="pagination-nav" aria-label="Pagination">
+      {hasPrevious ? (
+        <button
+          type="button"
+          className="pagination-nav__fleche pagination-nav__fleche--precedente"
+          aria-label="Page précédente"
+          onClick={() => onPageChange(currentPage - 1)}
+        >
+          <img src={arrow} width={44} height={44} alt="" />
+        </button>
+      ) : (
+        <span className="pagination-nav__vide" aria-hidden="true" />
+      )}
 
-      <p>
+      <p className="pagination-nav__page" aria-current="page">
         Page {currentPage}/{totalPages}
       </p>
 
-      <button type="button" aria-label="Page suivante" onClick={() => onPageChange(nextPage)}>
-        <img src={arrow} width={50} height={50} alt="" />
-      </button>
+      {hasNext ? (
+        <button
+          type="button"
+          className="pagination-nav__fleche pagination-nav__fleche--suivante"
+          aria-label="Page suivante"
+          onClick={() => onPageChange(currentPage + 1)}
+        >
+          <img src={arrow} width={44} height={44} alt="" />
+        </button>
+      ) : (
+        <span className="pagination-nav__vide" aria-hidden="true" />
+      )}
     </nav>
   );
 }

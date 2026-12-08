@@ -16,6 +16,7 @@ import {
   devLogMiddleware,
 } from "./middlewares/devLog.middleware.js";
 import userRequestRouter from "./user-request/user-request.routes.js";
+import { getHomeProducts } from "./products/products.controller.js";
 
 export const app = express();
 
@@ -59,6 +60,7 @@ app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/products", productRouter, likeRouter);
 // Routes utilisateur -> GET /api/v1/dashboard
 app.use("/api/v1", userRouter);
+app.use("/api/v1/home", getHomeProducts);
 app.use("/api/v1/products", productRouter);
 
 app.use("/api/v1/users", userRouter);
