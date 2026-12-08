@@ -3,6 +3,7 @@ import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
+import { getJwtSecret } from "../lib/jwtSecret.js";
 
 export interface ChallengeResult {
   success: boolean;
@@ -91,7 +92,7 @@ export class AuthService {
       };
     }
 
-    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
+    const secret = getJwtSecret();
     const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
       expiresIn: "24h",
     });
@@ -118,7 +119,10 @@ export class AuthService {
         },
       });
     } catch (logError) {
-      console.error("[auth.service.logout] Impossible d'enregistrer l'AccessLog :", logError);
+      console.error(
+        "[auth.service.logout] Impossible d'enregistrer l'AccessLog :",
+        logError,
+      );
     }
 
     return { success: true };

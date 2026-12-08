@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { rateLimit } from "express-rate-limit";
+import { getJwtSecret } from "../lib/jwtSecret.js";
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -23,7 +24,7 @@ export function authMiddleware(
   const token = authHeader.split(" ")[1];
 
   try {
-    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
+    const secret = getJwtSecret();
 
     const decoded = jwt.verify(token, secret) as {
       userId: string;
