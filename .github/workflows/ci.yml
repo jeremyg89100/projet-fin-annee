@@ -25,7 +25,8 @@ jobs:
           - name: front
             run: npm run lint:frontend && npm run build:frontend
           - name: back
-            run: npx prisma generate --schema=backend/prisma/schema.prisma && npm run test:backend
+            run: npx prisma generate --schema=backend/prisma/schema.prisma && npx tsc --noEmit -p backend/tsconfig.json && npm run test:backend
+
     steps:
       - uses: actions/checkout@v4
 
