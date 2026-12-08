@@ -26,6 +26,7 @@ function roundCurrency(amount: number): number {
   return Math.round(amount * 100) / 100;
 }
 
+// Notre classe
 export class OrderService {
   private async restoreStock(
     tx: Prisma.TransactionClient,
