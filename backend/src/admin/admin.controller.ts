@@ -1,6 +1,7 @@
 import { Response, Request, NextFunction } from "express";
 import { UserRole } from "../generated/prisma/enums.js";
 import * as adminService from "./admin.service.js"
+import { AuthenticatedRequest } from "../middlewares/admin.middleware.js";
 
 const limit = 10;
 
@@ -100,14 +101,64 @@ export async function addProducts(req: Request, res: Response) {
 }
 
 export async function listLogger(
-  _req: Request,
-  res: Response,
-  next: NextFunction,
+    _req: Request,
+    res: Response,
+    next: NextFunction,
 ) {
-  try {
-    const logs = await adminService.getDevLogs();
-    return res.status(200).json({ logs });
-  } catch (error) {
-    return next(error);
-  }
+    try {
+        const logs = await adminService.getDevLogs();
+        return res.status(200).json({ logs });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+export async function ajoutCodePromo(req: AuthenticatedRequest, res: Response) {
+    const { code, type, amount, startsAt, expiresAt } = req.body ?? {};
+
+    if (typeof code !== "string" || !/^[A-Z0-9_-]{3,30}$/.test(code.trim().toUpperCase())) {
+        return res.status(400).json({ error: "code invalide (3 à 30 caractères : A-Z, 0-9, _ ou -)" });
+    }
+    if (!["PERCENT", "FIXED"].includes(type)) {
+        return res.status(400).json({ error: "type doit être PERCENT ou FIXED" });
+    }
+    if (typeof amount !== "number" || amount <= 0) {
+        return res.status(400).json({ error: "amount doit être un nombre positif" });
+    }
+    if (type === "PERCENT" && amount > 100) {
+        return res.status(400).json({ error: "Un pourcentage ne peut pas dépasser 100" });
+    }
+
+    const start = startsAt === undefined ? new Date() : new Date(startsAt);
+    if (isNaN(start.getTime())) {
+        return res.status(400).json({ error: "startsAt doit être une date valide" });
+    }
+
+    if (expiresAt === undefined) {
+        return res.status(400).json({ error: "expiresAt est obligatoire" });
+    }
+    const end = new Date(expiresAt);
+    if (isNaN(end.getTime()) || end <= new Date()) {
+        return res.status(400).json({ error: "expiresAt doit être une date future valide" });
+    }
+    if (end <= start) {
+        return res.status(400).json({ error: "expiresAt doit être postérieure à startsAt" });
+    }
+
+    try {
+        const discount = await adminService.ajoutCodePromo({
+        code: code.trim().toUpperCase(),
+        type,
+        amount,
+        startsAt: start,
+        expiresAt: end,
+        });
+        return res.status(201).json(discount);
+    } catch (err: any) {
+        if (err.code === "P2002") {
+        return res.status(409).json({ error: "Ce code promo existe déjà" });
+        }
+        console.error(err);
+        return res.status(500).json({ error: "Erreur interne" });
+    }
 }
