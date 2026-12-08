@@ -5,9 +5,9 @@ export async function sendContactMessage(message: ContactMessage): Promise<void>
   await apiRequest('/user-requests', {
     method: 'POST',
     body: {
-      nom: message.name,
+      name: message.name,
       email: message.email,
-      sujet: message.subject,
+      subject: message.subject,
       message: message.message,
     },
   });

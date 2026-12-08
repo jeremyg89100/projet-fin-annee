@@ -40,7 +40,7 @@ function RequestCard({ request, onDelete }: { request: UserRequest; onDelete: ()
         </button>
       </div>
 
-      <p className="admin-demandes__sujet">{request.sujet || 'Sans sujet'}</p>
+      <p className="admin-demandes__sujet">{request.subject || 'Sans sujet'}</p>
       <p className="admin-demandes__message">{request.message}</p>
 
       {request.createdAt && (

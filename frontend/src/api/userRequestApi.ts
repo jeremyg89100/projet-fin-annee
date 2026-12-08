@@ -22,7 +22,7 @@ function toUserRequest(raw: RawUserRequest): UserRequest {
     id: Number(text(raw, ['id', '_id', 'requestId', 'userRequestId'])),
     name: text(raw, ['nom', 'name']),
     email: text(raw, ['email', 'mail']),
-    sujet: text(raw, ['sujet', 'subject']),
+    subject: text(raw, ['sujet', 'subject']),
     message: text(raw, ['message', 'content']),
     createdAt: text(raw, ['createdAt', 'date']) || null,
   };
@@ -43,7 +43,7 @@ function extractList(response: unknown): RawUserRequest[] {
 export async function createUserRequest(message: ContactMessage): Promise<void> {
   await apiRequest('/user-requests', {
     method: 'POST',
-    body: { nom: message.name, email: message.email, sujet: message.subject, message: message.message },
+    body: { name: message.name, email: message.email, subject: message.subject, message: message.message },
   });
 }
 
