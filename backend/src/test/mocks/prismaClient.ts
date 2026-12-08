@@ -22,5 +22,3 @@ export class PrismaClientKnownRequestError extends Error {
 export const Prisma = {
   PrismaClientKnownRequestError,
 };
-
-export { UserRole } from './prismaEnums.js';

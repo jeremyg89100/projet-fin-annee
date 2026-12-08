@@ -111,7 +111,7 @@ export function AdminRequestsPage() {
                 {visibleRequests.map((request) => (
                   <li className="carte admin-requests__carte" key={request.id}>
                     <div className="admin-requests__entete">
-                      <h2>{request.sujet}</h2>
+                      <h2>{request.subject}</h2>
                       <span>#{request.id}</span>
                     </div>
 
