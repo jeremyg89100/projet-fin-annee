@@ -1,9 +1,11 @@
 import { clearToken, getToken } from './tokenStorage';
 
+/** Préfixe de toutes les routes du backend (le proxy Vite redirige /api vers le serveur). */
 export const API_BASE_URL = '/api/v1';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
+/** Erreur renvoyée par l'API. `status` vaut 0 quand le serveur n'a pas répondu. */
 export class ApiError extends Error {
   readonly status: number;
 
@@ -23,7 +25,24 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
+  /** Message affiché pour un code HTTP quand le serveur n'en fournit pas. */
   errorMessages?: Partial<Record<number, string>>;
+}
+
+/** Message par défaut selon le code HTTP : les 4xx viennent de la requête, seuls les 5xx viennent du serveur. */
+const DEFAULT_ERROR_MESSAGES: Record<number, string> = {
+  400: 'Les informations envoyées sont invalides.',
+  401: 'Tu dois être connecté pour faire ça.',
+  403: "Tu n'as pas les droits pour faire ça.",
+  404: "Cette fonctionnalité n'est pas disponible pour le moment.",
+  409: 'Cette action est en conflit avec des données existantes.',
+  429: 'Trop de tentatives. Patiente un peu avant de réessayer.',
+};
+
+function defaultErrorMessage(status: number): string {
+  if (DEFAULT_ERROR_MESSAGES[status]) return DEFAULT_ERROR_MESSAGES[status];
+  if (status >= 500) return `Le serveur a rencontré un problème (${status}). Réessaie plus tard.`;
+  return `La requête a été refusée (${status}).`;
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -40,6 +59,10 @@ function readServerMessage(data: unknown): string | undefined {
   return undefined;
 }
 
+/**
+ * Point d'entrée unique pour appeler le backend :
+ * ajoute le token, sérialise le corps, gère le délai d'attente et transforme les erreurs en `ApiError`.
+ */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, errorMessages = {} } = options;
   const token = getToken();
@@ -76,7 +99,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     throw new ApiError(
-      readServerMessage(data) ?? errorMessages[response.status] ?? `Erreur serveur (${response.status}).`,
+      readServerMessage(data) ?? errorMessages[response.status] ?? defaultErrorMessage(response.status),
       response.status,
     );
   }

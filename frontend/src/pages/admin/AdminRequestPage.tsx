@@ -1,7 +1,7 @@
-
 import { useState } from 'react';
 import { getUserRequests, deleteUserRequest } from '../../api/adminApi';
 import { BackLink } from '../../components/ui/BackLink';
+import { ConfirmModal } from '../../components/ui/ConfirmModal';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { PATHS } from '../../routes/paths';
@@ -19,7 +19,8 @@ export function AdminRequestsPage() {
   } = useAsyncData(getUserRequests, []);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [requestToDelete, setRequestToDelete] = useState<UserRequest | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const totalPages = Math.max(
@@ -33,21 +34,21 @@ export function AdminRequestsPage() {
     startIndex + ITEMS_PER_PAGE,
   ) ?? [];
 
-  const handleDelete = async (request: UserRequest) => {
-    const confirmed = window.confirm(
-      `Supprimer définitivement la réclamation de ${request.name} ?`,
-    );
+  const closeDeleteModal = () => {
+    if (!isDeleting) setRequestToDelete(null);
+  };
 
-    if (!confirmed) return;
+  const confirmDelete = async () => {
+    if (!requestToDelete) return;
 
-    setDeletingId(request.id);
+    setIsDeleting(true);
     setDeleteError(null);
 
     try {
-      await deleteUserRequest(request.id);
+      await deleteUserRequest(requestToDelete.id);
 
       setData((current) =>
-        current?.filter((item) => item.id !== request.id) ?? null,
+        current?.filter((item) => item.id !== requestToDelete.id) ?? null,
       );
 
       if (visibleRequests.length === 1 && currentPage > 1) {
@@ -60,7 +61,8 @@ export function AdminRequestsPage() {
           : 'Impossible de supprimer cette réclamation.',
       );
     } finally {
-      setDeletingId(null);
+      setIsDeleting(false);
+      setRequestToDelete(null);
     }
   };
 
@@ -129,10 +131,13 @@ export function AdminRequestsPage() {
                     <button
                       type="button"
                       className="bouton bouton--contour admin-requests__supprimer"
-                      onClick={() => void handleDelete(request)}
-                      disabled={deletingId !== null}
+                      onClick={() => {
+                        setDeleteError(null);
+                        setRequestToDelete(request);
+                      }}
+                      disabled={isDeleting}
                     >
-                      {deletingId === request.id
+                      {isDeleting && requestToDelete?.id === request.id
                         ? 'Suppression…'
                         : 'Supprimer'}
                     </button>
@@ -169,6 +174,20 @@ export function AdminRequestsPage() {
           )}
         </section>
       </div>
+
+      <ConfirmModal
+        isOpen={requestToDelete !== null}
+        onClose={closeDeleteModal}
+        onConfirm={() => void confirmDelete()}
+        title="Supprimer cette réclamation ?"
+        description={`La réclamation de ${requestToDelete?.name ?? 'cet utilisateur'}${
+          requestToDelete?.subject ? ` (« ${requestToDelete.subject} »)` : ''
+        } sera définitivement supprimée.`}
+        confirmText="Supprimer"
+        cancelText="Annuler"
+        isDestructive
+        isLoading={isDeleting}
+      />
     </main>
   );
 }

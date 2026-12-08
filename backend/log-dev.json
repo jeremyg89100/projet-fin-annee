@@ -175,5 +175,166 @@
     "method": "POST",
     "path": "/api/v1/cart/items",
     "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:16.981Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:24.502Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.005Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.418Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.611Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.724Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:27.011Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:27.209Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:27.817Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:28.013Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:28.513Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:28.710Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:29.010Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:29.209Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:29.311Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:00.672Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:01.470Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:01.579Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:01.767Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:02.065Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:02.273Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:02.769Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:16.414Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
   }
 ]
