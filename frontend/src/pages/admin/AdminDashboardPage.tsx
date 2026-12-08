@@ -1,10 +1,8 @@
-
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/PageHeader';
-import {
-  PATHS,
-  adminLogPath,
-} from '../../routes/paths';
+import { PATHS, adminLogPath } from '../../routes/paths';
+import { PromoCodeModal } from './PromoCodeModal';
 import '../../styles/pages/admin-dashboard.css';
 
 // Données de démonstration en attendant les routes admin du backend.
@@ -24,8 +22,10 @@ const LATEST_LOGS = [
 
 const LATEST_ORDER_IDS = [93, 94];
 
-
 export function AdminDashboardPage() {
+  const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
+  const [createdPromoCode, setCreatedPromoCode] = useState<string | null>(null);
+
   return (
     <main className="contenu-page">
       <PageHeader eyebrow="Le dernier refuge" title="Administrateur" withGear />
@@ -97,27 +97,41 @@ export function AdminDashboardPage() {
           </Link>
         </section>
 
-        <section
-          className="panneau admin__bloc admin__bloc--requêtes"
-          aria-labelledby="admin-requests-title"
-        >
+        <section className="panneau admin__bloc admin__bloc--requêtes" aria-labelledby="admin-requests-title">
           <h2 id="admin-requests-title" className="admin__titre">
             Réclamations
           </h2>
 
-          <p>
-            Consulte les demandes et les messages envoyés par les utilisateurs.
-          </p>
+          <p>Consulte les demandes et les messages envoyés par les utilisateurs.</p>
 
           <Link to={PATHS.adminRequests} className="admin__lien">
             Voir toutes les réclamations
           </Link>
         </section>
-        {/* Derniers logs */}
-        <section
-          className="panneau admin__bloc admin__bloc--logs"
-          aria-labelledby="admin-logs-title"
-        >
+
+        <section className="panneau panneau--clair admin__bloc admin__bloc--clair" aria-labelledby="admin-promo-title">
+          <h2 id="admin-promo-title" className="admin__titre">
+            Codes promo
+          </h2>
+          <p className="admin__texte">Crée une réduction valable sur une période donnée.</p>
+          {createdPromoCode && (
+            <p className="admin__succes" role="status">
+              Le code {createdPromoCode} a été créé.
+            </p>
+          )}
+          <button
+            type="button"
+            className="admin__lien admin__lien--bouton"
+            onClick={() => {
+              setCreatedPromoCode(null);
+              setIsPromoModalOpen(true);
+            }}
+          >
+            + Créer un code promo
+          </button>
+        </section>
+
+        <section className="panneau admin__bloc admin__bloc--logs" aria-labelledby="admin-logs-title">
           <h2 id="admin-logs-title" className="admin__titre">
             Derniers logs
           </h2>
@@ -125,14 +139,9 @@ export function AdminDashboardPage() {
           <ul className="admin__liste admin__liste--verticale">
             {LATEST_LOGS.map((log) => (
               <li key={log.id}>
-                <Link
-                  to={adminLogPath(log.id)}
-                  className="admin__log"
-                >
+                <Link to={adminLogPath(log.id)} className="admin__log">
                   <span>Log #{log.id}</span>
-                  <span className="admin__log-thème">
-                    {log.topic}
-                  </span>
+                  <span className="admin__log-thème">{log.topic}</span>
                 </Link>
               </li>
             ))}
@@ -143,6 +152,10 @@ export function AdminDashboardPage() {
           </Link>
         </section>
       </div>
+
+      {isPromoModalOpen && (
+        <PromoCodeModal onClose={() => setIsPromoModalOpen(false)} onCreated={setCreatedPromoCode} />
+      )}
     </main>
   );
 }

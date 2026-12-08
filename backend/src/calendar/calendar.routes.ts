@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { requireAdmin } from "../middlewares/admin.middleware.js";
 import {
   createCalendarEventController,
   createShiftNoteController,
@@ -8,7 +9,12 @@ import {
 
 export const calendarRouter = Router();
 calendarRouter.get("/", getCalendarController);
-calendarRouter.post("/", authMiddleware, createCalendarEventController);
+calendarRouter.post(
+  "/",
+  authMiddleware,
+  requireAdmin,
+  createCalendarEventController,
+);
 
 export const notesRouter = Router();
-notesRouter.post("/", authMiddleware, createShiftNoteController);
+notesRouter.post("/", authMiddleware, requireAdmin, createShiftNoteController);
