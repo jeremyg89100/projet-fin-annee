@@ -10,6 +10,7 @@
     "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "prisma": "^7.10.1",
     "socket.io-client": "^4.8.4",
@@ -35,13 +36,13 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "db:generate": "NODE_OPTIONS=\"--max-old-space-size=2048\" prisma generate",
+    "db:generate": "cross-env NODE_OPTIONS=--max-old-space-size=2048 prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:test-user": "tsx prisma/create-test-user.ts",
     "db:studio": "prisma studio",
     "db:deploy": "prisma migrate deploy --config prisma7.config.ts",
-    "test": "NODE_OPTIONS=\"--max-old-space-size=2048\" vitest run",
+    "test": "cross-env NODE_OPTIONS=--max-old-space-size=2048 vitest run",
     "test:watch": "vitest"
   },
   "prisma": {
