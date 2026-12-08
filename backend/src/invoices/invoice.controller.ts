@@ -1,23 +1,13 @@
-import type { NextFunction, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import type { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
 import {
-  getInvoiceDownload,
-  getInvoicesByUser,
-  InvoiceServiceError,
-} from "./invoice.service.js";
-
-const userIdParamSchema = z.object({
-  idUser: z.uuid("idUser doit être un UUID valide"),
-});
-
-const downloadParamsSchema = z.object({
-  userId: z.uuid("userId doit être un UUID valide"),
-  invoiceId: z.uuid("invoiceId doit être un UUID valide"),
-});
+  downloadParamsSchema,
+  userIdParamSchema,
+} from "../schemas/invoice.schema.js";
+import { getInvoiceDownload, getInvoicesByUser } from "./invoice.service.js";
 
 export async function getUserInvoicesController(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
@@ -25,17 +15,20 @@ export async function getUserInvoicesController(
     const parsed = userIdParamSchema.safeParse(req.params);
     if (!parsed.success) {
       return res.status(400).json({
-        error: "Paramètre Invalide",
+        error: "Paramètre invalide",
         details: z.treeifyError(parsed.error),
       });
     }
-    if (!req.user || req.user.userId !== parsed.data.idUser) {
+
+    const isOwner = req.user?.userId === parsed.data.idUser;
+    const isAdmin = req.user?.role === "ADMIN";
+    if (!req.user || (!isOwner && !isAdmin)) {
       return res.status(403).json({
-        error: "Accès interdit : Vous pouvez consulter que vos factures.",
+        error: "Accès interdit : vous ne pouvez consulter que vos factures.",
       });
     }
 
-    const invoices = await getInvoicesByUser(req.user.userId);
+    const invoices = await getInvoicesByUser(parsed.data.idUser);
     return res.status(200).json({ invoices });
   } catch (error) {
     return next(error);
@@ -43,7 +36,7 @@ export async function getUserInvoicesController(
 }
 
 export async function downloadInvoiceController(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
@@ -56,7 +49,9 @@ export async function downloadInvoiceController(
       });
     }
 
-    if (!req.user || req.user.userId !== parsed.data.userId) {
+    const isOwner = req.user?.userId === parsed.data.userId;
+    const isAdmin = req.user?.role === "ADMIN";
+    if (!req.user || (!isOwner && !isAdmin)) {
       return res.status(403).json({
         error: "Accès interdit : cette facture ne vous appartient pas.",
       });
@@ -65,15 +60,17 @@ export async function downloadInvoiceController(
     const { pdfBuffer, fileName } = await getInvoiceDownload(
       req.user.userId,
       parsed.data.invoiceId,
+      req.user.role,
     );
 
+    const safeFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
     res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${safeFileName}"`,
+    );
     return res.status(200).send(pdfBuffer);
   } catch (error) {
-    if (error instanceof InvoiceServiceError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
     return next(error);
   }
 }
