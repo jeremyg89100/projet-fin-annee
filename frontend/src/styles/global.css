@@ -412,19 +412,24 @@ button, input, select, textarea { font: inherit; }
 }
 .produit__infos {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: 2px 8px;
   margin: 0;
   font-size: clamp(19px, 5.4vw, 24px);
   line-height: 1.05;
 }
 .produit__nom {
+  /* Le nom garde sa largeur ; s'il ne tient pas avec le prix, le prix passe à la ligne. */
+  flex: 1 0 auto;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .produit__prix {
+  margin-left: auto;
   color: var(--cuivre-clair);
   font-weight: 700;
 }

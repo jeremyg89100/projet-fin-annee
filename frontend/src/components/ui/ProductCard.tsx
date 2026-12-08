@@ -1,51 +1,33 @@
-import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
+import heart from '../../assets/heart.svg';
 import { productPath } from '../../routes/paths';
+import type { PriceTrend } from '../../types/product';
+import { PriceTrendArrow } from './PriceTrendArrow';
 
 interface ProductCardProps {
   id: string;
   name: string;
   price: string;
   likes: string;
-  liked?: boolean;
-  isLikePending?: boolean;
-  onToggleLike?: () => void;
+  trend?: PriceTrend | null;
 }
 
-export function ProductCard({
-  id,
-  name,
-  price,
-  likes,
-  liked = false,
-  isLikePending = false,
-  onToggleLike,
-}: ProductCardProps) {
-  const handleLikeClick = (event: MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    event.stopPropagation();
-    onToggleLike?.();
-  };
-
+export function ProductCard({ id, name, price, likes, trend = null }: ProductCardProps) {
   return (
     <Link to={productPath(id)} className="produit">
       <div className="produit__image">
-        <button
-          type="button"
-          className={`produit__likes${liked ? ' produit__likes--actif' : ''}`}
-          aria-pressed={liked}
-          aria-label={liked ? `Retirer le like de ${name}` : `Liker ${name}`}
-          disabled={isLikePending}
-          onClick={handleLikeClick}
-        >
-          <span className="produit__likes-coeur" aria-hidden="true" />
-          <span className="produit__likes-compteur">{likes}</span>
-        </button>
+        <span className="produit__likes">
+          <img src={heart} width={22} height={20} alt="" />
+          {likes}
+        </span>
       </div>
 
       <p className="produit__infos">
         <span className="produit__nom">{name}</span>
-        <span className="produit__prix">{price}</span>
+        <span className="produit__prix prix-tendance">
+          {price}
+          <PriceTrendArrow trend={trend} />
+        </span>
       </p>
     </Link>
   );
