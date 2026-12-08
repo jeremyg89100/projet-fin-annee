@@ -1,5 +1,6 @@
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-import { CreateUserRequestInput } from "../schemas/user-request.schema.js";
+import type { CreateUserRequestInput } from "../schemas/user-request.schema.js";
 
 const REQUESTS_PAGE_SIZE = 10;
 
@@ -24,23 +25,22 @@ export class UserRequestService {
       skip,
       take: REQUESTS_PAGE_SIZE,
       orderBy: { createdAt: "desc" },
-      omit: { email: true },
     });
   }
 
   async deleteRequest(id: string) {
-    const existing = await prisma.userRequest.findFirst({
+    const result = await prisma.userRequest.updateMany({
       where: { id, deletedAt: null },
-    });
-
-    if (!existing) {
-      throw new Error("USER_REQUEST_NOT_FOUND");
-    }
-
-    return await prisma.userRequest.update({
-      where: { id },
       data: { deletedAt: new Date() },
     });
+
+    if (result.count === 0) {
+      throw new AppError(
+        404,
+        "Demande utilisateur introuvable.",
+        "USER_REQUEST_NOT_FOUND",
+      );
+    }
   }
 }
 

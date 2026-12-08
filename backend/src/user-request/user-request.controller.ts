@@ -69,15 +69,6 @@ export class UserRequestController {
 
       return response.status(204).send();
     } catch (error) {
-      if (
-        error instanceof Error &&
-        error.message === "USER_REQUEST_NOT_FOUND"
-      ) {
-        return response.status(404).json({
-          error: "Demande utilisateur introuvable",
-        });
-      }
-
       next(error);
     }
   };
