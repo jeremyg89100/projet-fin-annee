@@ -170,7 +170,7 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (user?.deletedAt !== null) {
+    if (!user || user.deletedAt) {
       throw new Error("USER_NOT_FOUND");
     }
 
