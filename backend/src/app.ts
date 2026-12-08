@@ -15,6 +15,7 @@ import {
   devErrorCollector,
   devLogMiddleware,
 } from "./middlewares/devLog.middleware.js";
+import userRequestRouter from "./user-request/user-request.routes.js";
 
 export const app = express();
 
@@ -63,6 +64,8 @@ app.use("/api/v1/products", productRouter);
 app.use("/api/v1/users", userRouter);
 
 app.use("/api/v1/orders", orderRouter);
+
+app.use("/api/v1/user-requests", userRequestRouter);
 
 app.use(devErrorCollector);
 app.use(errorMiddleware);
