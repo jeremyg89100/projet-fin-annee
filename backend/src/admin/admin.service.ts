@@ -1,4 +1,4 @@
-import { Prisma } from "../generated/prisma/client.js";
+import { DiscountType, Prisma } from "../generated/prisma/client.js";
 import { UserRole } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import fs from "node:fs/promises";
@@ -192,4 +192,39 @@ export function addDevLog(
         );
         });
     return writeQueue;
+}
+
+export async function ajoutCodePromo(input: {
+    code: string;
+    type: DiscountType;
+    amount: number;
+    startsAt: Date;
+    expiresAt: Date;
+}) {
+    const now = new Date();
+    // Actif seulement si on est déjà dans la période
+    const isActive = input.startsAt <= now && now < input.expiresAt;
+    return prisma.discount.create({
+        data: { ...input, isActive },
+    });
+}
+
+export async function syncDiscountStatus() {
+    const now = new Date();
+
+    await prisma.$transaction([
+        // Active ceux dont la période vient de commencer
+        prisma.discount.updateMany({
+        where: { isActive: false, startsAt: { lte: now }, expiresAt: { gt: now } },
+        data: { isActive: true },
+        }),
+        // Désactive ceux qui sont expirés ou pas encore commencé
+        prisma.discount.updateMany({
+        where: {
+            isActive: true,
+            OR: [{ expiresAt: { lte: now } }, { startsAt: { gt: now } }],
+        },
+        data: { isActive: false },
+        }),
+    ]);
 }
