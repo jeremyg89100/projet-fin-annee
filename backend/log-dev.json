@@ -98,5 +98,48 @@
     "path": "/api/v1/user-requests",
     "message": "\nInvalid `prisma.userRequest.create()` invocation in\n/app/backend/src/user-request/user-request.service.ts:8:37\n\n  5 \n  6 export class UserRequestService {\n  7   async createRequest(input: CreateUserRequestInput) {\n→ 8     return await prisma.userRequest.create({\n          data: {\n            email: \"theo.rigagneau@coda-student.school\",\n            subject: undefined,\n            message: \"rzerezrererzurhezreznrjez\",\n        +   name: String\n          }\n        })\n\nArgument `name` is missing.",
     "stack": "PrismaClientValidationError: \nInvalid `prisma.userRequest.create()` invocation in\n/app/backend/src/user-request/user-request.service.ts:8:37\n\n  5 \n  6 export class UserRequestService {\n  7   async createRequest(input: CreateUserRequestInput) {\n→ 8     return await prisma.userRequest.create({\n          data: {\n            email: \"theo.rigagneau@coda-student.school\",\n            subject: undefined,\n            message: \"rzerezrererzurhezreznrjez\",\n        +   name: String\n          }\n        })\n\nArgument `name` is missing.\n    at throwValidationException (/app/node_modules/@prisma/client/src/runtime/core/errorRendering/throwValidationException.ts:46:9)\n    at vn.handleRequestError (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:212:7)\n    at vn.handleAndLogRequestError (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:184:12)\n    at vn.request (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:153:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async a (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:1012:24)\n    at async UserRequestService.createRequest (/app/backend/src/user-request/user-request.service.ts:8:12)\n    at async createRequest (/app/backend/src/user-request/user-request.controller.ts:26:27)"
+  },
+  {
+    "date": "2026-12-08T12:51:47.663Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:52:22.814Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:27:09.107Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T13:27:09.111Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:27:09.190Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:27:09.209Z",
+    "statusCode": 500,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "base injoignable",
+    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:156:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
   }
 ]
