@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma.js";
 import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth.schema.js";
+import { env } from "../config/env.js";
 
 export interface ChallengeResult {
   success: boolean;
@@ -104,10 +105,13 @@ export class AuthService {
       };
     }
 
-    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
-    const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
-      expiresIn: "24h",
-    });
+    const token = jwt.sign(
+      { userId: user.id, role: user.role },
+      env.JWT_SECRET,
+      {
+        expiresIn: "24h",
+      },
+    );
 
     return {
       requires2FA: false as const,
@@ -401,10 +405,13 @@ export class AuthService {
       throw new Error("USER_BANNED");
     }
 
-    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
-    const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
-      expiresIn: "24h",
-    });
+    const token = jwt.sign(
+      { userId: user.id, role: user.role },
+      env.JWT_SECRET,
+      {
+        expiresIn: "24h",
+      },
+    );
 
     return {
       success: true,
