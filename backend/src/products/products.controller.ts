@@ -6,6 +6,8 @@ import { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
 
 const limit = 10;
 
+const homeProductsLimit = 6;
+
 const productIdSchema = z.uuid("productId doit être un UUID valide");
 
 const purchaseBodySchema = z.object({
@@ -138,5 +140,15 @@ export async function purchaseProduct(
       return res.status(error.statusCode).json({ error: error.message });
     }
     return next(error);
+  }
+}
+
+export async function getHomeProducts(_req: Request, res: Response) {
+  try {
+    const products = await productsService.getLatestProducts(homeProductsLimit);
+    return res.status(200).json({ products });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Erreur interne" });
   }
 }

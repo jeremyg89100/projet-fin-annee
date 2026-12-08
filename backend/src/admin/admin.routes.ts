@@ -7,18 +7,20 @@ const router = Router();
 
 router.use(authMiddleware, requireAdmin);
 
-router.get('/users', adminController.listUsers);
+router.get("/users", adminController.listUsers);
 
-router.get('/products', adminController.listProducts);
+router.get("/products", adminController.listProducts);
 
-router.post('/products', adminController.addProducts);
+router.post("/products", adminController.addProducts);
 
-router.get('/orders', adminController.listOrders);
+router.get("/orders", adminController.listOrders);
 
-router.patch('/userRole/:userId', adminController.changeRole);
+router.patch("/userRole/:userId", adminController.changeRole);
 
-router.get('/logger-dev', adminController.listLogger)
+router.get("/logger-dev", adminController.listLogger);
 
-router.post('/promo-code', adminController.ajoutCodePromo);
+router.post("/promo-code", adminController.ajoutCodePromo);
+
+router.post("/userBan/:userId", adminController.toggleBan);
 
 export default router;

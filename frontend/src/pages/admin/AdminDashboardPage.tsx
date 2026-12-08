@@ -5,27 +5,10 @@ import {
   type ToxicityPreset,
 } from "../../api/toxicityApi";
 import { PageHeader } from "../../components/ui/PageHeader";
-import { PATHS, adminLogPath } from "../../routes/paths";
+import { PATHS } from "../../routes/paths";
 import { getErrorMessage } from "../../utils/errors";
 import { PromoCodeModal } from "./PromoCodeModal";
 import "../../styles/pages/admin-dashboard.css";
-
-// Données de démonstration en attendant les routes d'aperçu du backend.
-const LATEST_USER_IDS = [1, 93];
-
-const LATEST_PRODUCTS = [
-  { id: 1, name: "Produit #1" },
-  { id: 2, name: "Produit #2" },
-];
-
-const LATEST_LOGS = [
-  {
-    id: 4,
-    topic: "Thème du log",
-  },
-];
-
-const LATEST_ORDER_IDS = [93, 94];
 
 export function AdminDashboardPage() {
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
@@ -171,16 +154,6 @@ export function AdminDashboardPage() {
             <hr className="separateur" />
           </div>
 
-          <ul className="admin__liste">
-            {LATEST_USER_IDS.map((id) => (
-              <li key={id}>
-                <Link to={PATHS.adminUsers} className="admin__etiquette">
-                  Utilisateur #{id}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
           <div className="admin__actions">
             <Link
               to={PATHS.adminUsers}
@@ -202,16 +175,6 @@ export function AdminDashboardPage() {
             </h2>
             <hr className="separateur" />
           </div>
-
-          <ul className="admin__liste">
-            {LATEST_PRODUCTS.map((product) => (
-              <li key={product.id}>
-                <Link to={PATHS.products} className="admin__etiquette">
-                  {product.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
 
           <div className="admin__actions">
             <Link
@@ -240,16 +203,6 @@ export function AdminDashboardPage() {
             </h2>
             <hr className="separateur" />
           </div>
-
-          <ul className="admin__liste">
-            {LATEST_ORDER_IDS.map((id) => (
-              <li key={id}>
-                <Link to={PATHS.adminOrders} className="admin__etiquette">
-                  Commande #{id}
-                </Link>
-              </li>
-            ))}
-          </ul>
 
           <div className="admin__actions">
             <Link
@@ -300,17 +253,6 @@ export function AdminDashboardPage() {
             </h2>
             <hr className="separateur" />
           </div>
-
-          <ul className="admin__liste admin__liste--verticale">
-            {LATEST_LOGS.map((log) => (
-              <li key={log.id}>
-                <Link to={adminLogPath(log.id)} className="admin__log">
-                  <span className="admin__log-id">Log #{log.id}</span>
-                  <span className="admin__log-theme">{log.topic}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
 
           <div className="admin__actions">
             <Link

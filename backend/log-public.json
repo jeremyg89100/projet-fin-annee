@@ -73,6 +73,16 @@
   },
   {
     "date": "2026-12-08T17:40:11.542Z",
-    "message": "Le prix du produit \"Lot d'Engrenages et Soupapes de Récupération\" a augmenté : 20.91 € → 22.35 €."
+    "message": "Le prix du produit \"Lot d'Engrenages et Soupapes de Récupération\" a augmenté : 20.91 € → 22.35 €.",
+    "date": "2026-12-08T13:20:17.625Z",
+    "message": "Nouvel événement (Maintenance) : \"Test\" prévu le 2026-12-01."
+  },
+  {
+    "date": "2026-12-08T13:22:02.204Z",
+    "message": "Nouvel événement (Maintenance) : \"Test 2\" prévu le 2026-12-01."
+  },
+  {
+    "date": "2026-12-08T13:22:15.703Z",
+    "message": "Nouvel événement (Ravitaillement) : \"Test 3\" prévu le 2026-12-01."
   }
 ]
