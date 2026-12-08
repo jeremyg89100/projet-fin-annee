@@ -1,10 +1,16 @@
 import { apiRequest } from './client';
 import type { LogEntry } from '../types/log';
+import type { NewPromoCode } from '../types/promoCode';
 import type { UserRequest } from '../types/userRequest';
 
 type RawLog = Record<string, unknown>;
 
 const LIST_KEYS = ['logs', 'data', 'errors', 'entries'];
+
+const ADMIN_ERRORS = {
+  401: 'Ta session a expiré, reconnecte-toi.',
+  403: 'Accès réservé aux administrateurs.',
+};
 
 const firstString = (log: RawLog, keys: string[]): string | null => {
   for (const key of keys) {
@@ -56,8 +62,7 @@ function toLogEntry(raw: unknown, index: number): LogEntry {
 export async function getErrorLogs(): Promise<LogEntry[]> {
   const response = await apiRequest<unknown>('/admin/logger-dev', {
     errorMessages: {
-      401: 'Ta session a expiré, reconnecte-toi.',
-      403: 'Accès réservé aux administrateurs.',
+      ...ADMIN_ERRORS,
       404: "La route des logs n'existe pas sur ce serveur.",
     },
   });
@@ -66,11 +71,11 @@ export async function getErrorLogs(): Promise<LogEntry[]> {
   const time = (entry: LogEntry) => (entry.date ? new Date(entry.date).getTime() || 0 : 0);
   return entries.sort((a, b) => time(b) - time(a));
 }
+
 export async function getUserRequests(): Promise<UserRequest[]> {
   return apiRequest<UserRequest[]>('/user-requests', {
     errorMessages: {
-      401: 'Ta session a expiré, reconnecte-toi.',
-      403: 'Accès réservé aux administrateurs.',
+      ...ADMIN_ERRORS,
       404: "La route des demandes utilisateurs n'existe pas encore.",
     },
   });
@@ -80,9 +85,19 @@ export async function deleteUserRequest(id: number): Promise<void> {
   await apiRequest(`/user-requests/${id}`, {
     method: 'DELETE',
     errorMessages: {
-      401: 'Ta session a expiré, reconnecte-toi.',
-      403: 'Accès réservé aux administrateurs.',
+      ...ADMIN_ERRORS,
       404: 'Cette demande est introuvable.',
+    },
+  });
+}
+
+export async function createPromoCode(promoCode: NewPromoCode): Promise<void> {
+  await apiRequest('/admin/promo-code', {
+    method: 'POST',
+    body: promoCode,
+    errorMessages: {
+      ...ADMIN_ERRORS,
+      409: 'Ce code promo existe déjà.',
     },
   });
 }

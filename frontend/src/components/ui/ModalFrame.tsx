@@ -9,6 +9,8 @@ interface ModalFrameProps {
   isBusy?: boolean;
   labelledBy: string;
   describedBy?: string;
+  /** Classe en plus sur la boîte (ex. une modale plus large). */
+  className?: string;
   children: ReactNode;
 }
 
@@ -16,7 +18,15 @@ interface ModalFrameProps {
  * Cadre commun des fenêtres modales (fond, boîte à rivets, fermeture par Échap ou clic à côté).
  * Affiché dans <body> pour rester centré quelle que soit l'animation de la page.
  */
-export function ModalFrame({ onClose, onSubmit, isBusy = false, labelledBy, describedBy, children }: ModalFrameProps) {
+export function ModalFrame({
+  onClose,
+  onSubmit,
+  isBusy = false,
+  labelledBy,
+  describedBy,
+  className = '',
+  children,
+}: ModalFrameProps) {
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !isBusy) onClose();
@@ -33,7 +43,7 @@ export function ModalFrame({ onClose, onSubmit, isBusy = false, labelledBy, desc
       }}
     >
       <form
-        className="confirm-modal__box"
+        className={`confirm-modal__box ${className}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
