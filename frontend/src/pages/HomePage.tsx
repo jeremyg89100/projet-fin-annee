@@ -1,9 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import gear from '../assets/gear.svg';
 import { ProductCard } from '../components/ui/ProductCard';
-import { usePageTransition } from '../hooks/usePageTransition';
-import { PATHS } from '../routes/paths';
 
 interface ColonyLog {
   number: number;
@@ -17,12 +14,12 @@ const COLONY_LOGS: ColonyLog[] = [
     number: 214,
     date: 'Jour 214 · 06:42',
     title: 'Les chaudières du secteur Est sont relancées',
-    text: 'La pression est revenue à la normale. Les équipes de maintenance restent mobilisées jusqu’à l’aube.',
+    text: 'La pression est revenue à la normale. Les équipes de maintenance restent mobilisées jusqu\'à l\'aube.',
   },
   {
     number: 213,
     date: 'Jour 213 · 21:15',
-    title: 'Arrivée d’un convoi de ravitaillement',
+    title: 'Arrivée d\'un convoi de ravitaillement',
     text: 'Trois wagons de charbon et de pièces détachées ont franchi la porte nord. Inventaire en cours.',
   },
   {
@@ -37,7 +34,6 @@ const COLONY_LOGS: ColonyLog[] = [
 const NEW_PRODUCT_PLACEHOLDERS = ['1', '2', '3', '4', '5', '6'];
 
 export function HomePage() {
-  const navigateWithTransition = usePageTransition();
   const [logIndex, setLogIndex] = useState(0);
   const currentLog = COLONY_LOGS[logIndex];
 
@@ -106,24 +102,6 @@ export function HomePage() {
               <ProductCard key={id} id={id} name="Nom" price="$$$" />
             ))}
           </div>
-        </div>
-
-        <div className="actions-page">
-          <Link to={PATHS.products} className="bouton bouton--plein">
-            Voir tous les produits
-          </Link>
-          <Link to={PATHS.calendar} className="bouton bouton--pointille">
-            Voir l'agenda
-          </Link>
-        </div>
-
-        <div className="actions-page">
-          <button type="button" className="bouton bouton--contour" onClick={() => navigateWithTransition(PATHS.login)}>
-            Se connecter
-          </button>
-          <button type="button" className="bouton bouton--contour" onClick={() => navigateWithTransition(PATHS.register)}>
-            Créer un compte
-          </button>
         </div>
       </section>
     </main>
