@@ -3,6 +3,10 @@ import { env } from "../config/env.js";
 import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
 import { OrderService, OrderServiceError } from "../order/order.service.js";
+import type {
+  CreateCheckoutSessionParams,
+  VerifyCheckoutSessionParams,
+} from "../schemas/stripe.schema.js";
 
 const orderService = new OrderService();
 let cachedStripeClient: Stripe | null = null;
@@ -84,12 +88,9 @@ async function runWebhookTransition(
   }
 }
 
-export async function createCheckoutSessionForOrder(params: {
-  orderId: string;
-  requesterUserId: string;
-  requesterRole?: string;
-  requestOrigin?: string;
-}) {
+export async function createCheckoutSessionForOrder(
+  params: CreateCheckoutSessionParams,
+) {
   const order = await prisma.order.findUnique({
     where: { id: params.orderId },
     include: { items: true },
@@ -196,11 +197,9 @@ export async function createCheckoutSessionForOrder(params: {
   };
 }
 
-export async function verifyCheckoutSession(params: {
-  sessionId: string;
-  requesterUserId: string;
-  requesterRole: string;
-}) {
+export async function verifyCheckoutSession(
+  params: VerifyCheckoutSessionParams,
+) {
   const stripe = getStripeClient();
 
   let session: Stripe.Checkout.Session;

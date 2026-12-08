@@ -1,19 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import type { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
+import {
+  createCheckoutSessionSchema,
+  sessionIdParamSchema,
+} from "../schemas/stripe.schema.js";
 import {
   createCheckoutSessionForOrder,
   handleStripeWebhook,
   verifyCheckoutSession,
 } from "./stripe.service.js";
-
-const createCheckoutSessionSchema = z.object({
-  orderId: z.string().uuid("orderId doit être un UUID valide"),
-});
-
-const sessionIdParamSchema = z.object({
-  sessionId: z.string().trim().min(1, "sessionId manquant"),
-});
 
 export async function createCheckoutSessionController(
   req: Request,
@@ -49,7 +44,7 @@ export async function createCheckoutSessionController(
 }
 
 export async function verifyCheckoutSessionController(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
