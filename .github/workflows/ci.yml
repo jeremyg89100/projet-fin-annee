@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches-ignore:
+      - main
   pull_request:
 
 permissions:
@@ -43,7 +44,7 @@ jobs:
   # ── 2. Vérifie que l'image se construit (seulement sur main, après les tests) ──
   build:
     needs: test
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
