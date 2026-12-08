@@ -78,7 +78,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!user?.passwordHash || user.deletedAt !== null) {
+    if (!user?.passwordHash || user.deletedAt) {
       throw new Error("INVALID_CREDENTIALS");
     }
 
@@ -150,7 +150,7 @@ export class AuthService {
       omit: { passwordHash: true },
     });
 
-    if (user?.deletedAt !== null) {
+    if (!user || user.deletedAt) {
       throw new Error("USER_NOT_FOUND");
     }
 
@@ -195,7 +195,7 @@ export class AuthService {
       },
     });
 
-    const baseUrl = process.env.FRONTEND_URL ?? "http://127.0.0.1:5173";
+    const baseUrl = env.FRONTEND_URL;
     const verificationUrl = `${baseUrl}${path}?token=${rawToken}`;
 
     try {
@@ -264,7 +264,7 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (user?.deletedAt !== null) {
+    if (!user || user.deletedAt) {
       throw new Error("USER_NOT_FOUND");
     }
 
@@ -320,7 +320,7 @@ export class AuthService {
       },
     });
 
-    if (user?.deletedAt !== null || user.isEmailVerified) {
+    if (!user || user.deletedAt || user.isEmailVerified) {
       return { success: true };
     }
 
@@ -397,7 +397,7 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (user?.deletedAt !== null) {
+    if (!user || user.deletedAt) {
       throw new Error("USER_NOT_FOUND");
     }
 
@@ -427,7 +427,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (existingUser?.deletedAt !== null || existingUser.isBanned) {
+    if (!existingUser || existingUser.deletedAt || existingUser.isBanned) {
       return { success: true };
     }
 
@@ -453,7 +453,7 @@ export class AuthService {
       },
     });
 
-    if (challenge?.user.deletedAt !== null || challenge.user.isBanned) {
+    if (!challenge || challenge.user.deletedAt || challenge.user.isBanned) {
       throw new Error("INVALID_OR_EXPIRED_TOKEN");
     }
 
