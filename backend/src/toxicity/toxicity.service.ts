@@ -33,8 +33,8 @@ export function getToxicityState(): ToxicityState {
 
 export function computeNextToxicityLevel(currentLevel: number): number {
   // Si le taux est très élevé, les filtres de la Colonie purgent légèrement l'air
-  const minDelta = currentLevel >= 85 ? -15 : -10;
-  const maxDelta = currentLevel >= 85 ? 5 : 12;
+  const minDelta = currentLevel >= 85 ? -5 : -2;
+  const maxDelta = currentLevel >= 85 ? 2 : 5;
 
   const delta =
     Math.floor(Math.random() * (maxDelta - minDelta + 1)) + minDelta;
