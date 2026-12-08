@@ -64,17 +64,29 @@ export class StripeServiceError extends Error {
   }
 }
 
-export async function createCheckoutSessionForOrder(
-  orderId: string,
-  requestOrigin?: string,
-) {
+export async function createCheckoutSessionForOrder(params: {
+  orderId: string;
+  requesterUserId: string;
+  requesterRole?: string;
+  requestOrigin?: string;
+}) {
   const order = await prisma.order.findUnique({
-    where: { id: orderId },
+    where: { id: params.orderId },
     include: { items: true },
   });
 
   if (!order) {
     throw new StripeServiceError("Commande introuvable.", 404);
+  }
+
+  if (
+    order.userId !== params.requesterUserId &&
+    params.requesterRole !== "ADMIN"
+  ) {
+    throw new StripeServiceError(
+      "Vous n'avez pas accès à cette commande.",
+      403,
+    );
   }
 
   if (order.status !== "PENDING") {
@@ -96,7 +108,7 @@ export async function createCheckoutSessionForOrder(
   }
 
   const stripe = getStripeClient();
-  const frontendUrl = resolveFrontendUrl(requestOrigin);
+  const frontendUrl = resolveFrontendUrl(params.requestOrigin);
   const currency = order.currency.toLowerCase();
   const hasDiscount = Number(order.discountAmount) > 0;
 

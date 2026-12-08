@@ -29,6 +29,22 @@ export interface RequestOptions {
   errorMessages?: Partial<Record<number, string>>;
 }
 
+/** Message par défaut selon le code HTTP : les 4xx viennent de la requête, seuls les 5xx viennent du serveur. */
+const DEFAULT_ERROR_MESSAGES: Record<number, string> = {
+  400: 'Les informations envoyées sont invalides.',
+  401: 'Tu dois être connecté pour faire ça.',
+  403: "Tu n'as pas les droits pour faire ça.",
+  404: "Cette fonctionnalité n'est pas disponible pour le moment.",
+  409: 'Cette action est en conflit avec des données existantes.',
+  429: 'Trop de tentatives. Patiente un peu avant de réessayer.',
+};
+
+function defaultErrorMessage(status: number): string {
+  if (DEFAULT_ERROR_MESSAGES[status]) return DEFAULT_ERROR_MESSAGES[status];
+  if (status >= 500) return `Le serveur a rencontré un problème (${status}). Réessaie plus tard.`;
+  return `La requête a été refusée (${status}).`;
+}
+
 async function readJson(response: Response): Promise<unknown> {
   const contentType = response.headers.get('content-type') ?? '';
   if (!contentType.includes('application/json')) return null;
@@ -83,7 +99,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     throw new ApiError(
-      readServerMessage(data) ?? errorMessages[response.status] ?? `Erreur serveur (${response.status}).`,
+      readServerMessage(data) ?? errorMessages[response.status] ?? defaultErrorMessage(response.status),
       response.status,
     );
   }

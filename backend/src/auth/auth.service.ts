@@ -69,7 +69,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!user?.passwordHash) {
+    if (!user?.passwordHash || user.deletedAt !== null) {
       throw new Error("INVALID_CREDENTIALS");
     }
 
@@ -81,6 +81,10 @@ export class AuthService {
 
     if (!user.isEmailVerified) {
       throw new Error("EMAIL_NOT_VERIFIED");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     if (user.is2FA) {
@@ -134,8 +138,12 @@ export class AuthService {
       omit: { passwordHash: true },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt !== null) {
       throw new Error("USER_NOT_FOUND");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     return user;
@@ -198,7 +206,6 @@ export class AuthService {
       where: {
         codeHash: codeHash,
         usedAt: null,
-        // gt -> greater than -> expiresAt > new Date()
         expiresAt: { gt: new Date() },
       },
     });
@@ -244,7 +251,6 @@ export class AuthService {
       },
     });
 
-    // Intégration de la queue de manière non bloquante pour la réponse http
     try {
       await verificationEmailQueue.add("send-verification-email", {
         recipientEmail: user.email,
@@ -273,7 +279,6 @@ export class AuthService {
       },
     });
 
-    // Ne pas révéler si l'adresse email possède un compte
     if (!user || user.isEmailVerified) {
       return { success: true };
     }
@@ -329,8 +334,12 @@ export class AuthService {
       where: { id: userId },
     });
 
-    if (!user) {
+    if (!user || user.deletedAt !== null) {
       throw new Error("Utilisateur non trouvé ");
+    }
+
+    if (user.isBanned) {
+      throw new Error("USER_BANNED");
     }
 
     const secret = getJwtSecret();
@@ -352,7 +361,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
 
-    if (!existingUser) {
+    if (!existingUser || existingUser.deletedAt !== null) {
       return { success: true };
     }
 

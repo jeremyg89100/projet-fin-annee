@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { rateLimit } from "express-rate-limit";
 import { getJwtSecret } from "../lib/jwtSecret.js";
+import { prisma } from "../lib/prisma.js";
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -10,7 +11,7 @@ export interface AuthenticatedRequest extends Request {
   };
 }
 
-export function authMiddleware(
+export async function authMiddleware(
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
@@ -31,9 +32,25 @@ export function authMiddleware(
       role: string;
     };
 
-    req.user = { userId: decoded.userId, role: decoded.role };
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: { id: true, role: true, isBanned: true },
+    });
 
-    next();
+    if (!user) {
+      return res.status(401).json({ error: "Utilisateur introuvable" });
+    }
+
+    if (user.isBanned) {
+      return res.status(401).json({
+        error: "Compte suspendu",
+        code: "USER_BANNED",
+      });
+    }
+
+    req.user = { userId: user.id, role: user.role };
+
+    return next();
   } catch {
     return res.status(401).json({ error: "Jeton invalide ou expiré" });
   }

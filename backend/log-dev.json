@@ -14,11 +14,11 @@
     "message": "Not Found"
   },
   {
-    "date": "2026-12-07T15:53:35.665Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
+    "date": "2026-12-07T14:01:05.606Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
   },
   {
     "date": "2026-12-07T15:53:35.672Z",
@@ -28,58 +28,66 @@
     "message": "Not Found"
   },
   {
-    "date": "2026-12-08T09:39:51.405Z",
-    "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/admin/users",
-    "message": "Unauthorized"
-  },
-  {
-    "date": "2026-12-08T09:39:51.426Z",
-    "statusCode": 403,
-    "method": "GET",
-    "path": "/api/v1/admin/users",
-    "message": "Forbidden"
-  },
-  {
-    "date": "2026-12-08T09:39:51.437Z",
-    "statusCode": 403,
+    "date": "2026-12-08T09:13:51.064Z",
+    "statusCode": 404,
     "method": "POST",
-    "path": "/api/v1/orders/6f0a1b2c-3d4e-4f5a-8b6c-7d8e9f0a1b2c/refund",
-    "message": "Forbidden"
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
   },
   {
-    "date": "2026-12-08T09:39:51.795Z",
+    "date": "2026-12-08T09:16:43.985Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T09:16:54.707Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T09:19:39.704Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T09:25:56.929Z",
     "statusCode": 400,
     "method": "POST",
-    "path": "/api/v1/auth/register",
+    "path": "/api/v1/user-requests",
     "message": "Bad Request"
   },
   {
-    "date": "2026-12-08T09:39:51.804Z",
-    "statusCode": 409,
+    "date": "2026-12-08T09:27:02.795Z",
+    "statusCode": 400,
     "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
+    "path": "/api/v1/user-requests",
+    "message": "Bad Request"
   },
   {
-    "date": "2026-12-08T09:39:51.890Z",
-    "statusCode": 409,
+    "date": "2026-12-08T09:30:14.166Z",
+    "statusCode": 400,
     "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
+    "path": "/api/v1/user-requests",
+    "message": "Bad Request"
   },
   {
-    "date": "2026-12-08T09:39:51.922Z",
-    "statusCode": 401,
+    "date": "2026-12-08T09:30:20.120Z",
+    "statusCode": 400,
     "method": "POST",
-    "path": "/api/v1/auth/login",
-    "message": "Unauthorized"
+    "path": "/api/v1/user-requests",
+    "message": "Bad Request"
   },
   {
-    "date": "2026-12-08T09:39:52.011Z",
-    "statusCode": 403,
+    "date": "2026-12-08T09:30:41.877Z",
+    "statusCode": 500,
     "method": "POST",
+<<<<<<< HEAD
     "path": "/api/v1/auth/login",
     "message": "Forbidden"
   },
@@ -306,5 +314,256 @@
     "method": "GET",
     "path": "/api/v1/admin/users",
     "message": "Forbidden"
+=======
+    "path": "/api/v1/user-requests",
+    "message": "\nInvalid `prisma.userRequest.create()` invocation in\n/app/backend/src/user-request/user-request.service.ts:8:37\n\n  5 \n  6 export class UserRequestService {\n  7   async createRequest(input: CreateUserRequestInput) {\n→ 8     return await prisma.userRequest.create({\n          data: {\n            email: \"theo.rigagneau@coda-student.school\",\n            subject: undefined,\n            message: \"rzerezrererzurhezreznrjez\",\n        +   name: String\n          }\n        })\n\nArgument `name` is missing.",
+    "stack": "PrismaClientValidationError: \nInvalid `prisma.userRequest.create()` invocation in\n/app/backend/src/user-request/user-request.service.ts:8:37\n\n  5 \n  6 export class UserRequestService {\n  7   async createRequest(input: CreateUserRequestInput) {\n→ 8     return await prisma.userRequest.create({\n          data: {\n            email: \"theo.rigagneau@coda-student.school\",\n            subject: undefined,\n            message: \"rzerezrererzurhezreznrjez\",\n        +   name: String\n          }\n        })\n\nArgument `name` is missing.\n    at throwValidationException (/app/node_modules/@prisma/client/src/runtime/core/errorRendering/throwValidationException.ts:46:9)\n    at vn.handleRequestError (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:212:7)\n    at vn.handleAndLogRequestError (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:184:12)\n    at vn.request (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:153:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async a (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:1012:24)\n    at async UserRequestService.createRequest (/app/backend/src/user-request/user-request.service.ts:8:12)\n    at async createRequest (/app/backend/src/user-request/user-request.controller.ts:26:27)"
+  },
+  {
+    "date": "2026-12-08T09:30:46.193Z",
+    "statusCode": 500,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "\nInvalid `prisma.userRequest.create()` invocation in\n/app/backend/src/user-request/user-request.service.ts:8:37\n\n  5 \n  6 export class UserRequestService {\n  7   async createRequest(input: CreateUserRequestInput) {\n→ 8     return await prisma.userRequest.create({\n          data: {\n            email: \"theo.rigagneau@coda-student.school\",\n            subject: undefined,\n            message: \"rzerezrererzurhezreznrjez\",\n        +   name: String\n          }\n        })\n\nArgument `name` is missing.",
+    "stack": "PrismaClientValidationError: \nInvalid `prisma.userRequest.create()` invocation in\n/app/backend/src/user-request/user-request.service.ts:8:37\n\n  5 \n  6 export class UserRequestService {\n  7   async createRequest(input: CreateUserRequestInput) {\n→ 8     return await prisma.userRequest.create({\n          data: {\n            email: \"theo.rigagneau@coda-student.school\",\n            subject: undefined,\n            message: \"rzerezrererzurhezreznrjez\",\n        +   name: String\n          }\n        })\n\nArgument `name` is missing.\n    at throwValidationException (/app/node_modules/@prisma/client/src/runtime/core/errorRendering/throwValidationException.ts:46:9)\n    at vn.handleRequestError (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:212:7)\n    at vn.handleAndLogRequestError (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:184:12)\n    at vn.request (/app/node_modules/@prisma/client/src/runtime/RequestHandler.ts:153:12)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async a (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:1012:24)\n    at async UserRequestService.createRequest (/app/backend/src/user-request/user-request.service.ts:8:12)\n    at async createRequest (/app/backend/src/user-request/user-request.controller.ts:26:27)"
+  },
+  {
+    "date": "2026-12-08T12:51:50.676Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:53:48.158Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:54:54.523Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:55:25.949Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:55:31.878Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:55:32.293Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:55:32.480Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:55:33.079Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:56:44.203Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T12:56:45.202Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:02:30.741Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/cart/items",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:16.981Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:24.502Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.005Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.418Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.611Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:26.724Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:27.011Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:27.209Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:27.817Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:28.013Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:28.513Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:28.710Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:29.010Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:29.209Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:25:29.311Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:00.672Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:01.470Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:01.579Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:01.767Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:02.065Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:02.273Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:02.769Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T13:26:16.414Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
+    "message": "Not Found"
+>>>>>>> 25577b82d73637ca29967a9c174b301fff8ba4f8
   }
 ]

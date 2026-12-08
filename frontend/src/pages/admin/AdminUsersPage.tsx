@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Pagination } from '../../components/ui/Pagination';
-import { fetchUsers } from '../../api/userApi';
+import { fetchUsers, updateUserRole, toggleUserBan } from '../../api/userApi';
 import type { AdminUser } from '../../types/admin';
 import type { UserRole } from '../../types/auth';
 import '../../styles/pages/admin-users.css';
@@ -14,10 +14,14 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
 
 export function AdminUsersPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [reloadTick, setReloadTick] = useState(0);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [togglingUserId, setTogglingUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [updatingUserId, setUpdatingUserId] = useState<AdminUser['id'] | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -46,7 +50,68 @@ export function AdminUsersPage() {
     return () => {
       isCancelled = true;
     };
-  }, [currentPage]);
+  }, [currentPage, reloadTick]);
+
+  async function handleToggleBan(userId: string) {
+    if (togglingUserId) return;
+
+    setError(null);
+    setTogglingUserId(userId);
+
+    try {
+      await toggleUserBan(userId);
+      setReloadTick((previousTick) => previousTick + 1);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Impossible de mettre à jour le statut de bannissement.',
+      );
+    } finally {
+      setTogglingUserId(null);
+    }
+  }
+
+  async function handleRoleChange(
+    userId: AdminUser['id'],
+    newRole: UserRole
+  ) {
+    setSuccessMessage(null);
+    const user = users.find((item) => item.id === userId);
+
+    if (!user || user.role === newRole || updatingUserId !== null) {
+      return;
+    }
+
+    setUpdatingUserId(userId);
+    setError(null);
+
+    try {
+      await updateUserRole(userId, newRole);
+
+      setUsers((previousUsers) =>
+        previousUsers.map((item) =>
+          item.id === userId
+            ? { ...item, role: newRole }
+            : item
+        )
+        
+      );
+
+      setSuccessMessage(
+        `Le rôle de ${user.fullName} a été modifié avec succès.`
+      );
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la modification du rôle.'
+      );
+    } finally {
+      setUpdatingUserId(null);
+    }
+  }
 
   return (
     <main className="contenu-page">
@@ -66,6 +131,12 @@ export function AdminUsersPage() {
             <p className="admin-users__vide">Aucun utilisateur trouvé.</p>
           )}
 
+          {successMessage && (
+            <p className="admin-users__etat" role="status">
+              {successMessage}
+            </p>
+          )}
+
           {!isLoading && !error && users.length > 0 && (
             <ul className="admin-users__liste">
               {users.map((user) => (
@@ -78,12 +149,15 @@ export function AdminUsersPage() {
                   <select
                     id={`user-role-${user.id}`}
                     className="admin-users__role"
-                    key={`${user.id}-${user.role}`}
-                    defaultValue={user.role}
+                    value={user.role}
+                    disabled={updatingUserId !== null}
+                    onChange={(event) =>
+                      handleRoleChange(
+                        user.id,
+                        event.target.value as UserRole
+                      )
+                    }
                   >
-                    <option value="" disabled>
-                      Rôle
-                    </option>
                     {ROLE_OPTIONS.map((role) => (
                       <option key={role.value} value={role.value}>
                         {role.label}
@@ -91,11 +165,21 @@ export function AdminUsersPage() {
                     ))}
                   </select>
 
+                  {updatingUserId === user.id && (
+                    <span className="admin-users__etat">
+                      Enregistrement...
+                    </span>
+                  )}
                   <p className="admin-users__nom">{user.fullName}</p>
 
                   <label className="admin-users__bannir">
                     Bannir
-                    <input type="checkbox" defaultChecked={user.isBanned} />
+                    <input
+                      type="checkbox"
+                      checked={Boolean(user.isBanned)}
+                      disabled={togglingUserId === user.id}
+                      onChange={() => handleToggleBan(user.id)}
+                    />
                   </label>
                 </li>
               ))}

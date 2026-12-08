@@ -42,17 +42,21 @@ export interface CancelOrderResponse {
   status: string;
 }
 
-export function createCartCheckout(
+export async function createCartCheckout(
   items: CartItem[],
   promoCode?: string,
 ): Promise<CheckoutResponse> {
   const cleanPromoCode = promoCode?.trim();
 
-  return apiRequest<CheckoutResponse>("/stripe/checkout", {
+  const res = await apiRequest<{
+    order: { id: string; orderNumber: string };
+    checkoutUrl: string;
+    sessionId?: string;
+  }>("/orders", {
     method: "POST",
     body: {
       items: items.map(({ productId, quantity }) => ({ productId, quantity })),
-      ...(cleanPromoCode ? { promoCode: cleanPromoCode } : {}),
+      ...(cleanPromoCode ? { discountCode: cleanPromoCode } : {}),
     },
     errorMessages: {
       401: "Tu dois être connecté pour passer commande.",
@@ -62,6 +66,13 @@ export function createCartCheckout(
       503: "Le service de paiement Stripe n'est pas configuré sur le serveur.",
     },
   });
+
+  return {
+    orderId: res.order.id,
+    orderNumber: res.order.orderNumber,
+    sessionId: res.sessionId ?? "",
+    url: res.checkoutUrl,
+  };
 }
 
 export function verifyCheckoutSession(
@@ -79,20 +90,25 @@ export function verifyCheckoutSession(
   );
 }
 
-export function cancelPendingOrder(
+export async function cancelPendingOrder(
   orderId: string,
 ): Promise<CancelOrderResponse> {
-  return apiRequest<CancelOrderResponse>(
-    `/stripe/orders/${encodeURIComponent(orderId)}/cancel`,
-    {
-      method: "POST",
-      errorMessages: {
-        401: "Connecte-toi pour annuler cette commande.",
-        403: "Tu n'as pas accès à cette commande.",
-        404: "Commande introuvable.",
-      },
+  const res = await apiRequest<{
+    order: { id: string; orderNumber: string; status: string };
+  }>(`/orders/${encodeURIComponent(orderId)}/cancel`, {
+    method: "POST",
+    errorMessages: {
+      401: "Connecte-toi pour annuler cette commande.",
+      403: "Tu n'as pas accès à cette commande.",
+      404: "Commande introuvable.",
     },
-  );
+  });
+
+  return {
+    orderId: res.order.id,
+    orderNumber: res.order.orderNumber,
+    status: res.order.status,
+  };
 }
 
 export async function downloadOrderInvoicePdf(
