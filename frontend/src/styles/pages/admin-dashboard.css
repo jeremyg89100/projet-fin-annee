@@ -1,4 +1,3 @@
-
 /* =========================================
    DASHBOARD ADMINISTRATEUR
 ========================================= */
@@ -217,8 +216,8 @@
 ========================================= */
 
 .admin__bloc--requêtes {
-  background: #D9D9D9;
-  border: 2px solid #D9A078;
+  background: #d9d9d9;
+  border: 2px solid #d9a078;
   border-radius: 17px;
   padding: 28px;
   gap: 24px;
@@ -237,8 +236,8 @@
   width: 100%;
   padding: 16px;
 
-  background: #D9A078;
-  border: 2px solid #B77A43;
+  background: #d9a078;
+  border: 2px solid #b77a43;
   border-radius: 17px;
 
   color: #111514;
@@ -246,7 +245,9 @@
   text-align: center;
   text-decoration: none;
 
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .admin__requête:hover {
@@ -259,10 +260,10 @@
   grid-column: 1 / -1;
   padding: 10px;
 
-  border: 3px dashed #29211B;
+  border: 3px dashed #29211b;
   border-radius: 25px;
 
-  color: #29211B;
+  color: #29211b;
 }
 
 /* Bouton requêtes */
@@ -270,15 +271,15 @@
 .admin__bloc--requêtes .admin__lien {
   width: 100%;
   min-height: 65px;
-  background: #1C211F;
-  border: 2px solid #B77A43;
+  background: #1c211f;
+  border: 2px solid #b77a43;
   border-radius: 17px;
 
-  color: #F1E9DD;
+  color: #f1e9dd;
 }
 
 .admin__bloc--requêtes .admin__lien:hover {
-  background: #292F2B;
+  background: #292f2b;
   color: #fff;
 }
 
@@ -287,8 +288,8 @@
 ========================================= */
 
 .admin__bloc--logs {
-  background: #D9D9D9;
-  border: 2px solid #D9A078;
+  background: #d9d9d9;
+  border: 2px solid #d9a078;
   border-radius: 17px;
   padding: 28px;
   gap: 24px;
@@ -307,15 +308,17 @@
   width: 100%;
   padding: 16px;
 
-  background: #D9A078;
-  border: 2px solid #B77A43;
+  background: #d9a078;
+  border: 2px solid #b77a43;
   border-radius: 17px;
 
   color: #111514;
   font-size: 16px;
   text-decoration: none;
 
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .admin__log:hover {
@@ -328,10 +331,10 @@
   width: 100%;
   padding: 9px;
 
-  border: 3px dashed #29211B;
+  border: 3px dashed #29211b;
   border-radius: 25px;
 
-  color: #29211B;
+  color: #29211b;
   text-align: center;
   font-size: 14px;
 }
@@ -341,18 +344,17 @@
 .admin__bloc--logs .admin__lien {
   width: 100%;
   min-height: 65px;
-  background: #1C211F;
-  border: 2px solid #B77A43;
+  background: #1c211f;
+  border: 2px solid #b77a43;
   border-radius: 17px;
 
-  color: #F1E9DD;
+  color: #f1e9dd;
 }
 
 .admin__bloc--logs .admin__lien:hover {
-  background: #292F2B;
+  background: #292f2b;
   color: #fff;
 }
-
 
 /* =========================================
    TEXTE SECONDAIRE
@@ -428,8 +430,8 @@
 
 .admin .admin__bloc--commandes,
 .admin .admin__bloc--requêtes {
-  background: #D9D9D9;
-  border: 2px solid #B77A43;
+  background: #d9d9d9;
+  border: 2px solid #b77a43;
   border-radius: 17px;
   box-shadow: 0 8px 20px rgb(0 0 0 / 12%);
 }
@@ -444,28 +446,28 @@
 /* Étiquettes des commandes */
 
 .admin .admin__bloc--commandes .admin__etiquette {
-  background: #D9A078;
-  border: 2px solid #B77A43;
-  color: #211B17;
+  background: #d9a078;
+  border: 2px solid #b77a43;
+  color: #211b17;
 }
 
 .admin .admin__bloc--commandes .admin__etiquette:hover {
-  background: #E5B58F;
+  background: #e5b58f;
 }
 
 /* Aperçu des requêtes */
 
 .admin .admin__requête {
-  background: #D9A078;
-  border: 2px solid #B77A43;
-  color: #211B17;
+  background: #d9a078;
+  border: 2px solid #b77a43;
+  color: #211b17;
 }
 
 /* Thèmes en pointillés */
 
 .admin .admin__requête-thème {
-  border: 3px dashed #29211B;
-  color: #29211B;
+  border: 3px dashed #29211b;
+  color: #29211b;
 }
 
 /* Boutons */
@@ -474,15 +476,15 @@
 .admin .admin__bloc--requêtes .admin__lien {
   width: 100%;
   min-height: 65px;
-  background: #1C211F;
-  border: 2px solid #B77A43;
+  background: #1c211f;
+  border: 2px solid #b77a43;
   border-radius: 17px;
-  color: #F1E9DD;
+  color: #f1e9dd;
 }
 
 .admin .admin__bloc--commandes .admin__lien:hover,
 .admin .admin__bloc--requêtes .admin__lien:hover {
-  background: #292F2B;
+  background: #292f2b;
   color: #fff;
 }
 /* Rectangle cuivré en pointillés autour des commandes */
@@ -490,7 +492,7 @@
 .admin__bloc--commandes .admin__liste {
   width: 100%;
   padding: 18px 12px;
-  border: 4px dashed #B77A43;
+  border: 4px dashed #b77a43;
   border-radius: 17px;
   box-sizing: border-box;
 }
@@ -508,4 +510,58 @@
   text-align: center;
   font-weight: 700;
   color: var(--cuivre-clair);
+}
+
+.admin__toxicite-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.admin__btn-toxicite {
+  padding: 8px 14px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    filter 0.15s ease;
+}
+
+.admin__btn-toxicite:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+
+.admin__btn-toxicite:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin__btn-toxicite--rouge {
+  background: #c53030;
+  border-color: #f87171;
+}
+
+.admin__btn-toxicite--vert {
+  background: #2f855a;
+  border-color: #68d391;
+}
+
+.admin__btn-toxicite--bleu {
+  background: #2b6cb0;
+  border-color: #63b3ed;
+}
+
+.admin__erreur {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f87171;
 }

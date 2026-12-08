@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { getLatestToxicity } from '../api/toxicityApi';
+import { useEffect, useState } from "react";
+import { getLatestToxicity, TOXICITY_CHANGED_EVENT } from "../api/toxicityApi";
 
 const REFRESH_INTERVAL_MS = 15_000;
 
@@ -26,14 +26,24 @@ export function useToxicity() {
       }
     };
 
+    const handleManualChange = (event: Event) => {
+      const nextLevel = (event as CustomEvent<number>).detail;
+      if (typeof nextLevel === "number" && Number.isFinite(nextLevel)) {
+        setLevel(nextLevel);
+        setIsOffline(false);
+      }
+    };
+
     void refresh();
     const timer = window.setInterval(refresh, REFRESH_INTERVAL_MS);
-    document.addEventListener('visibilitychange', refresh);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener(TOXICITY_CHANGED_EVENT, handleManualChange);
 
     return () => {
       isActive = false;
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener(TOXICITY_CHANGED_EVENT, handleManualChange);
     };
   }, []);
 
