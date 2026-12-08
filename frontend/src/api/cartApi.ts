@@ -1,65 +1,58 @@
-import { apiRequest } from './client';
+import { cartDatabase } from '../database/cartDatabase';
 import type { CartItem, CartTotals } from '../types/cart';
 
-/** Format renvoyé par les routes /cart (clés en français côté backend). */
-interface CartItemResponse {
-  productId: string;
-  nom: string;
-  imageUrl: string | null;
-  prix: number | string;
-  quantite: number;
-  isActive: boolean;
-}
+export const fetchCartItems = async (): Promise<CartItem[]> => {
+  return cartDatabase.cart.toArray();
+};
 
-interface CartResponse {
-  cart: { items: CartItemResponse[] };
-}
+export const addCartItem = async (item: CartItem): Promise<void> => {
+  const existingItem = await cartDatabase.cart.get(item.productId);
 
-function toCartItems(response: CartResponse): CartItem[] {
-  return response.cart.items.map((item) => ({
-    productId: item.productId,
-    name: item.nom,
-    imageUrl: item.imageUrl,
-    price: Number(item.prix),
-    quantity: item.quantite,
-    isActive: item.isActive,
-  }));
-}
+  if (existingItem) {
+    await cartDatabase.cart.update(item.productId, {
+      quantity: existingItem.quantity + item.quantity,
+    });
+  } else {
+    await cartDatabase.cart.add(item);
+  }
+};
 
-export async function getCartItems(): Promise<CartItem[]> {
-  return toCartItems(await apiRequest<CartResponse>('/cart/items'));
-}
+export const updateCartItem = async (
+  productId: string,
+  quantity: number
+): Promise<void> => {
+  if (quantity <= 0) {
+    await cartDatabase.cart.delete(productId);
+    return;
+  }
 
-export function addCartItem(productId: string, quantity: number): Promise<unknown> {
-  return apiRequest('/cart/items', {
-    method: 'POST',
-    body: { productId, quantity },
-    errorMessages: { 401: 'Tu dois être connecté pour ajouter un produit au panier.' },
-  });
-}
+  await cartDatabase.cart.update(productId, { quantity });
+};
 
-export async function updateCartItemQuantity(productId: string, quantity: number): Promise<CartItem[]> {
-  return toCartItems(
-    await apiRequest<CartResponse>(`/cart/items/${encodeURIComponent(productId)}`, {
-      method: 'PATCH',
-      body: { quantity },
-    }),
+export const removeCartItem = async (
+  productId: string
+): Promise<void> => {
+  await cartDatabase.cart.delete(productId);
+};
+
+export const clearCart = async (): Promise<void> => {
+  await cartDatabase.cart.clear();
+};
+
+export const calculateCartTotals = (
+  items: CartItem[]
+): CartTotals => {
+  const activeItems = items.filter(item => item.isActive);
+
+  const subtotalExclTax = activeItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
   );
-}
 
-export async function removeCartItem(productId: string): Promise<CartItem[]> {
-  return toCartItems(
-    await apiRequest<CartResponse>(`/cart/items/${encodeURIComponent(productId)}`, { method: 'DELETE' }),
-  );
-}
-
-export async function calculateCartTotals(items: CartItem[], promoCode?: string): Promise<CartTotals> {
-  const { cart } = await apiRequest<{ cart: CartTotals }>('/cart/calculate', {
-    method: 'POST',
-    body: {
-      items: items.map(({ productId, quantity }) => ({ productId, quantity })),
-      promoCode: promoCode || undefined,
-    },
-  });
-  return cart;
-}
+  return {
+    subtotalExclTax,
+    totalVat: 0,
+    discountAmount: 0,
+    finalTotalInclTax: subtotalExclTax,
+  };
+};

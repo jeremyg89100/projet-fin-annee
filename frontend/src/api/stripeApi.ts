@@ -48,7 +48,7 @@ export function createCartCheckout(
 ): Promise<CheckoutResponse> {
   const cleanPromoCode = promoCode?.trim();
 
-  return apiRequest<CheckoutResponse>("/stripe/checkout", {
+  return apiRequest<CheckoutResponse>("/stripe/checkout-session", {
     method: "POST",
     body: {
       items: items.map(({ productId, quantity }) => ({ productId, quantity })),
