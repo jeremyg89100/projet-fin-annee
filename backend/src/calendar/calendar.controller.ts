@@ -1,43 +1,63 @@
 import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import type { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
+import { AppError } from "../lib/errors.js";
+import {
+  createEventSchema,
+  createNoteSchema,
+  isValidIsoDate,
+} from "../schemas/calendar.schema.js";
 import {
   createCalendarEvent,
   createShiftNote,
   getCalendarRange,
   getCurrentMonthRange,
-  isValidIsoDate,
-  type CalendarCategoryInput,
-  type ShiftPeriodInput,
+  getShiftNotesRange,
 } from "./calendar.service.js";
-import { EventEmitterAsyncResource } from "node:events";
-import { CalendarCategory, ShiftPeriod } from "../generated/prisma/enums.js";
 
-const dateStringSchema = z
-  .string()
-  .trim()
-  .refine(isValidIsoDate, "Date invalide");
+const MAX_RANGE_DAYS = 366;
 
-const createEventSchema = z.object({
-  date: dateStringSchema,
-  type: z.enum(["SUPPLY", "MAINTENANCE", "CURFEW", "OTHER"]),
-  title: z
-    .string()
-    .trim()
-    .min(2, "Titre trop court")
-    .max(150, "Titre trop long"),
-  description: z.string().trim().max(2000).optional(),
-});
+function parseCalendarRange(req: Request): { start: string; end: string } {
+  const defaultRange = getCurrentMonthRange();
 
-const createNoteSchema = z.object({
-  date: dateStringSchema,
-  shiftPeriod: z.enum(["MORNING", "EVENING"]),
-  content: z
-    .string()
-    .trim()
-    .min(1, "Le contenu de la note est obligatoire")
-    .max(2000),
-});
+  let start = defaultRange.start;
+  if (typeof req.query.start === "string" && req.query.start.trim() !== "") {
+    start = req.query.start.trim();
+  }
+
+  let end = defaultRange.end;
+  if (typeof req.query.end === "string" && req.query.end.trim() !== "") {
+    end = req.query.end.trim();
+  }
+
+  if (!isValidIsoDate(start) || !isValidIsoDate(end)) {
+    throw new AppError(
+      400,
+      "Les paramètres start et end doivent être des dates valides (YYYY-MM-DD).",
+      "INVALID_DATE_RANGE",
+    );
+  }
+
+  if (start > end) {
+    throw new AppError(
+      400,
+      "La date de start doit être <= à la date end.",
+      "INVALID_DATE_RANGE",
+    );
+  }
+
+  const startMs = Date.parse(`${start}T00:00:00.000Z`);
+  const endMs = Date.parse(`${end}T00:00:00.000Z`);
+  const diffDays = (endMs - startMs) / (1000 * 60 * 60 * 24);
+  if (diffDays > MAX_RANGE_DAYS) {
+    throw new AppError(
+      400,
+      `La plage demandée ne peut pas dépasser ${MAX_RANGE_DAYS} jours.`,
+      "DATE_RANGE_TOO_LARGE",
+    );
+  }
+
+  return { start, end };
+}
 
 export async function getCalendarController(
   req: Request,
@@ -45,28 +65,7 @@ export async function getCalendarController(
   next: NextFunction,
 ) {
   try {
-    const defaultRange = getCurrentMonthRange();
-    const start =
-      typeof req.query.start === "string" && req.query.start.trim() !== ""
-        ? req.query.start.trim()
-        : defaultRange.start;
-    const end =
-      typeof req.query.end === "string" && req.query.end.trim() !== ""
-        ? req.query.end.trim()
-        : defaultRange.end;
-
-    if (!isValidIsoDate(start) || !isValidIsoDate(end)) {
-      return res.status(400).json({
-        error:
-          "Les paramètres start et end doivent être des dates valides (YYYY-MM-DD).",
-      });
-    }
-    if (start > end) {
-      return res.status(400).json({
-        error: "La date de start doit être <= à la date end.",
-      });
-    }
-
+    const { start, end } = parseCalendarRange(req);
     const data = await getCalendarRange(start, end);
     return res.status(200).json(data);
   } catch (error) {
@@ -74,8 +73,22 @@ export async function getCalendarController(
   }
 }
 
+export async function getShiftNotesController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { start, end } = parseCalendarRange(req);
+    const data = await getShiftNotesRange(start, end);
+    return res.status(200).json(data);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function createCalendarEventController(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
@@ -83,7 +96,7 @@ export async function createCalendarEventController(
     const parsed = createEventSchema.safeParse(req.body);
     if (!parsed.success) {
       return res.status(400).json({
-        error: "Donnée d'événement invalides",
+        error: "Données d'événement invalides",
         details: z.treeifyError(parsed.error),
       });
     }
@@ -96,7 +109,7 @@ export async function createCalendarEventController(
 }
 
 export async function createShiftNoteController(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
@@ -112,6 +125,7 @@ export async function createShiftNoteController(
         details: z.treeifyError(parsed.error),
       });
     }
+
     const note = await createShiftNote({
       userId: req.user.userId,
       ...parsed.data,
