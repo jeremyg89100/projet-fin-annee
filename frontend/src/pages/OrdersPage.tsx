@@ -57,9 +57,7 @@ export function OrdersPage() {
 
   return (
     <main className="contenu-page">
-      <div className="contenu mes-commandes__retour">
-        <BackLink to={PATHS.account} label="Retour à mon compte" />
-      </div>
+      <BackLink to={PATHS.account} label="Retour à mon compte" />
 
       <PageHeader eyebrow="Mon espace" title="Commandes" />
 
