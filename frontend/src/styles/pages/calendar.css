@@ -5,6 +5,54 @@
   margin-top: 24px;
 }
 
+.calendrier__barre-vue {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.calendrier__toggle {
+  display: inline-flex;
+  border: 1px solid var(--cuivre);
+  border-radius: var(--rayon);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.calendrier__toggle-btn {
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--texte-doux);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.calendrier__toggle-btn--actif {
+  background: var(--cuivre-clair);
+  color: var(--fond);
+  font-weight: 700;
+}
+
+.calendrier__aujourd-hui {
+  padding: 8px 14px;
+  border: 1px solid var(--cuivre);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--creme);
+  font-size: 13px;
+  cursor: pointer;
+}
+.calendrier__aujourd-hui:hover {
+  background: var(--surface-haute);
+  border-color: var(--cuivre-clair);
+}
+
 .calendrier__navigation {
   display: flex;
   justify-content: space-between;
@@ -15,13 +63,15 @@
 
 .calendrier__titre-mois {
   margin: 0;
-  font-size: clamp(22px, 6vw, 28px);
+  font-size: clamp(19px, 5vw, 26px);
   color: var(--creme);
+  text-align: center;
 }
 
 .calendrier__fleche {
-  width: 64px;
+  width: 56px;
   height: 40px;
+  flex-shrink: 0;
   border: 1px solid var(--cuivre);
   border-radius: var(--rayon);
   background: var(--surface);
@@ -30,12 +80,35 @@
   line-height: 1;
   cursor: pointer;
 }
-.calendrier__fleche:hover { background: var(--cuivre-clair); color: var(--fond); }
+.calendrier__fleche:hover {
+  background: var(--cuivre-clair);
+  color: var(--fond);
+}
+
+.calendrier__chargement,
+.calendrier__erreur,
+.calendrier__succes {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.calendrier__chargement {
+  color: var(--texte-doux);
+}
+.calendrier__erreur {
+  color: var(--cuivre-clair);
+}
+.calendrier__succes {
+  color: var(--vert-de-gris);
+}
 
 .calendrier__grille {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: clamp(4px, 1.6vw, 10px);
+  gap: clamp(5px, 1.6vw, 10px);
+}
+
+.calendrier__grille--semaine .calendrier__jour {
+  aspect-ratio: 4 / 7;
 }
 
 .calendrier__jour {
@@ -46,15 +119,20 @@
   justify-content: center;
   gap: 4px;
   aspect-ratio: 5 / 8;
-  padding: 0;
+  padding: 4px 2px;
   border: 1px solid var(--cuivre);
   border-radius: 14px;
   background: var(--surface);
   color: var(--texte-doux);
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
 }
-.calendrier__jour:hover { border-color: var(--cuivre-clair); }
+.calendrier__jour:hover {
+  border-color: var(--cuivre-clair);
+}
 
 .calendrier__nom-jour {
   font-family: var(--police-mono);
@@ -65,45 +143,256 @@
   color: var(--creme);
 }
 
-.calendrier__jour:nth-child(7n + 2) .calendrier__nom-jour { color: var(--rouille); }
+.calendrier__jour:nth-child(7n + 2) .calendrier__nom-jour {
+  color: var(--rouille);
+}
 
-.calendrier__jour--hors { opacity: 0.4; }
+.calendrier__jour--hors {
+  opacity: 0.4;
+}
+
+.calendrier__jour--aujourd-hui {
+  box-shadow: inset 0 0 0 1.5px var(--or);
+}
 
 .calendrier__jour--actif {
   border-color: var(--cuivre-clair);
   background: var(--cuivre-clair);
 }
 .calendrier__jour--actif .calendrier__nom-jour,
-.calendrier__jour--actif .calendrier__num { color: var(--fond); }
+.calendrier__jour--actif .calendrier__num {
+  color: var(--fond);
+}
 
-.calendrier__badge {
+/* Pastille de couleur : 0 = vert, 1-2 = orange, 3+ = rouge */
+.calendrier__pastille {
   position: absolute;
-  top: -8px;
-  right: -6px;
-  width: 20px;
-  height: 20px;
+  top: -6px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  background: var(--rouille);
-  color: var(--creme);
-  font-size: 11px;
+  border-radius: 999px;
+  border: 2px solid var(--fond);
+  font-size: 10px;
   font-weight: 700;
+  color: #111;
 }
 
+.calendrier__pastille--green {
+  background: #4caf73;
+  min-width: 12px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  top: -4px;
+  right: -3px;
+}
+
+.calendrier__pastille--orange {
+  background: #e68a2e;
+  color: #111;
+}
+
+.calendrier__pastille--red {
+  background: #d94336;
+  color: #fff;
+}
+
+.calendrier__legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.calendrier__legende span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.calendrier__point {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Panneau détail (Maquette 2 / Component 3) */
 .calendrier__details {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-height: 220px;
+  gap: 16px;
+  min-height: 280px;
   padding: 20px clamp(14px, 5vw, 24px) 24px;
+  border: 1px dashed var(--bronze);
 }
 
-.calendrier__sous-titre {
-  margin: 4px 0 0;
+.calendrier__details-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.calendrier__retour-mobile {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--cuivre);
+  border-radius: var(--rayon);
+  background: var(--surface-haute);
+  color: var(--creme);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.calendrier__date-titre {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+}
+
+.calendrier__bloc-creme {
+  padding: 16px;
+  border: 2px solid var(--cuivre-clair);
+  border-radius: var(--rayon);
+  background: var(--creme);
+  color: #111;
+}
+
+.calendrier__bloc-titre {
+  margin: 0 0 10px;
   font-size: 16px;
+  text-align: center;
+}
+
+.calendrier__bloc-vide {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: #444;
+}
+
+.calendrier__liste-evenements {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendrier__item-evenement {
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 94, 56, 0.35);
+}
+.calendrier__item-evenement:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.calendrier__item-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.calendrier__categorie {
+  font-size: 11px;
   font-weight: 700;
+  text-transform: uppercase;
+  color: var(--brun);
+}
+
+.calendrier__item-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #222;
+}
+
+/* Les 3 colonnes crème de notes */
+.calendrier__notes-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.calendrier__note-colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 130px;
+  padding: 12px 10px;
+  border: 2px solid var(--cuivre-clair);
+  border-radius: var(--rayon);
+  background: var(--creme);
+  color: #111;
+}
+
+.calendrier__note-colonne h4 {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--brun);
+}
+
+.calendrier__note-texte,
+.calendrier__note-vide {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.calendrier__note-vide {
+  text-align: center;
+  color: #666;
+}
+
+.calendrier__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calendrier__btn-action {
+  width: 100%;
+}
+
+.calendrier__formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--cuivre);
+  border-radius: var(--rayon);
+  background: var(--surface-haute);
+}
+
+.calendrier__champ {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--creme);
+}
+
+.calendrier__champ input,
+.calendrier__champ select,
+.calendrier__champ textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--cuivre);
+  border-radius: 8px;
+  background: var(--fond);
   color: var(--creme);
 }
 
@@ -113,22 +402,11 @@
   font-size: 14px;
 }
 
-.calendrier__evenement {
-  padding: 14px 16px;
-  border: 2px solid var(--cuivre-clair);
-  border-radius: var(--rayon);
-  background: var(--creme);
-  color: #111;
-}
-.calendrier__evenement h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  text-align: center;
-}
-.calendrier__evenement p {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
+/* Sur mobile : bascule propre entre la vue Agenda (Screen 1) et la fiche du jour (Screen 2) */
+@media (max-width: 1023px) {
+  .calendrier--mobile-detail .calendrier__mois {
+    display: none;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -136,15 +414,35 @@
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: start;
-    gap: 40px;
+    gap: 36px;
     margin-top: 36px;
   }
-  .calendrier__jour { aspect-ratio: 1; border-radius: 12px; }
-  .calendrier__nom-jour { font-size: 11px; }
-  .calendrier__num { font-size: 18px; }
-  .calendrier__details { padding: 28px; position: sticky; top: 24px; }
+  .calendrier__jour {
+    aspect-ratio: 1;
+    border-radius: 12px;
+  }
+  .calendrier__grille--semaine .calendrier__jour {
+    aspect-ratio: 3 / 4;
+  }
+  .calendrier__nom-jour {
+    font-size: 11px;
+  }
+  .calendrier__num {
+    font-size: 18px;
+  }
+  .calendrier__details {
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+  }
+  .calendrier__retour-mobile {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .calendrier__jour { transition: none; }
+  .calendrier__jour,
+  .calendrier__toggle-btn {
+    transition: none;
+  }
 }
