@@ -25,7 +25,7 @@ const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
   console.error(
-    "❌ Configuration invalide au démarrage (variables d'environnement) :",
+    "Configuration invalide au démarrage (variables d'environnement) :",
   );
   console.error(parsedEnv.error.format());
   process.exit(1);
