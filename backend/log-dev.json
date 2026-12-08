@@ -21,17 +21,6 @@
     "message": "Conflict"
   },
   {
-    "date": "2026-12-08T08:44:03.566Z",
-    "statusCode": 404,
-    "method": "POST",
-    "path": "/api/v1/admin/promo-code",
-    "date": "2026-12-07T15:53:35.665Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
-  },
-  {
     "date": "2026-12-07T15:53:35.672Z",
     "statusCode": 404,
     "method": "GET",
