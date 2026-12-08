@@ -1,25 +1,30 @@
-import { apiRequest } from './client';
-import type { AdminUser, ToggleUserBanResponse } from '../types/admin';
-import type { UserRole } from '../types/auth';
-import type { ApiUser, ApiUsersResponse, UsersPage } from '../types/users';
+import { apiRequest } from "./client";
+import type { AdminUser, ToggleUserBanResponse } from "../types/admin";
+import type { UserRole } from "../types/auth";
+import type { ApiUser, ApiUsersResponse, UsersPage } from "../types/users";
 
-const ROLES: UserRole[] = ['ADMIN', 'EDITOR', 'USER'];
+const ROLES: UserRole[] = ["ADMIN", "EDITOR", "USER"];
 
-export async function toggleUserBan(userId: string): Promise<ToggleUserBanResponse> {
-  return apiRequest<ToggleUserBanResponse>(`/admin/userBan/${encodeURIComponent(userId)}`, {
-    method: 'PATCH',
-    errorMessages: {
-      400: 'Identifiant utilisateur invalide',
-      401: 'Session expirée. Veuillez vous reconnecter',
-      403: 'Accès refusé : droits administrateur requis',
-      404: 'Utilisateur introuvable',
-      500: 'Erreur interne lors de la mise à jour du bannissement',
+export async function toggleUserBan(
+  userId: string,
+): Promise<ToggleUserBanResponse> {
+  return apiRequest<ToggleUserBanResponse>(
+    `/admin/userBan/${encodeURIComponent(userId)}`,
+    {
+      method: "POST",
+      errorMessages: {
+        400: "Identifiant utilisateur invalide",
+        401: "Session expirée. Veuillez vous reconnecter",
+        403: "Accès refusé : droits administrateur requis",
+        404: "Utilisateur introuvable",
+        500: "Erreur interne lors de la mise à jour du bannissement",
+      },
     },
-  });
+  );
 }
 
 function parseRole(role: string): UserRole {
-  return ROLES.includes(role as UserRole) ? (role as UserRole) : 'USER';
+  return ROLES.includes(role as UserRole) ? (role as UserRole) : "USER";
 }
 
 function toAdminUser(user: ApiUser): AdminUser {
@@ -30,8 +35,8 @@ function toAdminUser(user: ApiUser): AdminUser {
     id: String(user.userId),
     firstName,
     lastName,
-    fullName: `${firstName} ${lastName}`.trim() || 'Utilisateur',
-    email: '',
+    fullName: `${firstName} ${lastName}`.trim() || "Utilisateur",
+    email: "",
     role: parseRole(user.role),
     isEmailVerified: false,
     isBanned: Boolean(user.isBanned),
@@ -53,9 +58,9 @@ export async function fetchUsers(page = 1): Promise<UsersPage> {
 
   const res = await apiRequest<ApiUsersResponse>(`/admin/users?${query}`, {
     errorMessages: {
-      401: 'Session expirée. Veuillez vous reconnecter.',
-      403: 'Accès refusé : droits administrateur requis.',
-      500: 'Erreur interne lors de la récupération des utilisateurs.',
+      401: "Session expirée. Veuillez vous reconnecter.",
+      403: "Accès refusé : droits administrateur requis.",
+      500: "Erreur interne lors de la récupération des utilisateurs.",
     },
   });
 
@@ -63,18 +68,17 @@ export async function fetchUsers(page = 1): Promise<UsersPage> {
 }
 
 export async function updateUserRole(
-  userId: AdminUser['id'],
-  role: UserRole
+  userId: AdminUser["id"],
+  role: UserRole,
 ): Promise<void> {
   await apiRequest<void>(`/admin/userRole/${encodeURIComponent(userId)}`, {
-    method: 'PATCH',
+    method: "PATCH",
     body: { role },
     errorMessages: {
-      401: 'Session expirée. Veuillez vous reconnecter.',
-      403: 'Accès refusé : droits administrateur requis.',
-      404: 'Utilisateur introuvable.',
-      500: 'Erreur interne lors de la modification du rôle.',
+      401: "Session expirée. Veuillez vous reconnecter.",
+      403: "Accès refusé : droits administrateur requis.",
+      404: "Utilisateur introuvable.",
+      500: "Erreur interne lors de la modification du rôle.",
     },
   });
 }
-
