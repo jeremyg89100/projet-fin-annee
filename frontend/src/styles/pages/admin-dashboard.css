@@ -1,39 +1,93 @@
+
+/* =========================================
+   DASHBOARD ADMINISTRATEUR
+========================================= */
+
 .admin {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   margin-top: 28px;
 }
 
+/* =========================================
+   CARTES PRINCIPALES
+========================================= */
+
 .admin__bloc {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: 20px clamp(16px, 6vw, 32px) 22px;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: 0;
+  min-height: 270px;
+  padding: 28px clamp(16px, 3vw, 26px);
+
+  background: linear-gradient(145deg, #202724, #151a18);
+  border: 1px solid #a77a4e;
+  border-radius: 14px;
+
+  box-shadow:
+    0 8px 20px rgb(0 0 0 / 18%),
+    inset 0 1px 0 rgb(255 255 255 / 4%);
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
+
+.admin__bloc:hover {
+  transform: translateY(-3px);
+  border-color: #d4b99a;
+  box-shadow: 0 12px 25px rgb(0 0 0 / 25%);
+}
+
+/* =========================================
+   TITRES
+========================================= */
 
 .admin__titre {
   margin: 0;
-  font-size: clamp(20px, 5.6vw, 24px);
+  color: #f1e9dd;
+  font-size: clamp(19px, 2vw, 23px);
   font-weight: 700;
+  line-height: 1.3;
   text-align: center;
-  color: #fff;
 }
-.admin__bloc--clair .admin__titre { color: var(--surface); }
+
+.admin__bloc--clair .admin__titre {
+  color: #29211b;
+}
+
+/* =========================================
+   LISTES
+========================================= */
 
 .admin__liste {
   display: flex;
-  justify-content: space-around;
-  gap: 16px;
+  justify-content: center;
   align-self: stretch;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.admin__liste li { flex: 1; display: flex; justify-content: center; }
+
+.admin__liste li {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* =========================================
+   ETIQUETTES UTILISATEURS / COMMANDES
+========================================= */
 
 .admin__etiquette {
   display: flex;
@@ -41,36 +95,71 @@
   justify-content: center;
   width: 100%;
   max-width: 160px;
-  min-height: 62px;
-  padding: 8px;
-  border-radius: var(--rayon);
-  background: var(--cuivre-clair);
-  color: var(--fond);
-  font-size: clamp(16px, 4.6vw, 20px);
+  min-height: 58px;
+  padding: 10px;
+
+  background: #d4a47f;
+  border: 1px solid #e4c4a5;
+  border-radius: 11px;
+
+  color: #211b17;
+  font-size: clamp(15px, 1.5vw, 18px);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.25;
   text-align: center;
-  transition: filter 0.2s;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
-.admin__etiquette:hover { color: var(--fond); filter: brightness(1.08); }
-.admin__etiquette--bordee { border: 2px solid #fff; }
+
+.admin__etiquette:hover {
+  color: #211b17;
+  background: #e5b58f;
+  transform: scale(1.03);
+}
+
+.admin__etiquette--bordee {
+  border: 1px solid #f1e9dd;
+}
+
+/* =========================================
+   PRODUITS
+========================================= */
+
+.admin__bloc--clair {
+  background: linear-gradient(145deg, #dfaa83, #c58f68);
+  border: 1px solid #e7bd9b;
+}
 
 .admin__mini-produit {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  color: var(--surface);
-  font-size: 22px;
+  gap: 8px;
+
+  color: #29211b;
+  font-size: 18px;
+  text-align: center;
 }
-.admin__mini-produit:hover { color: var(--fond); }
+
+.admin__mini-produit:hover {
+  color: #fff7ec;
+}
 
 .admin__mini-image {
-  width: clamp(100px, 30vw, 127px);
-  aspect-ratio: 127 / 101;
-  border: 2px solid var(--surface);
-  border-radius: var(--rayon);
-  background: var(--creme);
+  width: clamp(90px, 30vw, 125px);
+  aspect-ratio: 1;
+
+  background: #f1e9dd;
+  border: 1px solid #29211b;
+  border-radius: 12px;
+
+  transition: transform 0.2s ease;
+}
+
+.admin__mini-produit:hover .admin__mini-image {
+  transform: translateY(-3px);
 }
 
 .admin__liens {
@@ -80,30 +169,333 @@
   gap: 10px;
 }
 
+/* =========================================
+   LIENS
+========================================= */
+
 .admin__lien {
-  font-size: clamp(16px, 4.6vw, 20px);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  padding: 10px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  color: #d4b99a;
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admin__lien:hover {
+  color: #f1e9dd;
+  background: rgb(212 185 154 / 8%);
+  border-color: rgb(181 139 105 / 40%);
+  text-decoration: none;
+}
+
+.admin__bloc--clair .admin__lien {
+  color: #29211b;
+}
+
+.admin__bloc--clair .admin__lien:hover {
+  color: #fff7ec;
+  background: rgb(41 33 27 / 12%);
+}
+
+/* =========================================
+   REQUÊTES UTILISATEURS
+========================================= */
+
+.admin__bloc--requêtes {
+  background: #D9D9D9;
+  border: 2px solid #D9A078;
+  border-radius: 17px;
+  padding: 28px;
+  gap: 24px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 15%);
+}
+
+.admin__bloc--requêtes .admin__titre {
+  color: #111514;
+}
+
+.admin__requête {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 16px;
+
+  background: #D9A078;
+  border: 2px solid #B77A43;
+  border-radius: 17px;
+
+  color: #111514;
   font-weight: 700;
   text-align: center;
-  color: var(--creme);
-}
-.admin__bloc--clair .admin__lien { color: var(--surface); }
-.admin__lien:hover { text-decoration: underline; text-underline-offset: 4px; }
+  text-decoration: none;
 
-@media (min-width: 1024px) {
-  .admin {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 28px;
-    margin-top: 44px;
-  }
-  .admin__bloc { justify-content: space-between; padding: 28px 24px; }
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+
+.admin__requête:hover {
+  color: #111514;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgb(0 0 0 / 12%);
+}
+
+.admin__requête-thème {
+  grid-column: 1 / -1;
+  padding: 10px;
+
+  border: 3px dashed #29211B;
+  border-radius: 25px;
+
+  color: #29211B;
+}
+
+/* Bouton requêtes */
+
+.admin__bloc--requêtes .admin__lien {
+  width: 100%;
+  min-height: 65px;
+  background: #1C211F;
+  border: 2px solid #B77A43;
+  border-radius: 17px;
+
+  color: #F1E9DD;
+}
+
+.admin__bloc--requêtes .admin__lien:hover {
+  background: #292F2B;
+  color: #fff;
+}
+
+/* =========================================
+   DERNIERS LOGS
+========================================= */
+
+.admin__bloc--logs {
+  background: #D9D9D9;
+  border: 2px solid #D9A078;
+  border-radius: 17px;
+  padding: 28px;
+  gap: 24px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 15%);
+}
+
+.admin__bloc--logs .admin__titre {
+  color: #111514;
+}
+
+.admin__log {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 16px;
+
+  background: #D9A078;
+  border: 2px solid #B77A43;
+  border-radius: 17px;
+
+  color: #111514;
+  font-size: 16px;
+  text-decoration: none;
+
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin__log:hover {
+  color: #111514;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgb(0 0 0 / 12%);
+}
+
+.admin__log-thème {
+  width: 100%;
+  padding: 9px;
+
+  border: 3px dashed #29211B;
+  border-radius: 25px;
+
+  color: #29211B;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Bouton logs */
+
+.admin__bloc--logs .admin__lien {
+  width: 100%;
+  min-height: 65px;
+  background: #1C211F;
+  border: 2px solid #B77A43;
+  border-radius: 17px;
+
+  color: #F1E9DD;
+}
+
+.admin__bloc--logs .admin__lien:hover {
+  background: #292F2B;
+  color: #fff;
+}
+
+
+/* =========================================
+   TEXTE SECONDAIRE
+========================================= */
 
 .admin__texte {
   margin: 0;
-  text-align: center;
   color: var(--texte-doux);
+  text-align: center;
+}
+
+/* =========================================
+   RESPONSIVE - TABLETTE
+========================================= */
+
+@media (min-width: 640px) {
+  .admin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 24px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE - DESKTOP
+========================================= */
+
+@media (min-width: 1024px) {
+  .admin {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 26px;
+    margin-top: 44px;
+  }
+
+  .admin__bloc {
+    grid-column: span 2;
+    min-height: 300px;
+    padding: 28px 22px;
+  }
+
+  /* Les deux dernières cartes sont centrées */
+  .admin__bloc--requêtes {
+    grid-column: 2 / span 2;
+  }
+
+  .admin__bloc--logs {
+    grid-column: 4 / span 2;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITE
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin__bloc,
+  .admin__etiquette,
+  .admin__mini-image,
+  .admin__lien,
+  .admin__requête,
+  .admin__log {
+    transition: none;
+  }
+
+  .admin__bloc:hover,
+  .admin__requête:hover,
+  .admin__log:hover {
+    transform: none;
+  }
+}
+
+/* Fond clair des deux cartes */
+
+.admin .admin__bloc--commandes,
+.admin .admin__bloc--requêtes {
+  background: #D9D9D9;
+  border: 2px solid #B77A43;
+  border-radius: 17px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 12%);
+}
+
+/* Titres foncés */
+
+.admin .admin__bloc--commandes .admin__titre,
+.admin .admin__bloc--requêtes .admin__titre {
+  color: #111514;
+}
+
+/* Étiquettes des commandes */
+
+.admin .admin__bloc--commandes .admin__etiquette {
+  background: #D9A078;
+  border: 2px solid #B77A43;
+  color: #211B17;
+}
+
+.admin .admin__bloc--commandes .admin__etiquette:hover {
+  background: #E5B58F;
+}
+
+/* Aperçu des requêtes */
+
+.admin .admin__requête {
+  background: #D9A078;
+  border: 2px solid #B77A43;
+  color: #211B17;
+}
+
+/* Thèmes en pointillés */
+
+.admin .admin__requête-thème {
+  border: 3px dashed #29211B;
+  color: #29211B;
+}
+
+/* Boutons */
+
+.admin .admin__bloc--commandes .admin__lien,
+.admin .admin__bloc--requêtes .admin__lien {
+  width: 100%;
+  min-height: 65px;
+  background: #1C211F;
+  border: 2px solid #B77A43;
+  border-radius: 17px;
+  color: #F1E9DD;
+}
+
+.admin .admin__bloc--commandes .admin__lien:hover,
+.admin .admin__bloc--requêtes .admin__lien:hover {
+  background: #292F2B;
+  color: #fff;
+}
+/* Rectangle cuivré en pointillés autour des commandes */
+
+.admin__bloc--commandes .admin__liste {
+  width: 100%;
+  padding: 18px 12px;
+  border: 4px dashed #B77A43;
+  border-radius: 17px;
+  box-sizing: border-box;
+}
+.admin__bloc--logs .admin__titre {
+  color: #f1e9dd;
 }
 .admin__lien--bouton {
   border: 0;

@@ -1,19 +1,11 @@
 import { apiRequest } from './client';
-import type { Product, ProductPage, ProductUpdate } from '../types/product';
-
-/** Format renvoyé par GET /products (clés en français côté backend). */
-interface ProductListResponse {
-  data: { productId: string; nom: string; prix: number | string }[];
-  totalPage: number;
-}
-
-interface ProductResponse {
-  name: string;
-  currentPrice: number | string;
-  description: string | null;
-  imageUrl: string | null;
-  stockQuantity: number;
-}
+import type {
+  Product,
+  ProductListResponse,
+  ProductPage,
+  ProductResponse,
+  ProductUpdate,
+} from '../types/product';
 
 function toProduct(data: ProductResponse): Product {
   return {
@@ -30,7 +22,13 @@ export async function getProducts(page: number): Promise<ProductPage> {
     errorMessages: { 500: 'Impossible de charger les produits.' },
   });
   return {
-    products: response.data.map((item) => ({ id: item.productId, name: item.nom, price: Number(item.prix) })),
+    products: response.data.map((item) => ({
+      id: item.productId,
+      name: item.nom,
+      price: Number(item.prix),
+      likesCount: Number(item.likesCount ?? 0),
+      liked: item.liked,
+    })),
     totalPages: response.totalPage,
   };
 }

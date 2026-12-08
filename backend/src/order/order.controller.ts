@@ -5,6 +5,7 @@ import {
   orderParamsSchema,
   refundOrderSchema,
 } from "../schemas/order.schema.js";
+import { createCheckoutSessionForOrder } from "../stripe/stripe.service.js";
 
 const orderService = new OrderService();
 
@@ -21,7 +22,16 @@ export class OrderController {
 
       const order = await orderService.createOrder(userId, parsedData);
 
-      return res.status(201).json({ order });
+      try {
+        const session = await createCheckoutSessionForOrder(
+          order.id,
+          req.headers.origin,
+        );
+        return res.status(201).json({ order, checkoutUrl: session.url });
+      } catch (error) {
+        await orderService.markOrderAsCancelled(order.id, userId);
+        throw error;
+      }
     } catch (error) {
       next(error);
     }

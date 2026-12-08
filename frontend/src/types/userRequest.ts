@@ -1,9 +1,8 @@
-/** Demande envoyée depuis le formulaire de contact. */
 export interface UserRequest {
-  id: string;
+  id: number;
   name: string;
   email: string;
-  subject: string;
+  sujet: string;
   message: string;
-  createdAt: string | null;
+    createdAt: string | null;
 }
