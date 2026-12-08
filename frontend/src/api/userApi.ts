@@ -60,7 +60,6 @@ export async function fetchUsers(page = 1): Promise<UsersPage> {
   });
 
   return toUsersPage(res);
-<<<<<<< HEAD
 }
 
 export async function updateUserRole(
@@ -79,6 +78,3 @@ export async function updateUserRole(
   });
 }
 
-=======
-}
->>>>>>> 664c0f2be94ca8f187574eb55de1b65c5082c15c
