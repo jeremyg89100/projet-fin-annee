@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { Server } from "socket.io";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
+import { getJwtSecret } from "../lib/jwtSecret.js";
 
 /** Seuls ces rôles ont accès au chat. */
 const ALLOWED_ROLES = ["EDITOR", "ADMIN"];
@@ -61,7 +62,7 @@ export function createSocketServer(httpServer: HttpServer): Server {
 
     try {
       // Même secret (et même valeur de secours) que auth.middleware.ts
-      const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
+      const secret = getJwtSecret();
       const decoded = jwt.verify(token, secret) as { userId: string };
 
       const dbUser = await prisma.user.findUnique({

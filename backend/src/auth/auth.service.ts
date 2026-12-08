@@ -333,7 +333,7 @@ export class AuthService {
       throw new Error("Utilisateur non trouvé ");
     }
 
-    const secret = process.env.JWT_SECRET ?? "super-secret-key-dev";
+    const secret = getJwtSecret();
     const token = jwt.sign({ userId: user.id, role: user.role }, secret, {
       expiresIn: "24h",
     });
