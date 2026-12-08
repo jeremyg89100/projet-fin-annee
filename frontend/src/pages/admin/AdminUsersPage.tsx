@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Pagination } from '../../components/ui/Pagination';
-import { fetchUsers } from '../../api/userApi';
+import { fetchUsers, updateUserRole } from '../../api/userApi';
 import type { AdminUser } from '../../types/admin';
 import type { UserRole } from '../../types/auth';
 import '../../styles/pages/admin-users.css';
@@ -18,6 +18,8 @@ export function AdminUsersPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatingUserId, setUpdatingUserId] = useState<AdminUser['id'] | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -48,6 +50,47 @@ export function AdminUsersPage() {
     };
   }, [currentPage]);
 
+  async function handleRoleChange(
+    userId: AdminUser['id'],
+    newRole: UserRole
+  ) {
+    setSuccessMessage(null);
+    const user = users.find((item) => item.id === userId);
+
+    if (!user || user.role === newRole || updatingUserId !== null) {
+      return;
+    }
+
+    setUpdatingUserId(userId);
+    setError(null);
+
+    try {
+      await updateUserRole(userId, newRole);
+
+      setUsers((previousUsers) =>
+        previousUsers.map((item) =>
+          item.id === userId
+            ? { ...item, role: newRole }
+            : item
+        )
+        
+      );
+
+      setSuccessMessage(
+        `Le rôle de ${user.fullName} a été modifié avec succès.`
+      );
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la modification du rôle.'
+      );
+    } finally {
+      setUpdatingUserId(null);
+    }
+  }
+
   return (
     <main className="contenu-page">
       <PageHeader title="Utilisateurs" />
@@ -66,6 +109,12 @@ export function AdminUsersPage() {
             <p className="admin-users__vide">Aucun utilisateur trouvé.</p>
           )}
 
+          {successMessage && (
+            <p className="admin-users__etat" role="status">
+              {successMessage}
+            </p>
+          )}
+
           {!isLoading && !error && users.length > 0 && (
             <ul className="admin-users__liste">
               {users.map((user) => (
@@ -78,12 +127,15 @@ export function AdminUsersPage() {
                   <select
                     id={`user-role-${user.id}`}
                     className="admin-users__role"
-                    key={`${user.id}-${user.role}`}
-                    defaultValue={user.role}
+                    value={user.role}
+                    disabled={updatingUserId !== null}
+                    onChange={(event) =>
+                      handleRoleChange(
+                        user.id,
+                        event.target.value as UserRole
+                      )
+                    }
                   >
-                    <option value="" disabled>
-                      Rôle
-                    </option>
                     {ROLE_OPTIONS.map((role) => (
                       <option key={role.value} value={role.value}>
                         {role.label}
@@ -91,6 +143,11 @@ export function AdminUsersPage() {
                     ))}
                   </select>
 
+                  {updatingUserId === user.id && (
+                    <span className="admin-users__etat">
+                      Enregistrement...
+                    </span>
+                  )}
                   <p className="admin-users__nom">{user.fullName}</p>
 
                   <label className="admin-users__bannir">

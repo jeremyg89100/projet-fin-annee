@@ -1,11 +1,9 @@
 import { clearToken, getToken } from './tokenStorage';
 
-/** Préfixe de toutes les routes du backend (le proxy Vite redirige /api vers le serveur). */
 export const API_BASE_URL = '/api/v1';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
-/** Erreur renvoyée par l'API. `status` vaut 0 quand le serveur n'a pas répondu. */
 export class ApiError extends Error {
   readonly status: number;
 
@@ -25,7 +23,6 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
-  /** Message affiché pour un code HTTP quand le serveur n'en fournit pas. */
   errorMessages?: Partial<Record<number, string>>;
 }
 
@@ -43,10 +40,6 @@ function readServerMessage(data: unknown): string | undefined {
   return undefined;
 }
 
-/**
- * Point d'entrée unique pour appeler le backend :
- * ajoute le token, sérialise le corps, gère le délai d'attente et transforme les erreurs en `ApiError`.
- */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, errorMessages = {} } = options;
   const token = getToken();
