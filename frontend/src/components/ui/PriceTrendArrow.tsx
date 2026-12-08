@@ -12,13 +12,17 @@ interface PriceTrendArrowProps {
   trend: PriceTrend | null;
 }
 
-/** Flèche en laiton à côté d'un prix : ↗ hausse, → stable, ↘ baisse. Rien si la tendance est inconnue. */
 export function PriceTrendArrow({ trend }: PriceTrendArrowProps) {
   const gradientId = useId();
-  if (!trend) return null;
+  const resolvedTrend: PriceTrend = trend ?? 'flat';
 
   return (
-    <span className={`tendance tendance--${trend}`} role="img" aria-label={LABELS[trend]} title={LABELS[trend]}>
+    <span
+      className={`tendance tendance--${resolvedTrend}`}
+      role="img"
+      aria-label={LABELS[resolvedTrend]}
+      title={LABELS[resolvedTrend]}
+    >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
