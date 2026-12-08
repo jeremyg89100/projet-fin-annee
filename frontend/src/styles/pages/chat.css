@@ -104,3 +104,17 @@
   .chat__auteur { width: 100px; font-size: 13px; }
   .chat__frappe { padding-left: 110px; }
 }
+
+/* Téléphones : auteur au-dessus du message, bulles sur toute la largeur */
+@media (max-width: 599px) {
+  .chat__message,
+  .chat__message--droite {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .chat__message--droite { align-items: flex-end; }
+  .chat__auteur {
+    width: auto;
+    padding-top: 0;
+  }
+}

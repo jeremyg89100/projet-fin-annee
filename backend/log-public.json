@@ -50,5 +50,17 @@
   {
     "date": "2026-12-08T09:16:31.677Z",
     "message": "Nouvel événement (Événement) : \"Faire la plonge\" prévu le 2026-12-17."
+  },
+  {
+    "date": "2026-12-08T13:20:17.625Z",
+    "message": "Nouvel événement (Maintenance) : \"Test\" prévu le 2026-12-01."
+  },
+  {
+    "date": "2026-12-08T13:22:02.204Z",
+    "message": "Nouvel événement (Maintenance) : \"Test 2\" prévu le 2026-12-01."
+  },
+  {
+    "date": "2026-12-08T13:22:15.703Z",
+    "message": "Nouvel événement (Ravitaillement) : \"Test 3\" prévu le 2026-12-01."
   }
 ]

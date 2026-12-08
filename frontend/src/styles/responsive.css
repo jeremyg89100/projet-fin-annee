@@ -1,0 +1,29 @@
+/*
+ * Corrections responsive communes à plusieurs pages (le header n'est pas concerné).
+ * Les corrections propres à une page sont dans le fichier CSS de cette page.
+ * Chargé en dernier dans main.tsx.
+ */
+
+@media (max-width: 599px) {
+  /* Titres longs (« authentification », noms de produits) : coupés proprement au lieu de déborder */
+  .titre-page,
+  .titre-carte {
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  /* Rouage décoratif des en-têtes de page : masqué, il chevauchait le titre et sortait de l'écran */
+  .rouage-deco { display: none; }
+
+  /* Modales : boutons pleine largeur, empilés */
+  .confirm-modal { padding: 12px; }
+  .confirm-modal__box { width: 100%; }
+  .confirm-modal__footer { flex-direction: column-reverse; }
+  .confirm-modal__footer .confirm-modal__button { width: 100%; }
+}
+
+/* Très petits téléphones (320 px) */
+@media (max-width: 359px) {
+  .grille-produits { gap: 14px 10px; }
+  .produit__ligne { gap: 2px; }
+}

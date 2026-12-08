@@ -71,11 +71,17 @@ export function CartPage() {
     }
   };
 
-  const changeQuantity = (productId: string, quantity: number) => {
+  const changeQuantity = (item: CartItem, quantity: number) => {
     if (!Number.isInteger(quantity) || quantity < 1 || isCheckingOut) return;
 
+    if (item.stock !== undefined && quantity > item.stock) {
+      setMessage(null);
+      setError(`Stock maximum atteint pour « ${item.name} » : ${item.stock} disponible(s).`);
+      return;
+    }
+
     void runCartAction(async () => {
-      await updateCartItemQuantity(productId, quantity);
+      await updateCartItemQuantity(item.productId, quantity);
       return withTotals(await getCartItems());
     });
   };
@@ -202,13 +208,18 @@ export function CartPage() {
                 <div className="panier__infos">
                   <p className="panier__nom">{item.name}</p>
                   {!item.isActive && <p>Ce produit n'est plus disponible.</p>}
+                  {item.stock !== undefined && item.quantity >= item.stock && (
+                    <p className="panier__limite">
+                      Stock maximum atteint ({item.stock}).
+                    </p>
+                  )}
 
                   <div className="panier__ligne">
                     <QuantityPicker
                       value={item.quantity}
-                      onChange={(quantity) =>
-                        changeQuantity(item.productId, quantity)
-                      }
+                      onChange={(quantity) => changeQuantity(item, quantity)}
+                      max={item.stock}
+                      disabled={isBusy}
                     />
                     <span className="panier__prix">
                       {formatPrice(item.price)}

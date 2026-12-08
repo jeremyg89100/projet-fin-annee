@@ -268,3 +268,20 @@
   .jauge__corps--critique .jauge__tube { animation: none; }
   .jauge__bulle { display: none; }
 }
+
+/* Téléphones : jauge plus fine et marges réduites pour laisser de la place au contenu (le header garde les siennes). */
+@media (max-width: 599px) {
+  .jauge {
+    --jauge-largeur: 18px;
+    margin-left: 6px;
+  }
+  .jauge__bouchon { height: 10px; }
+  .jauge__plaque {
+    min-width: 34px;
+    padding: 3px 2px;
+  }
+  .jauge__valeur { font-size: 11px; }
+  .jauge__etat { display: none; }
+
+  .page.page--avec-jauge .page__colonne > :not(.en-tete) { --marge: 14px; }
+}

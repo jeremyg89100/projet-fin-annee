@@ -1,4 +1,3 @@
-
 /* =========================================
    DASHBOARD ADMINISTRATEUR
 ========================================= */
@@ -364,6 +363,14 @@
   text-align: center;
 }
 
+/* Texte lisible sur les cartes claires (Réclamations, Codes promo) */
+.admin__bloc--requêtes p,
+.admin__bloc--clair .admin__texte {
+  margin: 0;
+  color: var(--brun);
+  text-align: center;
+}
+
 /* =========================================
    RESPONSIVE - TABLETTE
 ========================================= */
@@ -508,4 +515,172 @@
   text-align: center;
   font-weight: 700;
   color: var(--cuivre-clair);
+}
+
+/* Téléphones : les étiquettes passent à la ligne au lieu de sortir de la carte */
+@media (max-width: 599px) {
+  .admin__liste {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .admin__liste li { flex: 1 1 110px; }
+  .admin__etiquette {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* =========================================
+   EN-TÊTE DES CARTES ET ACTIONS
+========================================= */
+
+.admin__entete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.admin__entete .separateur {
+  width: 60%;
+  margin: 0;
+}
+
+/* Boutons du bas des cartes : empilés, même largeur, sans se recouvrir */
+.admin__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.admin__action {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: clamp(15px, 1.6vw, 17px);
+}
+
+.admin__erreur {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #e07a5f;
+}
+
+/* =========================================
+   CONTRÔLE DE TOXICITÉ
+========================================= */
+
+/* Les 3 préréglages forment un sélecteur segmenté cuivré */
+.admin__toxicite-boutons {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  border: 2px solid var(--cuivre);
+  border-radius: var(--rayon);
+  background: var(--fond);
+}
+
+.admin__btn-toxicite {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--creme);
+  font-family: var(--police-titre);
+  font-size: clamp(14px, 1.5vw, 16px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.admin__btn-toxicite + .admin__btn-toxicite {
+  border-left: 2px solid var(--cuivre);
+}
+
+/* Pastille de couleur devant chaque niveau */
+.admin__btn-toxicite::before {
+  content: '';
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pastille);
+  box-shadow: 0 0 6px var(--pastille);
+}
+
+.admin__btn-toxicite--rouge { --pastille: #e0482b; }
+.admin__btn-toxicite--vert { --pastille: #6fa58c; }
+.admin__btn-toxicite--bleu { --pastille: #d8743f; }
+
+.admin__btn-toxicite:hover:not(:disabled),
+.admin__btn-toxicite:focus-visible {
+  background: var(--cuivre-clair);
+  color: var(--fond);
+  outline: none;
+}
+
+.admin__btn-toxicite:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* =========================================
+   LOGS (liste verticale)
+========================================= */
+
+.admin__liste--verticale {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.admin__log-id {
+  font-weight: 700;
+}
+
+.admin__log-theme {
+  width: 100%;
+  padding: 9px;
+  border: 3px dashed #29211b;
+  border-radius: 25px;
+  color: #29211b;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* =========================================
+   GRILLE BUREAU : 3 + 3, puis 2 + 2 + 2, puis 3 + 3
+========================================= */
+
+@media (min-width: 1024px) {
+  .admin__bloc--large {
+    grid-column: span 3;
+  }
+
+  .admin__bloc--tiers {
+    grid-column: span 2;
+  }
+}
+
+/* Petits téléphones : les 3 préréglages de toxicité passent en colonne */
+@media (max-width: 379px) {
+  .admin__toxicite-boutons {
+    flex-direction: column;
+  }
+
+  .admin__btn-toxicite + .admin__btn-toxicite {
+    border-left: 0;
+    border-top: 2px solid var(--cuivre);
+  }
 }

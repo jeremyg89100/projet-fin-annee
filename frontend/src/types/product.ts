@@ -17,6 +17,7 @@ export interface ProductPage {
 }
 
 export interface Product {
+  id: string;
   name: string;
   currentPrice: number;
   previousPrice: number | null;
@@ -26,4 +27,4 @@ export interface Product {
   stockQuantity: number;
 }
 
-export type ProductUpdate = Omit<Product, 'previousPrice' | 'trend'>;
+export type ProductUpdate = Omit<Product, 'id' | 'previousPrice' | 'trend'>;

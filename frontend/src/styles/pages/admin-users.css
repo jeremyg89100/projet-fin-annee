@@ -69,3 +69,13 @@
   .admin-users { margin-top: 36px; padding: 32px; }
   .admin-users__liste { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 }
+
+/* Téléphones : une information par ligne au lieu d'être tronquée */
+@media (max-width: 599px) {
+  .admin-users__carte {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .admin-users__id,
+  .admin-users__nom { white-space: normal; }
+}
