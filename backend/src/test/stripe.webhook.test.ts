@@ -1,6 +1,14 @@
 import request from "supertest";
 import Stripe from "stripe";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 const orders = vi.hoisted(() => ({
   markOrderAsPaid: vi.fn(),
@@ -44,10 +52,17 @@ function signedEvent(type: string, secret = WEBHOOK_SECRET) {
     object: "event",
     type,
     data: {
-      object: { id: "cs_test_1", object: "checkout.session", metadata: { orderId: "order-1" } },
+      object: {
+        id: "cs_test_1",
+        object: "checkout.session",
+        metadata: { orderId: "order-1" },
+      },
     },
   });
-  const signature = stripe.webhooks.generateTestHeaderString({ payload, secret });
+  const signature = stripe.webhooks.generateTestHeaderString({
+    payload,
+    secret,
+  });
   return { payload, signature };
 }
 
@@ -64,12 +79,18 @@ describe("POST /api/v1/stripe/webhook", () => {
     const res = await post(payload, signature);
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ received: true, eventType: "checkout.session.completed" });
-    expect(orders.markOrderAsPaid).toHaveBeenCalledWith("order-1");
+    expect(res.body).toEqual({
+      received: true,
+      eventType: "checkout.session.completed",
+    });
+    expect(orders.markOrderAsPaid).toHaveBeenCalledWith("order-1", null);
   });
 
   it("mauvaise signature : refusé et la commande n'est pas touchée", async () => {
-    const { payload, signature } = signedEvent("checkout.session.completed", "whsec_pirate");
+    const { payload, signature } = signedEvent(
+      "checkout.session.completed",
+      "whsec_pirate",
+    );
 
     const res = await post(payload, signature);
 
@@ -87,7 +108,10 @@ describe("POST /api/v1/stripe/webhook", () => {
   });
 
   it("session expirée : la commande est annulée (le stock est libéré)", async () => {
-    vi.mocked(prisma.order.findUnique).mockResolvedValue({ id: "order-1", userId: "u1" } as any);
+    vi.mocked(prisma.order.findUnique).mockResolvedValue({
+      id: "order-1",
+      userId: "u1",
+    } as any);
     const { payload, signature } = signedEvent("checkout.session.expired");
 
     const res = await post(payload, signature);

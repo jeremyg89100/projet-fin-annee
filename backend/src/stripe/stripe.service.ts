@@ -26,6 +26,16 @@ function toCents(amount: unknown): number {
   return Math.round(Number(amount) * 100);
 }
 
+// session.payment_intent est soit un identifiant (string), soit un objet déplié, soit null
+function extractPaymentIntentId(
+  paymentIntent: string | Stripe.PaymentIntent | null | undefined,
+): string | null {
+  if (!paymentIntent) {
+    return null;
+  }
+  return typeof paymentIntent === "string" ? paymentIntent : paymentIntent.id;
+}
+
 function resolveFrontendUrl(requestOrigin?: string): string {
   const defaultUrl = (
     process.env.FRONTEND_URL ?? "http://127.0.0.1:5173"
@@ -188,7 +198,10 @@ export async function verifyCheckoutSession(params: {
   }
 
   if (session.payment_status === "paid" && existingOrder.status === "PENDING") {
-    await orderService.markOrderAsPaid(existingOrder.id);
+    await orderService.markOrderAsPaid(
+      existingOrder.id,
+      extractPaymentIntentId(session.payment_intent),
+    );
   }
 
   const updatedOrder = await orderService.getOrderDetails(
@@ -263,6 +276,70 @@ export async function cancelPendingOrder(params: {
   };
 }
 
+/**
+ * Rembourse INTÉGRALEMENT une commande payée : Stripe d'abord, puis la base.
+ * - Stripe d'abord : si Stripe refuse, rien n'a bougé en base (statut et stock intacts).
+ * - Clé d'idempotence fixe par commande : si la base échoue après un remboursement Stripe
+ *   réussi, relancer l'appel ne rembourse PAS une seconde fois et termine la mise à jour.
+ */
+export async function refundOrderPayment(
+  orderId: string,
+  restoreStock: boolean,
+) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, status: true, stripePaymentIntentId: true },
+  });
+
+  if (!order) {
+    throw new StripeServiceError("Commande introuvable.", 404);
+  }
+
+  // Déjà remboursée : on ne touche ni à Stripe ni au stock
+  if (order.status === "REFUNDED") {
+    return orderService.refundOrder(orderId, restoreStock);
+  }
+
+  if (order.status !== "PAID") {
+    throw new StripeServiceError(
+      `Seule une commande payée peut être remboursée (statut actuel : ${order.status}).`,
+      409,
+    );
+  }
+
+  if (!order.stripePaymentIntentId) {
+    throw new StripeServiceError(
+      "Aucun paiement Stripe n'est enregistré pour cette commande : à rembourser depuis le tableau de bord Stripe.",
+      409,
+    );
+  }
+
+  const stripe = getStripeClient();
+
+  try {
+    await stripe.refunds.create(
+      {
+        payment_intent: order.stripePaymentIntentId,
+        metadata: { orderId: order.id },
+      },
+      { idempotencyKey: `refund-order-${order.id}` },
+    );
+  } catch (error) {
+    // Déjà remboursée côté Stripe (ex. depuis leur tableau de bord) : on aligne notre base
+    const stripeCode = (error as { code?: string }).code;
+    if (stripeCode !== "charge_already_refunded") {
+      const message =
+        error instanceof Error ? error.message : "erreur inconnue";
+      throw new StripeServiceError(
+        `Stripe a refusé le remboursement : ${message}`,
+        502,
+      );
+    }
+  }
+
+  return orderService.refundOrder(orderId, restoreStock);
+}
+
 export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
@@ -291,7 +368,10 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
       if (orderId) {
-        await orderService.markOrderAsPaid(orderId);
+        await orderService.markOrderAsPaid(
+          orderId,
+          extractPaymentIntentId(session.payment_intent),
+        );
       }
       break;
     }

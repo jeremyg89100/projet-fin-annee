@@ -46,9 +46,8 @@ const stockRestored = {
 beforeEach(() => {
   vi.resetAllMocks();
   tx = makeTx();
-  vi.mocked(prisma.$transaction).mockImplementation(
-    (async (callback: any) => callback(tx)) as any,
-  );
+  vi.mocked(prisma.$transaction).mockImplementation((async (callback: any) =>
+    callback(tx)) as any);
 });
 
 describe("annulation", () => {
@@ -160,7 +159,7 @@ describe("remboursement", () => {
 
     expect(tx.product.update).toHaveBeenCalledWith(stockRestored);
     expect(tx.order.update).toHaveBeenCalledWith({
-      where: { id: "o1" },
+      where: { id: "o1", status: "PAID" },
       data: { status: "REFUNDED" },
     });
   });

@@ -138,5 +138,173 @@
     "method": "POST",
     "path": "/api/v1/auth/login",
     "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-08T13:31:43.929Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T13:31:43.968Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:31:44.362Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:31:44.441Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:31:44.705Z",
+    "statusCode": 403,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-08T13:31:45.083Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:37:43.400Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:37:44.850Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T13:37:44.861Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:37:45.095Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:37:45.871Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:42:29.847Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T13:42:29.857Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:42:30.247Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:42:30.454Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:42:30.699Z",
+    "statusCode": 403,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-08T13:42:30.894Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:42:30.921Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-08T13:48:14.987Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T13:48:15.006Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:48:15.407Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T13:48:15.630Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:48:16.577Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T13:48:16.598Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Forbidden"
   }
 ]

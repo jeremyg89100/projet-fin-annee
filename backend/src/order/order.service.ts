@@ -333,7 +333,7 @@ export class OrderService {
   }
 
   // On passe mark order as paid en atomique car elle va faire plusieurs actions différentes dans le db donc sécurité soit tout passe soit rien
-  async markOrderAsPaid(orderId: string) {
+  async markOrderAsPaid(orderId: string, paymentIntentId?: string | null) {
     return await prisma.$transaction(async (tx) => {
       // Pour la suite on va avoir besoin des produits dans la commande et de l'utilisateur
       const order = await tx.order.findUnique({
@@ -362,7 +362,11 @@ export class OrderService {
 
       return await tx.order.update({
         where: { id: orderId },
-        data: { status: "PAID" },
+        data: {
+          status: "PAID",
+          // Nécessaire pour pouvoir rembourser plus tard via Stripe
+          ...(paymentIntentId ? { stripePaymentIntentId: paymentIntentId } : {}),
+        },
       });
     });
   }
@@ -447,8 +451,11 @@ export class OrderService {
         await this.restoreStock(tx, order.items);
       }
 
+      // `status: "PAID"` dans le where = garde anti double-clic : si une autre requête a déjà
+      // remboursé la commande, cette mise à jour échoue (P2025) et la transaction entière,
+      // stock inclus, est annulée. Le stock n'est donc jamais rendu deux fois.
       return await tx.order.update({
-        where: { id: orderId },
+        where: { id: orderId, status: "PAID" },
         data: { status: "REFUNDED" },
       });
     });

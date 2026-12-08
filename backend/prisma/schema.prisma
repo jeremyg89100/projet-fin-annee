@@ -64,6 +64,20 @@ enum ProductTrend {
   FLAT
 }
 
+enum PaymentProvider {
+  STRIPE
+  PAYPAL
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
 model User {
   id              String   @id @default(uuid()) @db.Uuid
   firstName       String   @db.VarChar(100)
@@ -159,9 +173,27 @@ model Order {
   user     User        @relation(fields: [userId], references: [id], onDelete: Restrict)
   discount Discount?   @relation(fields: [discountId], references: [id], onDelete: SetNull)
   items    OrderItem[]
+  payments Payment[]
 
   @@index([userId, createdAt])
   @@index([status, createdAt])
+}
+
+model Payment {
+  id                String          @id @default(uuid()) @db.Uuid
+  orderId           String          @db.Uuid
+  provider          PaymentProvider @default(STRIPE)
+  providerPaymentId String          @db.VarChar(255) // Ici : le PaymentIntent ID ("pi_xxx")
+  amount            Decimal         @db.Decimal(10, 2)
+  currency          String          @default("EUR") @db.VarChar(3)
+  status            PaymentStatus   @default(PENDING)
+  createdAt         DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt         DateTime        @updatedAt @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([providerPaymentId])
 }
 
 model OrderItem {
