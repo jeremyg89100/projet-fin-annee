@@ -10,7 +10,6 @@ import { computeNextPrice } from "../products/products.service.js";
 
 const ORDERS_PAGE_SIZE = 10;
 
-// On étend Error pour le lire dans le middleware prévu
 export class OrderServiceError extends Error {
   status: number;
 
@@ -21,12 +20,10 @@ export class OrderServiceError extends Error {
   }
 }
 
-// Fonction interne pour arrondir
 function roundCurrency(amount: number): number {
   return Math.round(amount * 100) / 100;
 }
 
-// Notre classe
 export class OrderService {
   private async restoreStock(
     tx: Prisma.TransactionClient,
@@ -48,14 +45,12 @@ export class OrderService {
           stockQuantity: {
             increment: item.quantity,
           },
-          // Évite de passer en négatif si le decay du marché a déjà réduit purchasesCount
           purchasesCount: Math.max(0, product.purchasesCount - item.quantity),
         },
       });
     }
   }
 
-  // On réutilise la fonction qui était dans le stripe service mais au bon endroit cette fois
   private async applyDynamicPricingAndLogs(
     tx: Prisma.TransactionClient,
     order: {
@@ -70,7 +65,6 @@ export class OrderService {
     const deferredLogs: (() => void)[] = [];
 
     for (const item of order.items) {
-      // On prépare les logs d'achats pour les exécuter après le commit de la transaction
       deferredLogs.push(() => {
         void logProductPurchase({
           firstName: order.user.firstName,
@@ -88,7 +82,6 @@ export class OrderService {
 
       if (!product) continue;
 
-      // On initie le calcul du prix dynamique
       const pricing = computeNextPrice({
         basePrice: Number(product.basePrice),
         currentPrice: Number(product.currentPrice),
@@ -98,7 +91,6 @@ export class OrderService {
         referenceStock: product.referenceStock,
       });
 
-      // On met a jour le cours du produit
       await tx.product.update({
         where: { id: product.id },
         data: {
@@ -125,7 +117,6 @@ export class OrderService {
   async createOrder(userId: string, input: CreateOrderInput) {
     const { items: requestedItems, discountCode: rawDiscountCode } = input;
 
-    // Le $transaction permet un rollback de la db si l'opération ne va pas au bout
     return await prisma.$transaction(async (tx) => {
       const customer = await tx.user.findUnique({
         where: { id: userId },
@@ -146,7 +137,6 @@ export class OrderService {
         `${customer.firstName} ${customer.lastName}`.trim();
       const customerEmail = customer.email;
 
-      // On récupère les produits demandés avec l'id
       const requestedProductIds = requestedItems.map((item) => item.productId);
 
       const catalogProducts = await tx.product.findMany({
@@ -182,7 +172,6 @@ export class OrderService {
           throw new OrderServiceError("PRODUCT_NOT_FOUND", 404);
         }
 
-        // On vérifie que la quantité demandée soit disponible
         if (catalogProduct.stockQuantity < requestedItem.quantity) {
           throw new OrderServiceError(
             `INSUFFICIENT_STOCK_${catalogProduct.name.toUpperCase().replace(/\s+/g, "_")}`,
@@ -190,15 +179,10 @@ export class OrderService {
           );
         }
 
-        // On récupère le prix unitaire
         const unitPriceAsNumber = Number(catalogProduct.currentPrice);
-
-        // On fait le total du prix en fonction de la quantité demandée et son prix unitaire
         const lineTotal = roundCurrency(
           unitPriceAsNumber * requestedItem.quantity,
         );
-
-        // On additionne au reste des sub des autres produits pour avoir un sub total
         calculatedSubtotalAmount = roundCurrency(
           calculatedSubtotalAmount + lineTotal,
         );
@@ -208,7 +192,6 @@ export class OrderService {
       let appliedDiscountCode: string | null = null;
       let calculatedDiscountAmount = 0;
 
-      // On vérifie la présence d'un code de réduction
       if (rawDiscountCode) {
         const normalizedCode = rawDiscountCode.trim().toUpperCase();
         const currentDate = new Date();
@@ -217,7 +200,6 @@ export class OrderService {
           where: { code: normalizedCode },
         });
 
-        // Le code promo doit exister, être actif, et respecter la fenêtre temporelle
         const isDiscountValid =
           discountRecord &&
           discountRecord.isActive &&
@@ -235,7 +217,6 @@ export class OrderService {
 
         const discountValueAsNumber = Number(discountRecord.amount);
 
-        // Si c'est un pourcentage ou un montant fixe le calcul change donc on vérifie comme c'est un ENUM ca peut que être l'un ou l'autre
         if (discountRecord.type === "PERCENTAGE") {
           calculatedDiscountAmount = roundCurrency(
             (calculatedSubtotalAmount * discountValueAsNumber) / 100,
@@ -244,19 +225,16 @@ export class OrderService {
           calculatedDiscountAmount = roundCurrency(discountValueAsNumber);
         }
 
-        // On vérifie que la réduction ne soit pas au dessus du prix total sinon on a un problème
         calculatedDiscountAmount = Math.min(
           calculatedSubtotalAmount,
           Math.max(0, calculatedDiscountAmount),
         );
       }
 
-      // Prix total après les remises appliquées
       const calculatedFinalTotalAmount = roundCurrency(
         calculatedSubtotalAmount - calculatedDiscountAmount,
       );
 
-      // On retire le stock de façon atomique (empêche un stock négatif si 2 achats arrivent en même temps)
       for (const requestedItem of requestedItems) {
         const stockUpdate = await tx.product.updateMany({
           where: {
@@ -285,7 +263,6 @@ export class OrderService {
         }
       }
 
-      // On génère l'orderNumber sur la base de la date actuelle et un identifiant aléatoire fiable
       const dateSegment = new Date()
         .toISOString()
         .slice(0, 10)
@@ -293,7 +270,6 @@ export class OrderService {
       const randomEntropy = crypto.randomBytes(4).toString("hex").toUpperCase();
       const generatedOrderNumber = `ORD-${dateSegment}-${randomEntropy}`;
 
-      // On a tout pour créer la commande donc la on envoie juste a tour de rôle nos valeurs
       const createdOrder = await tx.order.create({
         data: {
           orderNumber: generatedOrderNumber,
@@ -307,7 +283,6 @@ export class OrderService {
           status: "PENDING",
           discountId: appliedDiscountId,
           discountCode: appliedDiscountCode,
-          // Comme on a plusieurs items dans une commande on les map pour les envoyer
           items: {
             create: requestedItems.map((requestedItem) => {
               const catalogProduct = catalogProductsById.get(
@@ -372,12 +347,17 @@ export class OrderService {
     return order;
   }
 
-  async markOrderAsPaid(orderId: string, _paymentIntentId?: string | null) {
+  async markOrderAsPaid(orderId: string, paymentIntentId?: string | null) {
     const { updatedOrder, deferredLogs } = await prisma.$transaction(
       async (tx) => {
         const transitioned = await tx.order.updateMany({
           where: { id: orderId, status: "PENDING" },
-          data: { status: "PAID" },
+          data: {
+            status: "PAID",
+            ...(paymentIntentId
+              ? { stripePaymentIntentId: paymentIntentId }
+              : {}),
+          },
         });
 
         const order = await tx.order.findUnique({
@@ -495,7 +475,6 @@ export class OrderService {
         throw new OrderServiceError("ORDER_CANNOT_BE_REFUNDED", 409);
       }
 
-      // On conditionne la restitution du stock a l'existence de ce stock sinon ca n'a pas de sens
       if (restoreStock) {
         await this.restoreStock(tx, order.items);
       }

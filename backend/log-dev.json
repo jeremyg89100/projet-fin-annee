@@ -19,5 +19,118 @@
     "method": "POST",
     "path": "/api/v1/auth/register",
     "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:08:57.753Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T16:08:57.762Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:08:57.862Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:25:11.243Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T16:25:11.248Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:25:11.321Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:33:49.711Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T16:33:49.717Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:33:49.795Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:37:50.825Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T16:37:50.834Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:37:50.940Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:57:30.149Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T16:57:30.157Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:57:30.252Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T16:57:30.261Z",
+    "statusCode": 500,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "base injoignable",
+    "stack": "Error: base injoignable\n    at C:/CODA/2ème_année/Projet_final/projet-fin-annee/backend/src/test/register.route.test.ts:156:34\n    at file:///C:/CODA/2%C3%A8me_ann%C3%A9e/Projet_final/projet-fin-annee/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///C:/CODA/2%C3%A8me_ann%C3%A9e/Projet_final/projet-fin-annee/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///C:/CODA/2%C3%A8me_ann%C3%A9e/Projet_final/projet-fin-annee/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///C:/CODA/2%C3%A8me_ann%C3%A9e/Projet_final/projet-fin-annee/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///C:/CODA/2%C3%A8me_ann%C3%A9e/Projet_final/projet-fin-annee/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/CODA/2%C3%A8me_ann%C3%A9e/Projet_final/projet-fin-annee/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///C:/CODA/2%C3%A8me_ann%C3%A9e/Projet_final/projet-fin-annee/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
   }
 ]
