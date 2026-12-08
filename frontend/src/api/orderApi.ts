@@ -33,21 +33,25 @@ function toOrderDetail(data: ApiUserOrderDetail, fallbackOrderId: string): Order
   const rawCustomer = data.customer ?? data.client;
   const rawTotal = data.total ?? data.totalAmount ?? data.prix ?? 0;
 
+  const [fallbackFirstName = '', ...fallbackLastNameParts] = (data.customerName ?? '')
+    .trim()
+    .split(/\s+/);
+
   return {
     id: String(data.orderId ?? data.id ?? fallbackOrderId),
     orderNumber: data.orderNumber,
     items: rawItems.map((item, index) => ({
       id: item.productId ?? item.id ?? index,
-      name: item.name ?? item.nom ?? 'Produit',
+      name: item.productName ?? item.name ?? item.nom ?? 'Produit',
       quantity: Number(item.quantity ?? item.quantite ?? 1),
-      price: Number(item.price ?? item.prix ?? 0),
+      price: Number(item.unitPrice ?? item.price ?? item.prix ?? 0),
     })),
     total: Number(rawTotal),
-    paymentMethod: data.paymentMethod ?? data.moyenPaiement ?? '',
-    promoCode: data.promoCode ?? data.codePromo ?? null,
+    paymentMethod: data.paymentMethod ?? data.moyenPaiement ?? 'Carte bancaire (Stripe)',
+    promoCode: data.discountCode ?? data.promoCode ?? data.codePromo ?? null,
     customer: {
-      firstName: rawCustomer?.firstName ?? rawCustomer?.prenom ?? '',
-      lastName: rawCustomer?.lastName ?? rawCustomer?.nom ?? '',
+      firstName: rawCustomer?.firstName ?? rawCustomer?.prenom ?? fallbackFirstName,
+      lastName: rawCustomer?.lastName ?? rawCustomer?.nom ?? fallbackLastNameParts.join(' '),
     },
     createdAt: data.createdAt ?? '',
   };
@@ -73,23 +77,9 @@ export async function getUserOrders(userId: string): Promise<OrderSummary[]> {
   return list.map(toOrderSummary);
 }
 
-/** Récupère une commande spécifique de l'utilisateur : GET /api/v1/orders/{userId}/order/{orderId} */
-export async function getUserOrderById(userId: string, orderId: string): Promise<Order> {
-  const encodedUserId = encodeURIComponent(userId);
-  const encodedOrderId = encodeURIComponent(orderId);
-
-  const response = await apiRequest<ApiUserOrderDetail | { order: ApiUserOrderDetail }>(
-    `/orders/${encodedUserId}/order/${encodedOrderId}`,
-    {
-      errorMessages: {
-        401: 'Session expirée. Veuillez vous reconnecter.',
-        403: 'Accès refusé à cette commande.',
-        404: 'Commande introuvable.',
-      },
-    },
-  );
-
-  return toOrderDetail(extractOrderDetail(response), orderId);
+/** Récupère une commande spécifique de l'utilisateur : GET /api/v1/orders/{orderId} */
+export async function getUserOrderById(_userId: string, orderId: string): Promise<Order> {
+  return getOrder(orderId);
 }
 
 /** Récupère une commande par son identifiant : GET /api/v1/orders/{orderId} */

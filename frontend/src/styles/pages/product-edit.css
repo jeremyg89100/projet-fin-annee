@@ -134,3 +134,42 @@
   padding-top: 15px;
   padding-bottom: 10px;
 }
+
+/* Champs et boutons : même police que le reste du site */
+.editer-produit label,
+.editer-produit input,
+.editer-produit textarea,
+.editer-produit button {
+  font-family: inherit;
+}
+
+/* Téléphones : le cadre reste dans la page, boutons pleine largeur */
+@media (max-width: 600px) {
+  .contenu.editer-produit {
+    width: auto;
+    max-width: none;
+    margin: 16px var(--marge);
+    padding: 28px 16px 24px !important;
+  }
+
+  .editer-produit form {
+    gap: 15px;
+  }
+
+  .editer-produit__champ input,
+  .editer-produit__champ textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 14px;
+  }
+
+  .editer-produit__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .editer-produit__actions button {
+    width: 100%;
+  }
+}

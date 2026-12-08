@@ -117,3 +117,8 @@
   color: #D9A078;
   font-weight: 600;
 }
+
+/* Téléphones : les URL longues se coupent au lieu de déborder */
+@media (max-width: 599px) {
+  .admin-logs__route { overflow-wrap: anywhere; }
+}

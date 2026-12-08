@@ -152,3 +152,12 @@
   .panier__nom { font-size: 20px; }
   .panier__retour { grid-column: 1; justify-self: start; }
 }
+
+/* Téléphones : quantité et prix passent à la ligne au lieu de se chevaucher */
+@media (max-width: 599px) {
+  .panier__ligne {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panier__nom { overflow-wrap: break-word; }
+}
