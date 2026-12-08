@@ -302,11 +302,17 @@ button, input, select, textarea { font: inherit; }
 .produit {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
   color: #fff;
 }
-.produit:hover { color: #fff; }
+.produit__lien {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: inherit;
+}
+.produit__lien:hover { color: inherit; }
 .produit__image {
   position: relative;
   width: 100%;
@@ -316,47 +322,65 @@ button, input, select, textarea { font: inherit; }
   box-shadow: inset 0 -3px 0 rgba(148, 94, 56, 0.18);
   transition: transform 0.2s, box-shadow 0.2s;
 }
-.produit:hover .produit__image {
+.produit__lien:hover .produit__image {
   transform: translateY(-3px);
   box-shadow: inset 0 -3px 0 rgba(148, 94, 56, 0.18), 0 8px 16px rgba(0, 0, 0, 0.35);
 }
-.produit__likes {
-  position: absolute;
-  right: 10px;
-  bottom: 7px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--brun);
-  font-size: clamp(15px, 4.2vw, 18px);
+.produit__nom {
+  /* Nom sur deux lignes maximum, coupé proprement au-delà. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  /* Toujours la hauteur de deux lignes, pour que prix et likes soient alignés d'une carte à l'autre. */
+  min-height: 2.4em;
+  font-size: clamp(14px, 3.8vw, 19px);
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
-.produit__likes img {
-  width: clamp(18px, 5vw, 22px);
-  height: auto;
-}
-.produit__infos {
+.produit__ligne {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 2px 8px;
-  margin: 0;
-  font-size: clamp(19px, 5.4vw, 24px);
-  line-height: 1.05;
+  gap: 2px 6px;
 }
-.produit__nom {
-  /* Le nom garde sa largeur ; s'il ne tient pas avec le prix, le prix passe à la ligne. */
-  flex: 1 0 auto;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.produit__prix {
-  margin-left: auto;
+.produit__prix,
+.produit__prix:hover {
   color: var(--cuivre-clair);
+  font-size: clamp(16px, 4.4vw, 19px);
   font-weight: 700;
 }
+/* Bouton like : cœur cuivré + compteur, rempli quand l'utilisateur a aimé. */
+.bouton-like {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  margin-right: -5px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: clamp(13px, 3.6vw, 15px);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.bouton-like svg { color: var(--cuivre); transition: transform 0.2s; }
+.bouton-like:hover,
+.bouton-like:focus-visible {
+  border-color: var(--cuivre);
+  color: var(--creme);
+}
+.bouton-like:active svg { transform: scale(1.25); }
+.bouton-like--actif { color: var(--creme); }
+.bouton-like--actif svg { color: #e07a5f; }
+.bouton-like:disabled { opacity: 0.6; cursor: wait; }
 
 /* ---------- Pagination ---------- */
 .pagination {
@@ -445,9 +469,6 @@ button, input, select, textarea { font: inherit; }
     gap: 28px 24px;
     padding: 32px;
   }
-  .produit__likes { font-size: 16px; }
-  .produit__likes img { width: 20px; }
-  .produit__infos { font-size: 22px; }
 
   .pied {
     display: grid;

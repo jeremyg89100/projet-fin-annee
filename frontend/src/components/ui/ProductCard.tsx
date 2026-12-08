@@ -1,34 +1,34 @@
 import { Link } from 'react-router-dom';
-import heart from '../../assets/heart.svg';
 import { productPath } from '../../routes/paths';
 import type { PriceTrend } from '../../types/product';
+import { LikeButton } from './LikeButton';
 import { PriceTrendArrow } from './PriceTrendArrow';
 
 interface ProductCardProps {
   id: string;
   name: string;
   price: string;
-  likes: string;
+  /** Nombre de likes ; pas de bouton like si absent. */
+  likes?: number | null;
   trend?: PriceTrend | null;
 }
 
-export function ProductCard({ id, name, price, likes, trend = null }: ProductCardProps) {
+export function ProductCard({ id, name, price, likes = null, trend = null }: ProductCardProps) {
   return (
-    <Link to={productPath(id)} className="produit">
-      <div className="produit__image">
-        <span className="produit__likes">
-          <img src={heart} width={22} height={20} alt="" />
-          {likes}
-        </span>
-      </div>
-
-      <p className="produit__infos">
+    <div className="produit">
+      <Link to={productPath(id)} className="produit__lien" title={name}>
+        <div className="produit__image" />
         <span className="produit__nom">{name}</span>
-        <span className="produit__prix prix-tendance">
+      </Link>
+
+      <div className="produit__ligne">
+        <Link to={productPath(id)} className="produit__prix prix-tendance" tabIndex={-1}>
           {price}
           <PriceTrendArrow trend={trend} />
-        </span>
-      </p>
-    </Link>
+        </Link>
+
+        {likes !== null && <LikeButton productId={id} initialCount={likes} />}
+      </div>
+    </div>
   );
 }

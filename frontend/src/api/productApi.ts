@@ -9,6 +9,7 @@ interface ProductListResponse {
     prix: number | string;
     trend?: string | null;
     previousPrice?: number | string | null;
+    likesCount?: number | null;
   }[];
   totalPage: number;
 }
@@ -67,6 +68,7 @@ export async function getProducts(page: number): Promise<ProductPage> {
         name: item.nom,
         price,
         trend: toPriceTrend(item.trend, price, item.previousPrice),
+        likes: typeof item.likesCount === 'number' ? item.likesCount : null,
       };
     }),
     totalPages: response.totalPage,

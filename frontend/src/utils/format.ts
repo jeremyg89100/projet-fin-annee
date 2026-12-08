@@ -12,3 +12,10 @@ export function formatDate(value: string): string {
     ...(value.includes('T') && { timeStyle: 'short' as const }),
   }).format(new Date(value));
 }
+
+const compactFormatter = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 });
+
+/** Nombre court : 9300 → « 9,3 k ». */
+export function formatCompactNumber(value: number): string {
+  return compactFormatter.format(value);
+}
