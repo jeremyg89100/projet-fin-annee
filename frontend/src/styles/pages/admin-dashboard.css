@@ -497,3 +497,15 @@
 .admin__bloc--logs .admin__titre {
   color: #f1e9dd;
 }
+.admin__lien--bouton {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.admin__succes {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--cuivre-clair);
+}
