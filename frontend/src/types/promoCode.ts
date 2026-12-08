@@ -1,0 +1,10 @@
+export type PromoCodeType = 'PERCENTAGE' | 'FIXED';
+
+export interface NewPromoCode {
+  code: string;
+  type: PromoCodeType;
+  amount: number;
+  /** Dates ISO 8601. */
+  startsAt: string;
+  endsAt: string;
+}

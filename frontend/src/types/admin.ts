@@ -39,3 +39,8 @@ export interface ApiAdminOrdersResponse {
   total: number;
   totalPage: number;
 }
+
+export interface ToggleUserBanResponse {
+  id: string;
+  isBanned: boolean;
+}

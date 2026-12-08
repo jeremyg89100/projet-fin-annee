@@ -18,8 +18,8 @@ export function useForm<T extends object>(initialValues: T, validate: (values: T
     setServerError(null);
   };
 
-  /** À brancher sur `onChange` d'un input/textarea dont le `name` est une clé de `T`. */
-  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  /** À brancher sur `onChange` d'un input/textarea/select dont le `name` est une clé de `T`. */
+  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = event.target;
     const fieldValue = type === 'checkbox' ? (event.target as HTMLInputElement).checked : value;
     setField(name as keyof T, fieldValue as T[keyof T]);

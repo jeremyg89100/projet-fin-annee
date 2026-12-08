@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Pagination } from '../../components/ui/Pagination';
-import { fetchUsers, updateUserRole } from '../../api/userApi';
+import { fetchUsers, updateUserRole, toggleUserBan } from '../../api/userApi';
 import type { AdminUser } from '../../types/admin';
 import type { UserRole } from '../../types/auth';
 import '../../styles/pages/admin-users.css';
@@ -14,9 +14,11 @@ const ROLE_OPTIONS: { value: UserRole; label: string }[] = [
 
 export function AdminUsersPage() {
   const [currentPage, setCurrentPage] = useState(1);
+  const [reloadTick, setReloadTick] = useState(0);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [togglingUserId, setTogglingUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [updatingUserId, setUpdatingUserId] = useState<AdminUser['id'] | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -48,7 +50,27 @@ export function AdminUsersPage() {
     return () => {
       isCancelled = true;
     };
-  }, [currentPage]);
+  }, [currentPage, reloadTick]);
+
+  async function handleToggleBan(userId: string) {
+    if (togglingUserId) return;
+
+    setError(null);
+    setTogglingUserId(userId);
+
+    try {
+      await toggleUserBan(userId);
+      setReloadTick((previousTick) => previousTick + 1);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Impossible de mettre à jour le statut de bannissement.',
+      );
+    } finally {
+      setTogglingUserId(null);
+    }
+  }
 
   async function handleRoleChange(
     userId: AdminUser['id'],
@@ -152,7 +174,12 @@ export function AdminUsersPage() {
 
                   <label className="admin-users__bannir">
                     Bannir
-                    <input type="checkbox" defaultChecked={user.isBanned} />
+                    <input
+                      type="checkbox"
+                      checked={Boolean(user.isBanned)}
+                      disabled={togglingUserId === user.id}
+                      onChange={() => handleToggleBan(user.id)}
+                    />
                   </label>
                 </li>
               ))}

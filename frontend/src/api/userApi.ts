@@ -1,9 +1,22 @@
 import { apiRequest } from './client';
+import type { AdminUser, ToggleUserBanResponse } from '../types/admin';
 import type { UserRole } from '../types/auth';
 import type { ApiUser, ApiUsersResponse, UsersPage } from '../types/users';
-import type { AdminUser } from '../types/admin';
 
 const ROLES: UserRole[] = ['ADMIN', 'EDITOR', 'USER'];
+
+export async function toggleUserBan(userId: string): Promise<ToggleUserBanResponse> {
+  return apiRequest<ToggleUserBanResponse>(`/admin/userBan/${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    errorMessages: {
+      400: 'Identifiant utilisateur invalide',
+      401: 'Session expirée. Veuillez vous reconnecter',
+      403: 'Accès refusé : droits administrateur requis',
+      404: 'Utilisateur introuvable',
+      500: 'Erreur interne lors de la mise à jour du bannissement',
+    },
+  });
+}
 
 function parseRole(role: string): UserRole {
   return ROLES.includes(role as UserRole) ? (role as UserRole) : 'USER';
@@ -21,7 +34,7 @@ function toAdminUser(user: ApiUser): AdminUser {
     email: '',
     role: parseRole(user.role),
     isEmailVerified: false,
-    isBanned: false,
+    isBanned: Boolean(user.isBanned),
   };
 }
 
@@ -47,6 +60,7 @@ export async function fetchUsers(page = 1): Promise<UsersPage> {
   });
 
   return toUsersPage(res);
+<<<<<<< HEAD
 }
 
 export async function updateUserRole(
@@ -65,3 +79,6 @@ export async function updateUserRole(
   });
 }
 
+=======
+}
+>>>>>>> 664c0f2be94ca8f187574eb55de1b65c5082c15c
