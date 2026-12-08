@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import type { CreateOrderInput } from "../schemas/order.schema.js";
@@ -9,30 +10,48 @@ import { computeNextPrice } from "../products/products.service.js";
 
 const ORDERS_PAGE_SIZE = 10;
 
+// On étend a Error pour le lire dans le middleware prévu
+export class OrderServiceError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "OrderServiceError";
+    this.status = status;
+  }
+}
+
 // Fonction interne pour arrondir
 function roundCurrency(amount: number): number {
   return Math.round(amount * 100) / 100;
 }
 
+// Notre classe
 export class OrderService {
   private async restoreStock(
     tx: Prisma.TransactionClient,
     items: { productId: string | null; quantity: number }[],
   ) {
     for (const item of items) {
-      if (item.productId) {
-        await tx.product.update({
-          where: { id: item.productId },
-          data: {
-            stockQuantity: {
-              increment: item.quantity,
-            },
-            purchasesCount: {
-              decrement: item.quantity,
-            },
+      if (!item.productId) continue;
+
+      const product = await tx.product.findUnique({
+        where: { id: item.productId },
+        select: { purchasesCount: true },
+      });
+
+      if (!product) continue;
+
+      await tx.product.update({
+        where: { id: item.productId },
+        data: {
+          stockQuantity: {
+            increment: item.quantity,
           },
-        });
-      }
+          // Évite de passer en négatif si le decay du marché a déjà réduit purchasesCount
+          purchasesCount: Math.max(0, product.purchasesCount - item.quantity),
+        },
+      });
     }
   }
 
@@ -47,14 +66,18 @@ export class OrderService {
       }[];
       user: { firstName: string; lastName: string };
     },
-  ) {
+  ): Promise<(() => void)[]> {
+    const deferredLogs: (() => void)[] = [];
+
     for (const item of order.items) {
-      // On lance les logs d'achats
-      void logProductPurchase({
-        firstName: order.user.firstName,
-        lastName: order.user.lastName,
-        productName: item.productName,
-        quantity: item.quantity,
+      // On prépare les logs d'achats pour les exécuter après le commit de la transaction
+      deferredLogs.push(() => {
+        void logProductPurchase({
+          firstName: order.user.firstName,
+          lastName: order.user.lastName,
+          productName: item.productName,
+          quantity: item.quantity,
+        });
       });
 
       if (!item.productId) continue;
@@ -86,13 +109,17 @@ export class OrderService {
       });
 
       if (pricing.trend === "UP") {
-        void logPriceIncrease({
-          productName: product.name,
-          oldPrice: pricing.previousPrice,
-          newPrice: pricing.currentPrice,
+        deferredLogs.push(() => {
+          void logPriceIncrease({
+            productName: product.name,
+            oldPrice: pricing.previousPrice,
+            newPrice: pricing.currentPrice,
+          });
         });
       }
     }
+
+    return deferredLogs;
   }
 
   async createOrder(userId: string, input: CreateOrderInput) {
@@ -107,11 +134,12 @@ export class OrderService {
           lastName: true,
           email: true,
           isBanned: true,
+          deletedAt: true,
         },
       });
 
-      if (!customer || customer.isBanned) {
-        throw new Error("USER_NOT_ELIGIBLE");
+      if (!customer || customer.isBanned || customer.deletedAt !== null) {
+        throw new OrderServiceError("USER_NOT_ELIGIBLE", 403);
       }
 
       const customerFullName =
@@ -119,7 +147,6 @@ export class OrderService {
       const customerEmail = customer.email;
 
       // On récupère les produits demandés avec l'id
-
       const requestedProductIds = requestedItems.map((item) => item.productId);
 
       const catalogProducts = await tx.product.findMany({
@@ -136,7 +163,7 @@ export class OrderService {
       });
 
       if (catalogProducts.length !== requestedProductIds.length) {
-        throw new Error("PRODUCT_NOT_FOUND");
+        throw new OrderServiceError("PRODUCT_NOT_FOUND", 404);
       }
 
       const catalogProductsById = new Map(
@@ -152,25 +179,26 @@ export class OrderService {
         const catalogProduct = catalogProductsById.get(requestedItem.productId);
 
         if (!catalogProduct) {
-          throw new Error("PRODUCT_NOT_FOUND");
+          throw new OrderServiceError("PRODUCT_NOT_FOUND", 404);
         }
 
-        // On vérifie que la quantité demandé soit disponible
+        // On vérifie que la quantité demandée soit disponible
         if (catalogProduct.stockQuantity < requestedItem.quantity) {
-          throw new Error(
+          throw new OrderServiceError(
             `INSUFFICIENT_STOCK_${catalogProduct.name.toUpperCase().replace(/\s+/g, "_")}`,
+            409,
           );
         }
 
         // On récupère le prix unitaire
         const unitPriceAsNumber = Number(catalogProduct.currentPrice);
 
-        // On fait le total du prix en fonction de la quantité demandé et son prix unitaire
+        // On fait le total du prix en fonction de la quantité demandée et son prix unitaire
         const lineTotal = roundCurrency(
           unitPriceAsNumber * requestedItem.quantity,
         );
 
-        // On additionne au reste des sub des autres produit pour avoir un sub total
+        // On additionne au reste des sub des autres produits pour avoir un sub total
         calculatedSubtotalAmount = roundCurrency(
           calculatedSubtotalAmount + lineTotal,
         );
@@ -199,7 +227,7 @@ export class OrderService {
             currentDate <= discountRecord.expiresAt);
 
         if (!isDiscountValid) {
-          throw new Error("INVALID_OR_EXPIRED_DISCOUNT");
+          throw new OrderServiceError("INVALID_OR_EXPIRED_DISCOUNT", 400);
         }
 
         appliedDiscountId = discountRecord.id;
@@ -228,10 +256,14 @@ export class OrderService {
         calculatedSubtotalAmount - calculatedDiscountAmount,
       );
 
-      // On retire le stock direct en db et on ajoute au compteur de l'order
+      // On retire le stock de façon atomique (empêche un stock négatif si 2 achats arrivent en même temps)
       for (const requestedItem of requestedItems) {
-        await tx.product.update({
-          where: { id: requestedItem.productId },
+        const stockUpdate = await tx.product.updateMany({
+          where: {
+            id: requestedItem.productId,
+            isActive: true,
+            stockQuantity: { gte: requestedItem.quantity },
+          },
           data: {
             stockQuantity: {
               decrement: requestedItem.quantity,
@@ -241,20 +273,27 @@ export class OrderService {
             },
           },
         });
+
+        if (stockUpdate.count === 0) {
+          const catalogProduct = catalogProductsById.get(
+            requestedItem.productId,
+          )!;
+          throw new OrderServiceError(
+            `INSUFFICIENT_STOCK_${catalogProduct.name.toUpperCase().replace(/\s+/g, "_")}`,
+            409,
+          );
+        }
       }
 
-      // On génère l'orderNumber sur la base de la date actuelle et un string unique
+      // On génère l'orderNumber sur la base de la date actuelle et un identifiant aléatoire fiable
       const dateSegment = new Date()
         .toISOString()
         .slice(0, 10)
         .replace(/-/g, "");
-      const randomEntropy = Math.random()
-        .toString(36)
-        .substring(2, 6)
-        .toUpperCase();
+      const randomEntropy = crypto.randomBytes(4).toString("hex").toUpperCase();
       const generatedOrderNumber = `ORD-${dateSegment}-${randomEntropy}`;
 
-      // On a tout pour créer la commande donc la on envoit juste a tour de rôle nos valeurs
+      // On a tout pour créer la commande donc la on envoie juste a tour de rôle nos valeurs
       const createdOrder = await tx.order.create({
         data: {
           orderNumber: generatedOrderNumber,
@@ -268,7 +307,7 @@ export class OrderService {
           status: "PENDING",
           discountId: appliedDiscountId,
           discountCode: appliedDiscountCode,
-          // Comme on a plusieurs items dans une commande on les map pour les envoyés
+          // Comme on a plusieurs items dans une commande on les map pour les envoyer
           items: {
             create: requestedItems.map((requestedItem) => {
               const catalogProduct = catalogProductsById.get(
@@ -294,8 +333,9 @@ export class OrderService {
   }
 
   async getUserOrders(userId: string, page: number = 1) {
-    // Petite vérification de sécurité car si sur page 0 on serait en négatif sinon
-    const sanitizedPage = Math.max(1, page);
+    const sanitizedPage = Number.isFinite(page)
+      ? Math.max(1, Math.floor(page))
+      : 1;
     const skip = (sanitizedPage - 1) * ORDERS_PAGE_SIZE;
 
     return await prisma.order.findMany({
@@ -326,120 +366,133 @@ export class OrderService {
     });
 
     if (!order) {
-      throw new Error("ORDER_NOT_FOUND");
+      throw new OrderServiceError("ORDER_NOT_FOUND", 404);
     }
 
     return order;
   }
 
-  // On passe mark order as paid en atomique car elle va faire plusieurs actions différentes dans le db donc sécurité soit tout passe soit rien
   async markOrderAsPaid(orderId: string) {
-    return await prisma.$transaction(async (tx) => {
-      // Pour la suite on va avoir besoin des produits dans la commande et de l'utilisateur
-      const order = await tx.order.findUnique({
-        where: { id: orderId },
-        include: {
-          items: true,
-          user: {
-            select: { firstName: true, lastName: true },
+    const { updatedOrder, deferredLogs } = await prisma.$transaction(
+      async (tx) => {
+        const transitioned = await tx.order.updateMany({
+          where: { id: orderId, status: "PENDING" },
+          data: { status: "PAID" },
+        });
+
+        const order = await tx.order.findUnique({
+          where: { id: orderId },
+          include: {
+            items: true,
+            user: {
+              select: { firstName: true, lastName: true },
+            },
           },
-        },
-      });
+        });
 
-      if (!order) {
-        throw new Error("ORDER_NOT_FOUND");
-      }
+        if (!order) {
+          throw new OrderServiceError("ORDER_NOT_FOUND", 404);
+        }
 
-      if (order.status === "PAID") {
-        return order;
-      }
+        if (transitioned.count === 0) {
+          if (order.status === "PAID") {
+            return { updatedOrder: order, deferredLogs: [] as (() => void)[] };
+          }
+          throw new OrderServiceError("ORDER_CANNOT_BE_PAID", 409);
+        }
 
-      if (order.status !== "PENDING") {
-        throw new Error("ORDER_CANNOT_BE_PAID");
-      }
+        const logsToRun = await this.applyDynamicPricingAndLogs(tx, order);
 
-      await this.applyDynamicPricingAndLogs(tx, order);
+        return { updatedOrder: order, deferredLogs: logsToRun };
+      },
+    );
 
-      return await tx.order.update({
-        where: { id: orderId },
-        data: { status: "PAID" },
-      });
-    });
+    for (const runLog of deferredLogs) {
+      runLog();
+    }
+
+    return updatedOrder;
   }
 
   async markOrderAsCancelled(orderId: string, userId: string) {
     return await prisma.$transaction(async (tx) => {
+      const transitioned = await tx.order.updateMany({
+        where: { id: orderId, userId, status: "PENDING" },
+        data: { status: "CANCELLED" },
+      });
+
       const order = await tx.order.findFirst({
-        where: { id: orderId, userId: userId },
+        where: { id: orderId, userId },
         include: { items: true },
       });
 
       if (!order) {
-        throw new Error("ORDER_NOT_FOUND");
+        throw new OrderServiceError("ORDER_NOT_FOUND", 404);
       }
 
-      if (order.status === "CANCELLED") {
-        return order;
-      }
-
-      if (order.status !== "PENDING") {
-        throw new Error("ORDER_CANNOT_BE_CANCELLED");
+      if (transitioned.count === 0) {
+        if (order.status === "CANCELLED") {
+          return order;
+        }
+        throw new OrderServiceError("ORDER_CANNOT_BE_CANCELLED", 409);
       }
 
       await this.restoreStock(tx, order.items);
 
-      return await tx.order.update({
-        where: { id: orderId },
-        data: { status: "CANCELLED" },
-      });
+      return order;
     });
   }
 
   async markOrderAsPaymentFailed(orderId: string) {
     return await prisma.$transaction(async (tx) => {
+      const transitioned = await tx.order.updateMany({
+        where: { id: orderId, status: "PENDING" },
+        data: { status: "PAYMENT_FAILED" },
+      });
+
       const order = await tx.order.findUnique({
         where: { id: orderId },
         include: { items: true },
       });
 
       if (!order) {
-        throw new Error("ORDER_NOT_FOUND");
+        throw new OrderServiceError("ORDER_NOT_FOUND", 404);
       }
 
-      if (order.status === "PAYMENT_FAILED") {
-        return order;
-      }
-
-      if (order.status !== "PENDING") {
-        throw new Error("ORDER_CANNOT_BE_FAILED");
+      if (transitioned.count === 0) {
+        if (order.status === "PAYMENT_FAILED") {
+          return order;
+        }
+        throw new OrderServiceError("ORDER_CANNOT_BE_FAILED", 409);
       }
 
       await this.restoreStock(tx, order.items);
 
-      return await tx.order.update({
-        where: { id: orderId },
-        data: { status: "PAYMENT_FAILED" },
-      });
+      return order;
     });
   }
 
   async refundOrder(orderId: string, restoreStock: boolean = true) {
     return await prisma.$transaction(async (tx) => {
+      const transitioned = await tx.order.updateMany({
+        where: { id: orderId, status: "PAID" },
+        data: { status: "REFUNDED" },
+      });
+
       const order = await tx.order.findUnique({
         where: { id: orderId },
         include: { items: true },
       });
 
       if (!order) {
-        throw new Error("ORDER_NOT_FOUND");
+        throw new OrderServiceError("ORDER_NOT_FOUND", 404);
       }
 
-      if (order.status === "REFUNDED") {
-        return order;
-      }
-
-      if (order.status !== "PAID") {
-        throw new Error("ORDER_CANNOT_BE_REFUNDED");
+      if (transitioned.count === 0) {
+        if (order.status === "REFUNDED") {
+          return order;
+        }
+        throw new OrderServiceError("ORDER_CANNOT_BE_REFUNDED", 409);
       }
 
       // On conditionne la restitution du stock a l'existence de ce stock sinon ca n'a pas de sens
@@ -447,10 +500,7 @@ export class OrderService {
         await this.restoreStock(tx, order.items);
       }
 
-      return await tx.order.update({
-        where: { id: orderId },
-        data: { status: "REFUNDED" },
-      });
+      return order;
     });
   }
 }
