@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { revokeUser, unrevokeUser } from "../security/blacklist.service.js";
 
 export function generateProductSlug(name: string): string {
   const base = name
@@ -247,6 +248,7 @@ export async function syncDiscountStatus() {
     }),
   ]);
 }
+
 export async function toggleUserBan(userId: string) {
   try {
     const existingUser = await prisma.user.findUnique({
@@ -258,14 +260,24 @@ export async function toggleUserBan(userId: string) {
       return null;
     }
 
-    return await prisma.user.update({
+    const nextBanStatus = !existingUser.isBanned;
+
+    const updatedUser = await prisma.user.update({
       where: { id: userId },
-      data: { isBanned: !existingUser.isBanned },
+      data: { isBanned: nextBanStatus },
       select: {
         id: true,
         isBanned: true,
       },
     });
+
+    if (nextBanStatus) {
+      await revokeUser(userId);
+    } else {
+      await unrevokeUser(userId);
+    }
+
+    return updatedUser;
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
