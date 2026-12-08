@@ -5,27 +5,10 @@ import {
   type ToxicityPreset,
 } from "../../api/toxicityApi";
 import { PageHeader } from "../../components/ui/PageHeader";
-import { PATHS, adminLogPath } from "../../routes/paths";
+import { PATHS } from "../../routes/paths";
 import { getErrorMessage } from "../../utils/errors";
 import { PromoCodeModal } from "./PromoCodeModal";
 import "../../styles/pages/admin-dashboard.css";
-
-// Données de démonstration en attendant les routes d'aperçu du backend.
-const LATEST_USER_IDS = [1, 93];
-
-const LATEST_PRODUCTS = [
-  { id: 1, name: "Produit #1" },
-  { id: 2, name: "Produit #2" },
-];
-
-const LATEST_LOGS = [
-  {
-    id: 4,
-    topic: "Thème du log",
-  },
-];
-
-const LATEST_ORDER_IDS = [93, 94];
 
 export function AdminDashboardPage() {
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
