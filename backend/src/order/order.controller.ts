@@ -74,7 +74,11 @@ export class OrderController {
 
       const { orderId } = orderParamsSchema.parse(req.params);
 
-      const order = await orderService.getOrderDetails(userId, orderId);
+      const order = await orderService.getOrderDetails(
+        userId,
+        orderId,
+        req.user?.role,
+      );
 
       return res.status(200).json({ order });
     } catch (error) {

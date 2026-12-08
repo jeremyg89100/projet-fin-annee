@@ -1,7 +1,12 @@
 import crypto from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-import type { CreateOrderInput } from "../schemas/order.schema.js";
+import type {
+  CreateOrderInput,
+  DynamicPricingOrder,
+  RestoreStockItem,
+} from "../schemas/order.schema.js";
 import {
   logProductPurchase,
   logPriceIncrease,
@@ -9,17 +14,6 @@ import {
 import { computeNextPrice } from "../products/products.service.js";
 
 const ORDERS_PAGE_SIZE = 10;
-
-// On étend a Error pour le lire dans le middleware prévu
-export class OrderServiceError extends Error {
-  status: number;
-
-  constructor(message: string, status: number) {
-    super(message);
-    this.name = "OrderServiceError";
-    this.status = status;
-  }
-}
 
 // Fonction interne pour arrondir
 function roundCurrency(amount: number): number {
@@ -30,7 +24,7 @@ function roundCurrency(amount: number): number {
 export class OrderService {
   private async restoreStock(
     tx: Prisma.TransactionClient,
-    items: { productId: string | null; quantity: number }[],
+    items: RestoreStockItem[],
   ) {
     for (const item of items) {
       if (!item.productId) continue;
@@ -58,14 +52,7 @@ export class OrderService {
   // On réutilise la fonction qui était dans le stripe service mais au bon endroit cette fois
   private async applyDynamicPricingAndLogs(
     tx: Prisma.TransactionClient,
-    order: {
-      items: {
-        productId: string | null;
-        productName: string;
-        quantity: number;
-      }[];
-      user: { firstName: string; lastName: string };
-    },
+    order: DynamicPricingOrder,
   ): Promise<(() => void)[]> {
     const deferredLogs: (() => void)[] = [];
 
@@ -139,7 +126,11 @@ export class OrderService {
       });
 
       if (!customer || customer.isBanned || customer.deletedAt !== null) {
-        throw new OrderServiceError("USER_NOT_ELIGIBLE", 403);
+        throw new AppError(
+          403,
+          "Votre compte n'est pas autorisé à passer commande.",
+          "USER_NOT_ELIGIBLE",
+        );
       }
 
       const customerFullName =
@@ -163,7 +154,11 @@ export class OrderService {
       });
 
       if (catalogProducts.length !== requestedProductIds.length) {
-        throw new OrderServiceError("PRODUCT_NOT_FOUND", 404);
+        throw new AppError(
+          404,
+          "Un ou plusieurs produits sont introuvables.",
+          "PRODUCT_NOT_FOUND",
+        );
       }
 
       const catalogProductsById = new Map(
@@ -179,14 +174,15 @@ export class OrderService {
         const catalogProduct = catalogProductsById.get(requestedItem.productId);
 
         if (!catalogProduct) {
-          throw new OrderServiceError("PRODUCT_NOT_FOUND", 404);
+          throw new AppError(404, "Produit introuvable.", "PRODUCT_NOT_FOUND");
         }
 
         // On vérifie que la quantité demandée soit disponible
         if (catalogProduct.stockQuantity < requestedItem.quantity) {
-          throw new OrderServiceError(
-            `INSUFFICIENT_STOCK_${catalogProduct.name.toUpperCase().replace(/\s+/g, "_")}`,
+          throw new AppError(
             409,
+            `Stock insuffisant pour ${catalogProduct.name}.`,
+            "INSUFFICIENT_STOCK",
           );
         }
 
@@ -227,7 +223,11 @@ export class OrderService {
             currentDate <= discountRecord.expiresAt);
 
         if (!isDiscountValid) {
-          throw new OrderServiceError("INVALID_OR_EXPIRED_DISCOUNT", 400);
+          throw new AppError(
+            400,
+            "Code promo invalide ou expiré.",
+            "INVALID_OR_EXPIRED_DISCOUNT",
+          );
         }
 
         appliedDiscountId = discountRecord.id;
@@ -278,9 +278,10 @@ export class OrderService {
           const catalogProduct = catalogProductsById.get(
             requestedItem.productId,
           )!;
-          throw new OrderServiceError(
-            `INSUFFICIENT_STOCK_${catalogProduct.name.toUpperCase().replace(/\s+/g, "_")}`,
+          throw new AppError(
             409,
+            `Stock insuffisant pour ${catalogProduct.name}.`,
+            "INSUFFICIENT_STOCK",
           );
         }
       }
@@ -359,14 +360,21 @@ export class OrderService {
     });
   }
 
-  async getOrderDetails(userId: string, orderId: string) {
+  async getOrderDetails(userId: string, orderId: string, userRole?: string) {
+    // condition d'affichage en gros tu peux voir la commande que si c'est la tienne
+    let where: Prisma.OrderWhereInput = { id: orderId, userId };
+
+    if (userRole === "ADMIN") {
+      where = { id: orderId };
+    }
+
     const order = await prisma.order.findFirst({
-      where: { id: orderId, userId },
+      where,
       include: { items: true },
     });
 
     if (!order) {
-      throw new OrderServiceError("ORDER_NOT_FOUND", 404);
+      throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
     }
 
     return order;
@@ -391,14 +399,18 @@ export class OrderService {
         });
 
         if (!order) {
-          throw new OrderServiceError("ORDER_NOT_FOUND", 404);
+          throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
         }
 
         if (transitioned.count === 0) {
           if (order.status === "PAID") {
             return { updatedOrder: order, deferredLogs: [] as (() => void)[] };
           }
-          throw new OrderServiceError("ORDER_CANNOT_BE_PAID", 409);
+          throw new AppError(
+            409,
+            "Cette commande ne peut pas être marquée comme payée.",
+            "ORDER_CANNOT_BE_PAID",
+          );
         }
 
         const logsToRun = await this.applyDynamicPricingAndLogs(tx, order);
@@ -427,14 +439,18 @@ export class OrderService {
       });
 
       if (!order) {
-        throw new OrderServiceError("ORDER_NOT_FOUND", 404);
+        throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
       }
 
       if (transitioned.count === 0) {
         if (order.status === "CANCELLED") {
           return order;
         }
-        throw new OrderServiceError("ORDER_CANNOT_BE_CANCELLED", 409);
+        throw new AppError(
+          409,
+          "Cette commande ne peut plus être annulée.",
+          "ORDER_CANNOT_BE_CANCELLED",
+        );
       }
 
       await this.restoreStock(tx, order.items);
@@ -456,14 +472,18 @@ export class OrderService {
       });
 
       if (!order) {
-        throw new OrderServiceError("ORDER_NOT_FOUND", 404);
+        throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
       }
 
       if (transitioned.count === 0) {
         if (order.status === "PAYMENT_FAILED") {
           return order;
         }
-        throw new OrderServiceError("ORDER_CANNOT_BE_FAILED", 409);
+        throw new AppError(
+          409,
+          "Impossible de marquer cette commande en échec de paiement.",
+          "ORDER_CANNOT_BE_FAILED",
+        );
       }
 
       await this.restoreStock(tx, order.items);
@@ -485,14 +505,18 @@ export class OrderService {
       });
 
       if (!order) {
-        throw new OrderServiceError("ORDER_NOT_FOUND", 404);
+        throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
       }
 
       if (transitioned.count === 0) {
         if (order.status === "REFUNDED") {
           return order;
         }
-        throw new OrderServiceError("ORDER_CANNOT_BE_REFUNDED", 409);
+        throw new AppError(
+          409,
+          "Cette commande ne peut pas être remboursée.",
+          "ORDER_CANNOT_BE_REFUNDED",
+        );
       }
 
       // On conditionne la restitution du stock a l'existence de ce stock sinon ca n'a pas de sens

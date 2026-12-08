@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { env } from "../config/env.js";
 import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-import { OrderService, OrderServiceError } from "../order/order.service.js";
+import { OrderService } from "../order/order.service.js";
 import type {
   CreateCheckoutSessionParams,
   VerifyCheckoutSessionParams,
@@ -54,10 +54,6 @@ function resolveFrontendUrl(requestOrigin?: string): string {
 function getErrorStatusCode(error: unknown): number | null {
   if (error instanceof AppError) {
     return error.statusCode;
-  }
-
-  if (error instanceof OrderServiceError) {
-    return error.status;
   }
 
   return null;
