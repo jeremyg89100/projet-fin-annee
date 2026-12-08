@@ -162,3 +162,19 @@ export async function ajoutCodePromo(req: AuthenticatedRequest, res: Response) {
         return res.status(500).json({ error: "Erreur interne" });
     }
 }
+
+export async function toggleBan(req: Request<{ userId: string }>, res: Response) {
+  try {
+    const { userId } = req.params;
+    const updatedUser = await adminService.toggleUserBan(userId);
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
+
+    return res.json(updatedUser);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Erreur interne" });
+  }
+}

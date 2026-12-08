@@ -9,12 +9,13 @@ export async function getUsers(page: number, limit: number) {
         prisma.user.findMany({
             skip: (page - 1) * limit,
             take: limit,
-            orderBy: {id: "asc"},
+            orderBy: { id: "asc" },
             select: {
                 id: true,
                 firstName: true,
                 lastName: true,
                 role: true,
+                isBanned: true,
             },
         }),
         prisma.user.count(),
@@ -26,11 +27,12 @@ export async function getUsers(page: number, limit: number) {
             nom: db.lastName,
             prenom: db.firstName,
             role: db.role,
+            isBanned: db.isBanned,
         })),
         page,
         limit,
         total,
-        totalPage: Math.ceil(total/limit),
+        totalPage: Math.ceil(total / limit),
     };
 }
 
@@ -227,4 +229,30 @@ export async function syncDiscountStatus() {
         data: { isActive: false },
         }),
     ]);
+}
+export async function toggleUserBan(userId: string) {
+  try {
+    const existingUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, isBanned: true },
+    });
+
+    if (!existingUser) {
+      return null;
+    }
+
+    return await prisma.user.update({
+      where: { id: userId },
+      data: { isBanned: !existingUser.isBanned },
+      select: {
+        id: true,
+        isBanned: true,
+      },
+    });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
+      return null;
+    }
+    throw err;
+  }
 }

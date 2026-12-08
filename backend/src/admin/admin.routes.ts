@@ -5,7 +5,7 @@ import * as adminController from "./admin.controller.js";
 
 const router = Router();
 
-router.use(authMiddleware, requireAdmin)
+router.use(authMiddleware, requireAdmin);
 
 router.get('/users', adminController.listUsers);
 

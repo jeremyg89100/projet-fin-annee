@@ -14,7 +14,7 @@ export interface ToxicityState {
 }
 
 function getStatusFromLevel(level: number): ToxicityStatus {
-  if (level > TOXICITY_THRESHOLD) return "CRITICAL";
+  if (level >= TOXICITY_THRESHOLD) return "CRITICAL";
   if (level > 50) return "WARNING";
   return "NORMAL";
 }
@@ -50,7 +50,7 @@ export function updateToxicityState(): {
 } {
   const wasAlert = currentState.isAlert;
   const nextLevel = computeNextToxicityLevel(currentState.level);
-  const isAlert = nextLevel > TOXICITY_THRESHOLD;
+  const isAlert = nextLevel >= TOXICITY_THRESHOLD;
 
   currentState = {
     level: nextLevel,
@@ -67,11 +67,14 @@ export function updateToxicityState(): {
   };
 }
 
+let toxicityNamespaceRef: ReturnType<Server["of"]> | null = null;
+
 export function startToxicityMonitor(
   io: Server,
   intervalMs = TOXICITY_INTERVAL_MS,
 ): NodeJS.Timeout {
   const toxicityNamespace = io.of("/toxicity");
+  toxicityNamespaceRef = toxicityNamespace;
 
   toxicityNamespace.on("connection", (socket) => {
     socket.emit("toxicity:update", getToxicityState());
@@ -96,4 +99,21 @@ export function startToxicityMonitor(
 
   timer.unref();
   return timer;
+}
+
+export function setToxicityLevel(newLevel: number): ToxicityState {
+  const clampedLevel = Math.max(0, Math.min(100, newLevel));
+  const isAlert = clampedLevel >= TOXICITY_THRESHOLD;
+
+  currentState = {
+    level: clampedLevel,
+    threshold: TOXICITY_THRESHOLD,
+    isAlert,
+    status: getStatusFromLevel(clampedLevel),
+    updatedAt: new Date().toISOString(),
+  };
+
+  toxicityNamespaceRef?.emit("toxicity:update", currentState);
+
+  return currentState;
 }
