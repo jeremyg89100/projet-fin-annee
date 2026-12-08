@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { addCartItem } from '../../api/cartApi';
+import { addCartItem, getCartQuantity } from '../../api/cartApi';
 import { getProduct } from '../../api/productApi';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { PriceTrendArrow } from '../../components/ui/PriceTrendArrow';
@@ -8,12 +8,12 @@ import { QuantityPicker } from '../../components/ui/QuantityPicker';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { getErrorMessage } from '../../utils/errors';
 import { formatPrice } from '../../utils/format';
-import type { CartItem } from '../../types/cart';
 import '../../styles/pages/product-detail.css';
 
 export function ProductDetailPage() {
   const { productId = '' } = useParams();
   const { data: product, error: loadError, isLoading } = useAsyncData(() => getProduct(productId), [productId]);
+  const { data: inCart, setData: setInCart } = useAsyncData(() => getCartQuantity(productId), [productId]);
 
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
@@ -23,31 +23,35 @@ export function ProductDetailPage() {
   if (isLoading) return <main className="contenu-page">Chargement du produit...</main>;
   if (!product) return <main className="contenu-page">{loadError ?? 'Produit introuvable.'}</main>;
 
+  const alreadyInCart = inCart ?? 0;
+  /** Ce qu'on peut encore ajouter : le stock moins ce qui est déjà dans le panier. */
+  const remaining = Math.max(0, product.stockQuantity - alreadyInCart);
   const isOutOfStock = product.stockQuantity === 0;
+  const canAdd = remaining > 0;
+  const selectedQuantity = Math.min(quantity, Math.max(1, remaining));
 
   const handleAddToCart = async () => {
     setMessage(null);
     setError(null);
 
-    if (quantity > product.stockQuantity) {
+    if (selectedQuantity > remaining) {
       setError('La quantité demandée dépasse le stock disponible.');
       return;
     }
 
     setIsAdding(true);
-
     try {
-      const cartItem: CartItem = {
-        productId: productId,
+      await addCartItem({
+        productId: product.id,
         name: product.name,
-        imageUrl: product.imageUrl ?? null,
+        imageUrl: product.imageUrl,
         price: product.currentPrice,
-        quantity,
+        quantity: selectedQuantity,
         isActive: true,
-      };
-
-      await addCartItem(cartItem);
-
+        stock: product.stockQuantity,
+      });
+      setInCart(() => alreadyInCart + selectedQuantity);
+      setQuantity(1);
       setMessage('Produit ajouté au panier !');
     } catch (addError) {
       setError(getErrorMessage(addError, "Impossible d'ajouter ce produit au panier."));
@@ -55,6 +59,14 @@ export function ProductDetailPage() {
       setIsAdding(false);
     }
   };
+
+  const buttonLabel = isAdding
+    ? 'Ajout en cours...'
+    : isOutOfStock
+      ? 'Rupture de stock'
+      : !canAdd
+        ? 'Stock maximum dans ton panier'
+        : 'Ajouter au panier';
 
   return (
     <main className="contenu-page">
@@ -92,8 +104,23 @@ export function ProductDetailPage() {
 
           <div className="produit-detail__ligne">
             <span className="produit-detail__label">Quantité</span>
-            <QuantityPicker value={quantity} onChange={setQuantity} />
+            <QuantityPicker
+              value={selectedQuantity}
+              onChange={setQuantity}
+              max={remaining}
+              disabled={!canAdd || isAdding}
+            />
           </div>
+
+          {alreadyInCart > 0 && (
+            <p className="produit-detail__limite">
+              Déjà {alreadyInCart} dans ton panier
+              {canAdd ? ` : tu peux en ajouter ${remaining} au maximum.` : ' : tout le stock disponible y est.'}
+            </p>
+          )}
+          {alreadyInCart === 0 && canAdd && selectedQuantity >= remaining && (
+            <p className="produit-detail__limite">Tu as atteint le stock disponible ({product.stockQuantity}).</p>
+          )}
 
           {error && <p role="alert">{error}</p>}
           {message && <p role="status">{message}</p>}
@@ -101,10 +128,10 @@ export function ProductDetailPage() {
           <button
             type="button"
             className="bouton bouton--plein bouton--large"
-            onClick={handleAddToCart}
-            disabled={isAdding || isOutOfStock}
+            onClick={() => void handleAddToCart()}
+            disabled={isAdding || !canAdd}
           >
-            {isAdding ? 'Ajout en cours...' : isOutOfStock ? 'Rupture de stock' : 'Ajouter au panier'}
+            {buttonLabel}
           </button>
         </section>
       </div>

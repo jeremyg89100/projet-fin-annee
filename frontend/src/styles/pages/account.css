@@ -226,3 +226,12 @@
   .compte__commandes .compte__texte { flex: 1 1 320px; }
   .compte__commandes .compte__actions { flex: 0 0 auto; }
 }
+
+/* Petits téléphones : l'interrupteur A2F passe sous son libellé au lieu d'être coupé */
+@media (max-width: 599px) {
+  .compte__a2f-ligne {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .compte__a2f-label { flex: 1 1 160px; }
+}

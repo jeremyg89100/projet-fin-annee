@@ -103,3 +103,119 @@
     gap: 0.5rem;
   }
 }
+
+/* ---------- Page Réclamations (classes admin-demandes__ utilisées par AdminRequestsPage) ---------- */
+.admin-demandes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.admin-demandes__etat {
+  margin: 12px 0;
+  text-align: center;
+  color: var(--texte-doux);
+}
+.admin-demandes__etat--erreur { color: #e07a5f; }
+
+.admin-demandes__compte {
+  margin: 0;
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+
+.admin-demandes__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-demandes__carte {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px clamp(14px, 4vw, 22px);
+}
+
+.admin-demandes__entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.admin-demandes__auteur {
+  min-width: 0;
+}
+
+.admin-demandes__nom {
+  margin: 0;
+  font-size: clamp(15px, 4vw, 18px);
+  font-weight: 700;
+  color: var(--creme);
+}
+
+.admin-demandes__email {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--cuivre-clair);
+}
+
+.admin-demandes__supprimer {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #e07a5f;
+  border-radius: var(--rayon);
+  background: transparent;
+  color: #e07a5f;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.admin-demandes__supprimer:hover,
+.admin-demandes__supprimer:focus-visible {
+  background: #e07a5f;
+  color: var(--fond);
+}
+
+.admin-demandes__sujet {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--gris-ligne);
+  font-weight: 700;
+  color: var(--cuivre);
+}
+
+.admin-demandes__message {
+  margin: 0;
+  color: var(--creme);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.admin-demandes__date {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+@media (max-width: 420px) {
+  .admin-demandes__supprimer span { display: none; }
+}
+
+@media (max-width: 599px) {
+  .admin-demandes__email { white-space: normal; overflow-wrap: anywhere; }
+  .admin-demandes__entete { flex-wrap: wrap; }
+}

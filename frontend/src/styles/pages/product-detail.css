@@ -61,3 +61,8 @@
   .produit-detail__description,
   .produit-detail__proprietes { font-size: 16px; }
 }
+
+/* Téléphones : prix et stock passent sur deux lignes si besoin */
+@media (max-width: 599px) {
+  .produit-detail__ligne { flex-wrap: wrap; }
+}

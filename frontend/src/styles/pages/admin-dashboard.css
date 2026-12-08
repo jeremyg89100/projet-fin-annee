@@ -364,6 +364,14 @@
   text-align: center;
 }
 
+/* Texte lisible sur les cartes claires (Réclamations, Codes promo) */
+.admin__bloc--requêtes p,
+.admin__bloc--clair .admin__texte {
+  margin: 0;
+  color: var(--brun);
+  text-align: center;
+}
+
 /* =========================================
    RESPONSIVE - TABLETTE
 ========================================= */
@@ -508,4 +516,17 @@
   text-align: center;
   font-weight: 700;
   color: var(--cuivre-clair);
+}
+
+/* Téléphones : les étiquettes passent à la ligne au lieu de sortir de la carte */
+@media (max-width: 599px) {
+  .admin__liste {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .admin__liste li { flex: 1 1 110px; }
+  .admin__etiquette {
+    white-space: normal;
+    text-align: center;
+  }
 }

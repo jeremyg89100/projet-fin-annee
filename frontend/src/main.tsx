@@ -6,6 +6,7 @@ import './styles/global.css';
 // home.css contient aussi les styles des cartes produits utilisés hors de l'accueil.
 import './styles/pages/home.css';
 import './styles/auth.css';
+import './styles/responsive.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

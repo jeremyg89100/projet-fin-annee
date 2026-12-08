@@ -11,6 +11,8 @@ router.get('/users', adminController.listUsers);
 
 router.get('/products', adminController.listProducts);
 
+router.post('/products', adminController.addProducts);
+
 router.get('/orders', adminController.listOrders);
 
 router.patch('/userRole/:userId', adminController.changeRole);
