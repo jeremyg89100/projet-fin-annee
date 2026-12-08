@@ -126,4 +126,5 @@ export async function toggleBan(req: Request<{ userId: string }>, res: Response)
     console.error(err);
     return res.status(500).json({ error: "Erreur interne" });
   }
+  
 }
