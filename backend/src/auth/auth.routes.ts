@@ -4,6 +4,7 @@ import { authMiddleware } from "../middlewares/auth.middleware.js";
 import {
   loginLimiter,
   resendCodeLimiter,
+  verifyCodeLimiter,
 } from "../middlewares/rate-limite.middleware.js";
 
 const router = Router();
@@ -23,7 +24,11 @@ router.post(
 );
 
 router.post("/login", loginLimiter, AuthController.loginHandler);
-router.post("/verify-2fa-code", AuthController.verifyCodeHandler);
+router.post(
+  "/verify-2fa-code",
+  verifyCodeLimiter,
+  AuthController.verifyCodeHandler,
+);
 router.post(
   "/resend-2fa-code",
   resendCodeLimiter,

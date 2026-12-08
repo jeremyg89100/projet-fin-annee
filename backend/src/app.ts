@@ -19,6 +19,7 @@ import {
 } from "./middlewares/devLog.middleware.js";
 import userRequestRouter from "./user-request/user-request.routes.js";
 import { getHomeProducts } from "./products/products.controller.js";
+import { apiLimiter } from "./middlewares/rate-limite.middleware.js";
 
 export const app = express();
 
@@ -50,6 +51,9 @@ app.use(devLogMiddleware);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+// on met en place un rate limite de base sur toute l'api
+app.use("/api/v1", apiLimiter);
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/admin", adminRouter);
