@@ -1,18 +1,8 @@
-<<<<<<< HEAD
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { PATHS } from '../../routes/paths';
+import { PATHS, adminLogPath } from '../../routes/paths';
 import { PromoCodeModal } from './PromoCodeModal';
-=======
-
-import { Link } from 'react-router-dom';
-import { PageHeader } from '../../components/ui/PageHeader';
-import {
-  PATHS,
-  adminLogPath,
-} from '../../routes/paths';
->>>>>>> dbc40ebd49063c9a528f6258a56e84ec6ad38477
 import '../../styles/pages/admin-dashboard.css';
 
 // Données de démonstration en attendant les routes admin du backend.
@@ -31,7 +21,6 @@ const LATEST_LOGS = [
 ];
 
 const LATEST_ORDER_IDS = [93, 94];
-
 
 export function AdminDashboardPage() {
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
@@ -108,23 +97,17 @@ export function AdminDashboardPage() {
           </Link>
         </section>
 
-        <section
-          className="panneau admin__bloc admin__bloc--requêtes"
-          aria-labelledby="admin-requests-title"
-        >
+        <section className="panneau admin__bloc admin__bloc--requêtes" aria-labelledby="admin-requests-title">
           <h2 id="admin-requests-title" className="admin__titre">
             Réclamations
           </h2>
 
-          <p>
-            Consulte les demandes et les messages envoyés par les utilisateurs.
-          </p>
+          <p>Consulte les demandes et les messages envoyés par les utilisateurs.</p>
 
           <Link to={PATHS.adminRequests} className="admin__lien">
             Voir toutes les réclamations
           </Link>
         </section>
-<<<<<<< HEAD
 
         <section className="panneau panneau--clair admin__bloc admin__bloc--clair" aria-labelledby="admin-promo-title">
           <h2 id="admin-promo-title" className="admin__titre">
@@ -148,31 +131,17 @@ export function AdminDashboardPage() {
           </button>
         </section>
 
-        <section className="panneau admin__bloc" aria-labelledby="admin-logger-title">
-          <h2 id="admin-logger-title" className="admin__titre">
-            Logger
-=======
-        {/* Derniers logs */}
-        <section
-          className="panneau admin__bloc admin__bloc--logs"
-          aria-labelledby="admin-logs-title"
-        >
+        <section className="panneau admin__bloc admin__bloc--logs" aria-labelledby="admin-logs-title">
           <h2 id="admin-logs-title" className="admin__titre">
             Derniers logs
->>>>>>> dbc40ebd49063c9a528f6258a56e84ec6ad38477
           </h2>
 
           <ul className="admin__liste admin__liste--verticale">
             {LATEST_LOGS.map((log) => (
               <li key={log.id}>
-                <Link
-                  to={adminLogPath(log.id)}
-                  className="admin__log"
-                >
+                <Link to={adminLogPath(log.id)} className="admin__log">
                   <span>Log #{log.id}</span>
-                  <span className="admin__log-thème">
-                    {log.topic}
-                  </span>
+                  <span className="admin__log-thème">{log.topic}</span>
                 </Link>
               </li>
             ))}
