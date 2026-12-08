@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { addCartItem } from '../../services/cartService';
+import { addCartItem } from '../../api/cartApi';
 import { getProduct } from '../../api/productApi';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { PriceTrendArrow } from '../../components/ui/PriceTrendArrow';
 import { QuantityPicker } from '../../components/ui/QuantityPicker';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { getErrorMessage } from '../../utils/errors';
@@ -31,16 +32,10 @@ export function ProductDetailPage() {
       setError('La quantité demandée dépasse le stock disponible.');
       return;
     }
+
     setIsAdding(true);
     try {
-          await addCartItem({
-      productId,
-      name: product.name,
-      imageUrl: product.imageUrl,
-      price: product.currentPrice,
-      quantity,
-      isActive: true,
-    });
+      await addCartItem(productId, quantity);
       setMessage('Produit ajouté au panier !');
     } catch (addError) {
       setError(getErrorMessage(addError, "Impossible d'ajouter ce produit au panier."));
@@ -70,7 +65,10 @@ export function ProductDetailPage() {
           <hr className="separateur" />
 
           <div className="produit-detail__ligne">
-            <span className="produit-detail__prix">{formatPrice(product.currentPrice)}</span>
+            <span className="produit-detail__prix prix-tendance">
+              {formatPrice(product.currentPrice)}
+              <PriceTrendArrow trend={product.trend} />
+            </span>
             <span className="produit-detail__stock">Stock : {product.stockQuantity}</span>
           </div>
 
