@@ -37,5 +37,61 @@
     "method": "GET",
     "path": "/api/v1/user-requests",
     "message": "Not Found"
+  },
+  {
+    "date": "2026-12-08T09:39:51.405Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T09:39:51.426Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-08T09:39:51.437Z",
+    "statusCode": 403,
+    "method": "POST",
+    "path": "/api/v1/orders/6f0a1b2c-3d4e-4f5a-8b6c-7d8e9f0a1b2c/refund",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-08T09:39:51.795Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-08T09:39:51.804Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T09:39:51.890Z",
+    "statusCode": 409,
+    "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T09:39:51.922Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-08T09:39:52.011Z",
+    "statusCode": 403,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Forbidden"
   }
 ]

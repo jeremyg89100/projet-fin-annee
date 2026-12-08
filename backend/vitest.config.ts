@@ -9,6 +9,11 @@ export default defineConfig({
         find: /^(\.\.?\/)+generated\/prisma\/client\.js$/,
         replacement: fileURLToPath(new URL('./src/test/mocks/prismaClient.ts', import.meta.url)),
       },
+      {
+        // Idem pour les enums : "…/generated/prisma/enums.js" est redirigé vers de faux enums
+        find: /^(\.\.?\/)+generated\/prisma\/enums\.js$/,
+        replacement: fileURLToPath(new URL('./src/test/mocks/prismaEnums.ts', import.meta.url)),
+      },
     ],
   },
   test: {
