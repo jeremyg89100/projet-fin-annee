@@ -103,7 +103,7 @@ export function HomePage() {
           <span className="rivets" aria-hidden="true" />
           <div className="grille-produits">
             {NEW_PRODUCT_PLACEHOLDERS.map((id) => (
-              <ProductCard key={id} id={id} name="Nom" price="$$$" likes="9.3K" />
+              <ProductCard key={id} id={id} name="Nom" price="$$$" />
             ))}
           </div>
         </div>

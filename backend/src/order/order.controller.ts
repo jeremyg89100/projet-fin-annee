@@ -5,7 +5,10 @@ import {
   orderParamsSchema,
   refundOrderSchema,
 } from "../schemas/order.schema.js";
-import { createCheckoutSessionForOrder } from "../stripe/stripe.service.js";
+import {
+  createCheckoutSessionForOrder,
+  StripeServiceError,
+} from "../stripe/stripe.service.js";
 
 const orderService = new OrderService();
 
@@ -23,14 +26,22 @@ export class OrderController {
       const order = await orderService.createOrder(userId, parsedData);
 
       try {
-        const session = await createCheckoutSessionForOrder(
-          order.id,
-          req.headers.origin,
-        );
+        const session = await createCheckoutSessionForOrder({
+          orderId: order.id,
+          requesterUserId: userId,
+          requestOrigin: req.headers.origin,
+        });
         return res.status(201).json({ order, checkoutUrl: session.url });
-      } catch (error) {
+      } catch (stripeError) {
         await orderService.markOrderAsCancelled(order.id, userId);
-        throw error;
+
+        if (stripeError instanceof StripeServiceError) {
+          return res
+            .status(stripeError.statusCode)
+            .json({ error: stripeError.message });
+        }
+
+        throw stripeError;
       }
     } catch (error) {
       next(error);

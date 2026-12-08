@@ -8,6 +8,7 @@ import { QuantityPicker } from '../../components/ui/QuantityPicker';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { getErrorMessage } from '../../utils/errors';
 import { formatPrice } from '../../utils/format';
+import type { CartItem } from '../../types/cart';
 import '../../styles/pages/product-detail.css';
 
 export function ProductDetailPage() {
@@ -34,8 +35,19 @@ export function ProductDetailPage() {
     }
 
     setIsAdding(true);
+
     try {
-      await addCartItem(productId, quantity);
+      const cartItem: CartItem = {
+        productId: productId,
+        name: product.name,
+        imageUrl: product.imageUrl ?? null,
+        price: product.currentPrice,
+        quantity,
+        isActive: true,
+      };
+
+      await addCartItem(cartItem);
+
       setMessage('Produit ajouté au panier !');
     } catch (addError) {
       setError(getErrorMessage(addError, "Impossible d'ajouter ce produit au panier."));

@@ -120,7 +120,7 @@ export async function ajoutCodePromo(req: AuthenticatedRequest, res: Response) {
     if (typeof code !== "string" || !/^[A-Z0-9_-]{3,30}$/.test(code.trim().toUpperCase())) {
         return res.status(400).json({ error: "code invalide (3 à 30 caractères : A-Z, 0-9, _ ou -)" });
     }
-    if (!["PERCENT", "FIXED"].includes(type)) {
+    if (!["PERCENTAGE", "FIXED_AMOUNT"].includes(type)) {
         return res.status(400).json({ error: "type doit être PERCENT ou FIXED" });
     }
     if (typeof amount !== "number" || amount <= 0) {

@@ -11,7 +11,7 @@ interface PromoCodeForm {
   type: PromoCodeType;
   amount: string;
   startsAt: string;
-  endsAt: string;
+  expiresAt: string;
 }
 
 const TYPE_OPTIONS: { value: PromoCodeType; label: string; unit: string }[] = [
@@ -45,9 +45,9 @@ function validate(values: PromoCodeForm): FieldErrors<PromoCodeForm> {
           ? 'Un pourcentage ne peut pas dépasser 100.'
           : undefined,
     startsAt: values.startsAt ? undefined : 'Choisis une date de début.',
-    endsAt: !values.endsAt
+    expiresAt: !values.expiresAt
       ? 'Choisis une date de fin.'
-      : values.startsAt && values.endsAt < values.startsAt
+      : values.startsAt && values.expiresAt < values.startsAt
         ? 'La fin doit être après le début.'
         : undefined,
   };
@@ -70,7 +70,7 @@ interface PromoCodeModalProps {
 export function PromoCodeModal({ onClose, onCreated }: PromoCodeModalProps) {
   const titleId = useId();
   const { values, errors, serverError, isSubmitting, handleChange, setField, submit } = useForm<PromoCodeForm>(
-    { code: '', type: 'PERCENTAGE', amount: '', startsAt: todayKey(), endsAt: '' },
+    { code: '', type: 'PERCENTAGE', amount: '', startsAt: todayKey(), expiresAt: '' },
     validate,
   );
 
@@ -84,7 +84,7 @@ export function PromoCodeModal({ onClose, onCreated }: PromoCodeModalProps) {
         type: form.type,
         amount: Number(form.amount.replace(',', '.')),
         startsAt: toIsoDate(form.startsAt, false),
-        endsAt: toIsoDate(form.endsAt, true),
+        expiresAt: toIsoDate(form.expiresAt, true),
       });
       onCreated(form.code);
       onClose();
@@ -180,7 +180,7 @@ export function PromoCodeModal({ onClose, onCreated }: PromoCodeModalProps) {
               {...a11y('startsAt')}
               type="date"
               value={values.startsAt}
-              max={values.endsAt || undefined}
+              max={values.expiresAt || undefined}
               onChange={handleChange}
               onClick={openDatePicker}
             />
@@ -188,16 +188,16 @@ export function PromoCodeModal({ onClose, onCreated }: PromoCodeModalProps) {
           </div>
 
           <div className="confirm-modal__field">
-            <label htmlFor="promo-endsAt">Fin</label>
+            <label htmlFor="promo-expiresAt">Fin</label>
             <input
-              {...a11y('endsAt')}
+              {...a11y('expiresAt')}
               type="date"
-              value={values.endsAt}
+              value={values.expiresAt}
               min={values.startsAt || undefined}
               onChange={handleChange}
               onClick={openDatePicker}
             />
-            {fieldError('endsAt')}
+            {fieldError('expiresAt')}
           </div>
         </div>
 
