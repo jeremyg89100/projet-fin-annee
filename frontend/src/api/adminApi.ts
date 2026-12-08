@@ -1,5 +1,6 @@
 import { apiRequest } from './client';
 import type { LogEntry } from '../types/log';
+import type { NewPromoCode } from '../types/promoCode';
 
 type RawLog = Record<string, unknown>;
 
@@ -64,4 +65,16 @@ export async function getErrorLogs(): Promise<LogEntry[]> {
   const entries = extractList(response).map(toLogEntry);
   const time = (entry: LogEntry) => (entry.date ? new Date(entry.date).getTime() || 0 : 0);
   return entries.sort((a, b) => time(b) - time(a));
+}
+
+export async function createPromoCode(promoCode: NewPromoCode): Promise<void> {
+  await apiRequest('/admin/promo-code', {
+    method: 'POST',
+    body: promoCode,
+    errorMessages: {
+      401: 'Ta session a expiré, reconnecte-toi.',
+      403: 'Accès réservé aux administrateurs.',
+      409: 'Ce code promo existe déjà.',
+    },
+  });
 }

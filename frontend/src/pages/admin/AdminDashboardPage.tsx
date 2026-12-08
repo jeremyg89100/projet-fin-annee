@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { PATHS } from '../../routes/paths';
+import { PromoCodeModal } from './PromoCodeModal';
 import '../../styles/pages/admin-dashboard.css';
 
 // Données de démonstration en attendant les routes admin du backend.
@@ -12,6 +14,9 @@ const LATEST_PRODUCTS = [
 const LATEST_ORDER_IDS = [93, 94];
 
 export function AdminDashboardPage() {
+  const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
+  const [createdPromoCode, setCreatedPromoCode] = useState<string | null>(null);
+
   return (
     <main className="contenu-page">
       <PageHeader eyebrow="Le dernier refuge" title="Administrateur" withGear />
@@ -86,6 +91,28 @@ export function AdminDashboardPage() {
           </Link>
         </section>
 
+        <section className="panneau panneau--clair admin__bloc admin__bloc--clair" aria-labelledby="admin-promo-title">
+          <h2 id="admin-promo-title" className="admin__titre">
+            Codes promo
+          </h2>
+          <p className="admin__texte">Crée une réduction valable sur une période donnée.</p>
+          {createdPromoCode && (
+            <p className="admin__succes" role="status">
+              Le code {createdPromoCode} a été créé.
+            </p>
+          )}
+          <button
+            type="button"
+            className="admin__lien admin__lien--bouton"
+            onClick={() => {
+              setCreatedPromoCode(null);
+              setIsPromoModalOpen(true);
+            }}
+          >
+            + Créer un code promo
+          </button>
+        </section>
+
         <section className="panneau admin__bloc" aria-labelledby="admin-logger-title">
           <h2 id="admin-logger-title" className="admin__titre">
             Logger
@@ -96,6 +123,10 @@ export function AdminDashboardPage() {
           </Link>
         </section>
       </div>
+
+      {isPromoModalOpen && (
+        <PromoCodeModal onClose={() => setIsPromoModalOpen(false)} onCreated={setCreatedPromoCode} />
+      )}
     </main>
   );
 }

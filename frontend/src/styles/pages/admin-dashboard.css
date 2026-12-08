@@ -105,3 +105,15 @@
   text-align: center;
   color: var(--texte-doux);
 }
+.admin__lien--bouton {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.admin__succes {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--cuivre-clair);
+}

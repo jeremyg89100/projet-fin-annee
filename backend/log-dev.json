@@ -19,5 +19,12 @@
     "method": "POST",
     "path": "/api/v1/auth/register",
     "message": "Conflict"
+  },
+  {
+    "date": "2026-12-08T08:44:03.566Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/admin/promo-code",
+    "message": "Not Found"
   }
 ]
