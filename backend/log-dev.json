@@ -89,5 +89,19 @@
     "method": "GET",
     "path": "/api/v1/home/produits",
     "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:15:36.470Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:15:36.666Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
   }
 ]
