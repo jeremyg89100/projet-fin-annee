@@ -26,7 +26,6 @@ export const uploadProductImage = multer({
       cb(null, PRODUCT_IMAGES_DIR);
     },
     filename: (_req, file, cb) => {
-      // Nom aléatoire : on n'utilise jamais le nom fourni par le client
       cb(null, `${crypto.randomUUID()}${EXTENSIONS[file.mimetype]}`);
     },
   }),
