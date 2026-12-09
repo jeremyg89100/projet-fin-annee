@@ -28,6 +28,7 @@ const MENU_LINKS: MenuLink[] = [
   { to: PATHS.register, label: 'Créer un compte', loggedIn: false },
   { to: PATHS.account, label: 'Mon compte', loggedIn: true },
   { to: PATHS.admin, label: 'Administration', roles: ['ADMIN'] },
+  { to: PATHS.editor, label: 'Editeur', roles: ['EDITOR']},
 ];
 
 export function Header() {
