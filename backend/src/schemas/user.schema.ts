@@ -1,26 +1,13 @@
 import { z } from "zod";
 
-export const updateProfileSchema = z
-  .object({
-    firstName: z
-      .string()
-      .trim()
-      .min(1, "Le prénom ne peut pas être vide.")
-      .max(100, "Le prénom ne peut pas dépasser 100 caractères.")
-      .optional(),
-    lastName: z
-      .string()
-      .trim()
-      .min(1, "Le nom ne peut pas être vide.")
-      .max(100, "Le nom ne peut pas dépasser 100 caractères.")
-      .optional(),
-  })
-  .refine(
-    (data) => data.firstName !== undefined || data.lastName !== undefined,
-    {
-      message: "Au moins un champ (prénom ou nom) doit être renseigné.",
-    },
-  );
+export const updateProfileSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .max(320, "L'adresse email ne peut pas dépasser 320 caractères.")
+    .toLowerCase()
+    .pipe(z.email("Adresse email invalide.")),
+});
 
 export type UpdateProfileDto = z.infer<typeof updateProfileSchema>;
 

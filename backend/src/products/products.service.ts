@@ -318,3 +318,13 @@ export async function sortByCreatedAt(limit = 10) {
     createdAt: product.createdAt,
   }));
 }
+
+export async function deleteProduct(id: string) {
+  const deleted = await prisma.product.deleteMany({
+    where: { id },
+  });
+
+  if (deleted.count === 0) {
+    throw new AppError(404, "Produit introuvable.", "PRODUCT_NOT_FOUND");
+  }
+}

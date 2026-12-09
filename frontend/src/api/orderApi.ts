@@ -129,3 +129,23 @@ export async function getOrder(orderId: string | number): Promise<Order> {
 
   return toOrderDetail(extractOrderDetail(response), String(orderId));
 }
+
+export interface PromoCodePreview {
+  code: string;
+  type: "PERCENTAGE" | "FIXED_AMOUNT";
+  amount: number;
+}
+
+export async function validatePromoCode(
+  code: string,
+): Promise<PromoCodePreview> {
+  const response = await apiRequest<{ discount: PromoCodePreview }>(
+    `/orders/promo-code/${encodeURIComponent(code.trim())}`,
+    {
+      errorMessages: {
+        400: "Code promo invalide ou expiré.",
+      },
+    },
+  );
+  return response.discount;
+}
