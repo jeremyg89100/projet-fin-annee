@@ -1,16 +1,27 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { getCurrentUser } from '../../api/authApi';
-import { getProduct, updateProduct, uploadProductImage, deleteProduct } from '../../api/productApi';
-import { PageHeader } from '../../components/ui/PageHeader';
-import { useAsyncData } from '../../hooks/useAsyncData';
-import { PATHS, productPath } from '../../routes/paths';
-import { getErrorMessage } from '../../utils/errors';
-import { createPortal } from 'react-dom';
-import '../../styles/pages/product-edit.css';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import { createPortal } from "react-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { getCurrentUser } from "../../api/authApi";
+import {
+  deleteProduct,
+  getProduct,
+  updateProduct,
+  uploadProductImage,
+} from "../../api/productApi";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import { PATHS, productPath } from "../../routes/paths";
+import { getErrorMessage } from "../../utils/errors";
+import "../../styles/pages/product-edit.css";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 interface ProductForm {
   name: string;
@@ -23,18 +34,22 @@ interface ProductForm {
 function validate(form: ProductForm): string | null {
   const price = Number(form.price);
   const quantity = Number(form.quantity);
-  if (!form.name.trim()) return 'Le nom du produit est obligatoire.';
-  if (!Number.isFinite(price) || price < 0) return 'Le prix doit être un nombre positif.';
-  if (!Number.isInteger(quantity) || quantity < 0) return 'La quantité doit être un entier positif.';
+  if (!form.name.trim()) return "Le nom du produit est obligatoire.";
+  if (!Number.isFinite(price) || price < 0)
+    return "Le prix doit être un nombre positif.";
+  if (!Number.isInteger(quantity) || quantity < 0)
+    return "La quantité doit être un entier positif.";
 
   return null;
 }
 
-async function loadEditableProduct(productId: string | undefined): Promise<ProductForm | null> {
-  if (!productId) throw new Error('Identifiant du produit manquant.');
+async function loadEditableProduct(
+  productId: string | undefined,
+): Promise<ProductForm | null> {
+  if (!productId) throw new Error("Identifiant du produit manquant.");
 
   const user = await getCurrentUser();
-  if (user.role !== 'ADMIN' && user.role !== 'EDITOR') return null;
+  if (user.role !== "ADMIN" && user.role !== "EDITOR") return null;
 
   const product = await getProduct(productId);
 
@@ -42,8 +57,8 @@ async function loadEditableProduct(productId: string | undefined): Promise<Produ
     name: product.name,
     price: String(product.currentPrice),
     quantity: String(product.stockQuantity),
-    description: product.description ?? '',
-    imageUrl: product.imageUrl ?? '',
+    description: product.description ?? "",
+    imageUrl: product.imageUrl ?? "",
   };
 }
 
@@ -51,10 +66,11 @@ export function ProductEditPage() {
   const { productId } = useParams();
   const navigate = useNavigate();
 
-  const { data: initialForm, error: loadError, isLoading } = useAsyncData(
-    () => loadEditableProduct(productId),
-    [productId],
-  );
+  const {
+    data: initialForm,
+    error: loadError,
+    isLoading,
+  } = useAsyncData(() => loadEditableProduct(productId), [productId]);
 
   const [edits, setEdits] = useState<Partial<ProductForm>>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -62,6 +78,7 @@ export function ProductEditPage() {
   const [error, setError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Libère l'URL de prévisualisation quand elle change ou au démontage
@@ -70,17 +87,20 @@ export function ProductEditPage() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
-  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // Redirige proprement si l'utilisateur n'a pas le rôle requis
+  useEffect(() => {
+    if (!isLoading && !initialForm && !loadError) {
+      navigate(PATHS.products, { replace: true });
+    }
+  }, [isLoading, initialForm, loadError, navigate]);
 
   if (isLoading) {
     return <main className="contenu-page">Chargement du produit...</main>;
   }
 
   if (!initialForm) {
-    if (!loadError) {
-      navigate(PATHS.products, { replace: true });
-      return null;
-    }
+    if (!loadError) return null;
 
     return (
       <main className="contenu-page">
@@ -95,18 +115,20 @@ export function ProductEditPage() {
   const form: ProductForm = { ...initialForm, ...edits };
   const isBusy = isSaving || isDeleting;
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = event.target;
     setEdits((current) => ({ ...current, [name]: value }));
   };
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-    event.target.value = ''; // permet de re-sélectionner le même fichier
+    event.target.value = "";
     if (!file) return;
 
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setError('Format non supporté (JPG, PNG ou WebP).');
+      setError("Format non supporté (JPG, PNG ou WebP).");
       return;
     }
     if (file.size > MAX_IMAGE_SIZE) {
@@ -131,8 +153,9 @@ export function ProductEditPage() {
     setIsSaving(true);
 
     try {
-      // L'image est envoyée à la sauvegarde pour pas avoir des fichiers seuls
-      const imageUrl = imageFile ? await uploadProductImage(imageFile) : form.imageUrl;
+      const imageUrl = imageFile
+        ? await uploadProductImage(imageFile)
+        : form.imageUrl;
 
       await updateProduct(productId, {
         name: form.name.trim(),
@@ -144,14 +167,19 @@ export function ProductEditPage() {
 
       navigate(productPath(productId));
     } catch (saveError) {
-      setError(getErrorMessage(saveError, 'Une erreur est survenue pendant la sauvegarde.'));
+      setError(
+        getErrorMessage(
+          saveError,
+          "Une erreur est survenue pendant la sauvegarde.",
+        ),
+      );
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!productId || isSaving || isDeleting) {
+    if (!productId || isBusy) {
       setError("Impossible de supprimer ce produit pour le moment.");
       return;
     }
@@ -161,16 +189,13 @@ export function ProductEditPage() {
 
     try {
       await deleteProduct(productId);
-
       setIsDeleteDialogOpen(false);
       navigate(PATHS.products, { replace: true });
     } catch (deleteError) {
-      console.error('Erreur suppression produit :', deleteError);
-
       setError(
         getErrorMessage(
           deleteError,
-          'Une erreur est survenue pendant la suppression.',
+          "Une erreur est survenue pendant la suppression.",
         ),
       );
     } finally {
@@ -258,7 +283,7 @@ export function ProductEditPage() {
               type="button"
               className="editer-produit__image-bouton"
               onClick={() => fileInputRef.current?.click()}
-              disabled={isSaving}
+              disabled={isBusy}
               aria-label="Changer l'image du produit"
             >
               {previewUrl || form.imageUrl ? (
@@ -268,22 +293,11 @@ export function ProductEditPage() {
                   alt={`Photo de ${form.name}`}
                 />
               ) : (
-                <div className="editer-produit__image-placeholder">Cliquer pour ajouter une image</div>
+                <div className="editer-produit__image-placeholder">
+                  Cliquer pour ajouter une image
+                </div>
               )}
             </button>
-            <label>Image</label>
-
-            {form.imageUrl ? (
-              <img
-                className="editer-produit__image"
-                src={form.imageUrl}
-                alt={`Photo de ${form.name}`}
-              />
-            ) : (
-              <div className="editer-produit__image-placeholder">
-                Photo actuelle du produit
-              </div>
-            )}
           </div>
 
           {error && (
@@ -293,12 +307,16 @@ export function ProductEditPage() {
           )}
 
           <div className="editer-produit__actions">
-            <button type="button" onClick={() => navigate(PATHS.products)} disabled={isBusy}>
+            <button
+              type="button"
+              onClick={() => navigate(PATHS.products)}
+              disabled={isBusy}
+            >
               Annuler
             </button>
 
             <button type="submit" disabled={isBusy}>
-              {isSaving ? 'Sauvegarde...' : 'Sauvegarder'}
+              {isSaving ? "Sauvegarde..." : "Sauvegarder"}
             </button>
 
             <button
@@ -312,62 +330,63 @@ export function ProductEditPage() {
           </div>
         </form>
       </section>
-          {isDeleteDialogOpen &&
-            createPortal(
+
+      {isDeleteDialogOpen &&
+        createPortal(
+          <div
+            className="confirmation-suppression__overlay"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !isDeleting) {
+                setIsDeleteDialogOpen(false);
+              }
+            }}
+          >
+            <div
+              className="confirmation-suppression"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="confirmation-suppression__titre"
+              aria-describedby="confirmation-suppression__description"
+            >
               <div
-                className="confirmation-suppression__overlay"
-                onMouseDown={(event) => {
-                  if (event.target === event.currentTarget && !isDeleting) {
-                    setIsDeleteDialogOpen(false);
-                  }
-                }}
+                className="confirmation-suppression__icone"
+                aria-hidden="true"
               >
-                <div
-                  className="confirmation-suppression"
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="confirmation-suppression__titre"
-                  aria-describedby="confirmation-suppression__description"
+                !
+              </div>
+
+              <h2 id="confirmation-suppression__titre">
+                Supprimer ce produit ?
+              </h2>
+
+              <p id="confirmation-suppression__description">
+                Tu es sur le point de supprimer <strong>{form.name}</strong>.
+                Cette action est irréversible.
+              </p>
+
+              <div className="confirmation-suppression__actions">
+                <button
+                  type="button"
+                  className="confirmation-suppression__annuler"
+                  onClick={() => setIsDeleteDialogOpen(false)}
+                  disabled={isDeleting}
                 >
-                  <div className="confirmation-suppression__icone" aria-hidden="true">
-                    !
-                  </div>
+                  Annuler
+                </button>
 
-                  <h2 id="confirmation-suppression__titre">
-                    Supprimer ce produit ?
-                  </h2>
-
-                  <p id="confirmation-suppression__description">
-                    Tu es sur le point de supprimer <strong>{form.name}</strong>.
-                    Cette action est irréversible.
-                  </p>
-
-                  <div className="confirmation-suppression__actions">
-                    <button
-                      type="button"
-                      className="confirmation-suppression__annuler"
-                      onClick={() => setIsDeleteDialogOpen(false)}
-                      disabled={isDeleting}
-                    >
-                      Annuler
-                    </button>
-
-                    <button
-                      type="button"
-                      className="confirmation-suppression__confirmer"
-                      onClick={() => {
-                        console.log('BOUTON CLIQUÉ');
-                        void handleDelete();
-                      }}
-                      disabled={isDeleting}
-                    >
-                      {isDeleting ? 'Suppression...' : 'Oui, supprimer'}
-                    </button>
-                  </div>
-                </div>
-              </div>,
-              document.body,
-            )}
+                <button
+                  type="button"
+                  className="confirmation-suppression__confirmer"
+                  onClick={() => void handleDelete()}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? "Suppression..." : "Oui, supprimer"}
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </main>
   );
 }
