@@ -17,7 +17,8 @@ const PRODUCT_IMAGE_FILES: Record<string, string> = {
   pastilles: 'pastilles-sels.webp',
 };
 
-const PRODUCT_IMAGE_FOLDER = `${import.meta.env.BASE_URL}products/`;
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const PRODUCT_IMAGE_FOLDER = `${base}/assets/products/`;
 
 function toSlug(text: string): string {
   return text
@@ -30,7 +31,7 @@ function toSlug(text: string): string {
 
 /**
  * Retourne l'URL de l'image d'un produit.
- * Priorité à l'URL fournie par l'API si elle existe, sinon on cherche dans public/products.
+ * Priorité à l'URL fournie par l'API si elle existe ou sinon on cherche dans public/products.
  */
 export function getProductImageUrl(name: string, imageUrl?: string | null): string | null {
   if (imageUrl) {

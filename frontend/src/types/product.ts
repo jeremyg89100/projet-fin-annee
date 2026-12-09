@@ -36,6 +36,7 @@ export interface ProductCreate {
   stockQuantity: number;
   description: string | null;
   type: ProductType;
+  imageUrl?: string | null;
 }
 
 export interface ProductListItemResponse {

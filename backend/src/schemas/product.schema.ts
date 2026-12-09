@@ -17,6 +17,7 @@ export const updateProductSchema = z.object({
     z.number().min(0, "Le prix doit être positif ou nul"),
   ),
   description: z.string().nullable().optional().default(null),
+  imageUrl: z.string().max(500).nullable().optional(),
   stockQuantity: z.preprocess(
     parseNumericInput,
     z
@@ -31,6 +32,7 @@ export const createProductSchema = z.object({
   currentPrice: z.number().min(0),
   stockQuantity: z.number().int().min(0),
   description: z.string().nullable().default(null),
+  imageUrl: z.string().max(500).nullable().optional(),
   type: z.enum(["ALIMENTAIRE", "EQUIPEMENT", "AUTRE"]).default("AUTRE"),
 });
 

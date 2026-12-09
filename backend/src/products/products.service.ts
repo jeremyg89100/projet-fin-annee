@@ -112,6 +112,7 @@ export async function getProducts(
 
   const [products, total] = await Promise.all([
     prisma.product.findMany({
+      where: { isActive: true },
       skip: (page - 1) * limit,
       take: limit,
       orderBy,
@@ -119,12 +120,14 @@ export async function getProducts(
         id: true,
         name: true,
         currentPrice: true,
+        previousPrice: true,
+        trend: true,
         _count: {
           select: { likes: true },
         },
       },
     }),
-    prisma.product.count(),
+    prisma.product.count({ where: { isActive: true } }),
   ]);
 
   return {
@@ -132,6 +135,9 @@ export async function getProducts(
       productId: product.id,
       nom: product.name,
       prix: product.currentPrice,
+      previousPrice:
+        product.previousPrice !== null ? Number(product.previousPrice) : null,
+      trend: product.trend.toLowerCase(),
       likesCount: product._count.likes,
     })),
     page,
@@ -225,6 +231,7 @@ export async function updateProduct(id: string, data: UpdateProductInput) {
       currentPrice: data.currentPrice,
       description: data.description,
       stockQuantity: data.stockQuantity,
+      imageUrl: data.imageUrl,
     },
     select: {
       id: true,
@@ -252,6 +259,7 @@ export async function createProduct(data: {
   currentPrice: number;
   stockQuantity: number;
   description: string | null;
+  imageUrl?: string | null;
   type: "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
 }) {
   const baseSlug = slugify(data.name) || "produit";
@@ -277,6 +285,7 @@ export async function createProduct(data: {
       type: data.type,
       basePrice: data.currentPrice,
       currentPrice: data.currentPrice,
+      imageUrl: data.imageUrl,
       stockQuantity: data.stockQuantity,
       referenceStock: data.stockQuantity,
     },

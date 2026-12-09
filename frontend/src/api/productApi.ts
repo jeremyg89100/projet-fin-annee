@@ -95,3 +95,33 @@ export function createProduct(data: ProductCreate) {
     body: data,
   });
 }
+
+export async function uploadProductImage(file: File): Promise<string> {
+  const body = new FormData();
+  body.append('image', file);
+
+  const response = await apiRequest<{ imageUrl: string }>('/products/image', {
+    method: 'POST',
+    body,
+    errorMessages: {
+      400: "L'image est invalide (JPG, PNG ou WebP, 5 Mo max).",
+      413: "L'image est trop volumineuse.",
+    },
+  });
+  return response.imageUrl;
+}
+export async function deleteProduct(productId: string): Promise<void> {
+  await apiRequest<void>(
+    `/products/${encodeURIComponent(productId)}`,
+    {
+      method: 'DELETE',
+      errorMessages: {
+        400: 'Identifiant du produit invalide.',
+        401: 'Tu dois être connecté pour supprimer ce produit.',
+        403: "Tu n'as pas les droits pour supprimer ce produit.",
+        404: 'Produit introuvable.',
+        500: 'Impossible de supprimer le produit.',
+      },
+    },
+  );
+}

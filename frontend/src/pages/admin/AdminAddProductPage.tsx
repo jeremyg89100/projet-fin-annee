@@ -1,15 +1,35 @@
-
-import { useState, type FormEvent } from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { createProduct } from '../../api/productApi';
+import { createProduct, uploadProductImage } from '../../api/productApi';
 import type { ProductCreate } from '../../types/product';
 import '../../styles/pages/admin-add-product.css';
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
 export function AdminAddProductPage() {
-  const [fileName, setFileName] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = ''; // permet de re-sélectionner le même fichier
+    if (!file) return;
+
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      setError('Format non supporté (JPG, PNG ou WebP).');
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("L'image ne doit pas dépasser 5 Mo.");
+      return;
+    }
+
+    setError(null);
+    setImageFile(file);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -21,19 +41,22 @@ export function AdminAddProductPage() {
     const form = event.currentTarget;
     const formData = new FormData(form);
 
-    const product: ProductCreate = {
-      name: String(formData.get('name') ?? '').trim(),
-      currentPrice: Number(formData.get('price')),
-      stockQuantity: Number(formData.get('quantity')),
-      description: String(formData.get('description') ?? '').trim() || null,
-      type: 'AUTRE',
-    };
-
     try {
+      const imageUrl = imageFile ? await uploadProductImage(imageFile) : null;
+
+      const product: ProductCreate = {
+        name: String(formData.get('name') ?? '').trim(),
+        currentPrice: Number(formData.get('price')),
+        stockQuantity: Number(formData.get('quantity')),
+        description: String(formData.get('description') ?? '').trim() || null,
+        imageUrl,
+        type: 'AUTRE',
+      };
+
       await createProduct(product);
 
       setIsSaved(true);
-      setFileName(null);
+      setImageFile(null);
       form.reset();
     } catch (err) {
       setError(
@@ -105,16 +128,14 @@ export function AdminAddProductPage() {
           <div className="champ">
             <span className="ajout-produit__label">Image</span>
             <label htmlFor="new-product-image" className="ajout-produit__fichier">
-              {fileName ?? 'Choisir un fichier…'}
+              {imageFile?.name ?? 'Choisir un fichier…'}
             </label>
             <input
               id="new-product-image"
               className="sr-only"
               type="file"
-              accept="image/*"
-              onChange={(event) =>
-                setFileName(event.target.files?.[0]?.name ?? null)
-              }
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
             />
           </div>
 

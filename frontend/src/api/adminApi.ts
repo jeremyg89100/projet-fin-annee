@@ -1,11 +1,12 @@
 import { apiRequest } from './client';
 import type { LogEntry } from '../types/log';
-import type { NewPromoCode } from '../types/promoCode';
+import type { NewPromoCode, PromoCode } from '../types/promoCode';
 import type { UserRequest } from '../types/userRequest';
 
 type RawLog = Record<string, unknown>;
 
 const LIST_KEYS = ['logs', 'data', 'errors', 'entries'];
+const PROMO_LIST_KEYS = ['promoCodes', 'discounts', 'data', 'items'];
 
 const ADMIN_ERRORS = {
   401: 'Ta session a expiré, reconnecte-toi.',
@@ -31,6 +32,16 @@ function extractList(response: unknown): unknown[] {
     return Object.keys(object).length > 0 ? [object] : [];
   }
   if (typeof response === 'string' && response.trim()) return [response];
+  return [];
+}
+
+function extractPromoCodes(response: unknown): PromoCode[] {
+  if (Array.isArray(response)) return response as PromoCode[];
+  if (response && typeof response === 'object') {
+    const object = response as Record<string, unknown>;
+    const key = PROMO_LIST_KEYS.find((listKey) => Array.isArray(object[listKey]));
+    if (key) return object[key] as PromoCode[];
+  }
   return [];
 }
 
@@ -89,6 +100,16 @@ export async function deleteUserRequest(id: number): Promise<void> {
       404: 'Cette demande est introuvable.',
     },
   });
+}
+
+export async function getPromoCodes(): Promise<PromoCode[]> {
+  const response = await apiRequest<unknown>('/admin/promo-code', {
+    errorMessages: {
+      ...ADMIN_ERRORS,
+      404: 'La route des codes promo est introuvable.',
+    },
+  });
+  return extractPromoCodes(response);
 }
 
 export async function createPromoCode(promoCode: NewPromoCode): Promise<void> {
