@@ -224,3 +224,10 @@
 @media (min-width: 1280px) {
   .nouveautes .grille-produits { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+/* Message des nouveautés (chargement, liste vide, erreur) */
+.nouveautes__message {
+  margin: 0;
+  padding: 24px 8px;
+  text-align: center;
+  color: var(--texte-doux);
+}
