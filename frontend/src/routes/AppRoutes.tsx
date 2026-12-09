@@ -28,6 +28,10 @@ import { LEGACY_PATHS, PATHS } from "./paths";
 import { CheckoutCancelPage } from "../pages/CheckoutCancelPage";
 import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
 import { OrdersPage } from "../pages/OrdersPage";
+import { CreatePollPage } from "../pages/polls/CreatePollPage";
+import { CommunityPollsPage } from "../pages/polls/CommunityPollsPage";
+import { PollVotePage } from "../pages/polls/PollVotePage";
+import { PollResultsPage } from "../pages/polls/PollResultsPage";
 
 export function AppRoutes() {
   const location = useLocation();
@@ -90,6 +94,11 @@ export function AppRoutes() {
           <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />
           <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
           <Route path={PATHS.adminLog} element={<AdminLogDetailPage />} />
+
+          <Route path={PATHS.polls} element={<CommunityPollsPage />}/>
+          <Route path={PATHS.adminCreatePoll} element={ <CreatePollPage />}/>
+          <Route path={PATHS.pollDetail} element={<PollVotePage />} />
+          <Route path={PATHS.pollResults} element={<PollResultsPage />}/>
         </Route>
       </Routes>
     </div>
