@@ -7,3 +7,5 @@ node_modules/
 /backend/src/generated/prisma/
 dist/
 backend/requests.json/
+backend/log-dev.json
+backend/log-public.json
