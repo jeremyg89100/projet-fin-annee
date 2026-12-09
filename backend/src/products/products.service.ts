@@ -122,6 +122,7 @@ export async function getProducts(
         currentPrice: true,
         previousPrice: true,
         trend: true,
+        imageUrl: true,
         _count: {
           select: { likes: true },
         },
@@ -138,6 +139,7 @@ export async function getProducts(
       previousPrice:
         product.previousPrice !== null ? Number(product.previousPrice) : null,
       trend: product.trend.toLowerCase(),
+      imageUrl: product.imageUrl,
       likesCount: product._count.likes,
     })),
     page,
@@ -146,7 +148,6 @@ export async function getProducts(
     totalPage: Math.ceil(total / limit),
   };
 }
-
 export async function getProductById(id: string, userRole?: string) {
   const product = await prisma.product.findUnique({ where: { id } });
   if (!product) {

@@ -21,6 +21,7 @@ import userRequestRouter from "./user-request/user-request.routes.js";
 import { getHomeProducts } from "./products/products.controller.js";
 import { apiLimiter } from "./middlewares/rate-limite.middleware.js";
 import pollRouter from "./polls/polls.routes.js";
+import { PRODUCT_IMAGES_DIR } from "./lib/upload.js";
 
 export const app = express();
 
@@ -34,7 +35,12 @@ if (env.NODE_ENV !== "production") {
 }
 
 // helmet c'est super trop bien en vrai renseignez vous c'est banger
-app.use(helmet());
+// l'ajout de crossOrigin tout ca la c'est pour si le front et le back n'ont pas le même origin qu'on puisse import les images quand même
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
 app.use(
   cors({
     origin: [...allowedOrigins],
@@ -52,6 +58,10 @@ app.use(devLogMiddleware);
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+// on branche express.static pour la prod aussi en gros sur docker ca fonctionne car tout est partagé mais en prod on tape sur dist/
+// et c'est figé donc sans ca on prendrai juste des 404
+app.use("/assets/products", express.static(PRODUCT_IMAGES_DIR));
 
 // on met en place un rate limite de base sur toute l'api
 app.use("/api/v1", apiLimiter);
