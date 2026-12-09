@@ -1,13 +1,15 @@
 .checkout {
-  max-width: 680px;
-  width: 100%;
-  margin: 28px auto 48px;
+  margin-top: 28px;
+  margin-bottom: 48px;
 }
 
 .checkout__carte {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
   padding: 28px clamp(18px, 5vw, 34px);
 }
 

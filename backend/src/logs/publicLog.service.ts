@@ -1,15 +1,12 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-
-export interface PublicLogEntry {
-  date: string;
-  message: string;
-}
+import { prisma } from "../lib/prisma.js";
+import type {
+  ColonyEventLogParams,
+  PriceIncreaseLogParams,
+  ProductPurchaseLogParams,
+  PublicLogEntry,
+} from "../schemas/public-log.schema.js";
 
 const MAX_PUBLIC_LOGS = 40;
-const LOG_FILE_PATH = path.resolve(process.cwd(), "log-public.json");
-
-let writeQueue: Promise<void> = Promise.resolve();
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   SUPPLY: "Ravitaillement",
@@ -18,74 +15,79 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
   OTHER: "Événement",
 };
 
-async function readRawLogs(): Promise<PublicLogEntry[]> {
-  try {
-    const content = await fs.readFile(LOG_FILE_PATH, "utf-8");
-    const parsed: unknown = JSON.parse(content);
-    return Array.isArray(parsed) ? (parsed as PublicLogEntry[]) : [];
-  } catch {
-    await fs.writeFile(LOG_FILE_PATH, "[]", "utf-8");
-    return [];
+function formatBuyerDisplayName(firstName: string, lastName: string): string {
+  const cleanFirstName = firstName.trim();
+  const cleanLastName = lastName.trim();
+
+  if (!cleanFirstName && !cleanLastName) {
+    return "Un survivant";
   }
+
+  if (!cleanLastName) {
+    return cleanFirstName;
+  }
+
+  const lastInitial = cleanLastName.charAt(0).toUpperCase();
+  if (!cleanFirstName) {
+    return `${lastInitial}.`;
+  }
+
+  return `${cleanFirstName} ${lastInitial}.`;
 }
 
 export async function getPublicLogs(): Promise<PublicLogEntry[]> {
-  const logs = await readRawLogs();
-  return [...logs].reverse();
+  const rows = await prisma.activityEvent.findMany({
+    where: { isPublic: true },
+    orderBy: { createdAt: "desc" },
+    take: MAX_PUBLIC_LOGS,
+    select: {
+      createdAt: true,
+      message: true,
+    },
+  });
+
+  return rows.map((row) => ({
+    date: row.createdAt.toISOString(),
+    message: row.message,
+  }));
 }
 
-export function addPublicLog(message: string): Promise<void> {
-  const entry: PublicLogEntry = {
-    date: new Date().toISOString(),
-    message: message.trim(),
-  };
-
-  writeQueue = writeQueue
-    .then(async () => {
-      const logs = await readRawLogs();
-
-      while (logs.length >= MAX_PUBLIC_LOGS) {
-        logs.shift();
-      }
-
-      logs.push(entry);
-      await fs.writeFile(LOG_FILE_PATH, JSON.stringify(logs, null, 2), "utf-8");
-    })
-    .catch((err) => {
-      console.error(
-        "[Public-Log] Erreur d'écriture dans log-public.json :",
-        err,
-      );
+export async function addPublicLog(
+  message: string,
+  action = "PUBLIC_EVENT",
+): Promise<void> {
+  try {
+    await prisma.activityEvent.create({
+      data: {
+        action: action.slice(0, 80),
+        message: message.trim().slice(0, 500),
+        isPublic: true,
+      },
     });
-
-  return writeQueue;
+  } catch (err) {
+    console.error("[Public-Log] Erreur d'écriture en base :", err);
+  }
 }
 
-export async function logPriceIncrease(params: {
-  productName: string;
-  oldPrice: number;
-  newPrice: number;
-}): Promise<void> {
+export async function logPriceIncrease(
+  params: PriceIncreaseLogParams,
+): Promise<void> {
   const message = `Le prix du produit "${params.productName}" a augmenté : ${params.oldPrice.toFixed(2)} € → ${params.newPrice.toFixed(2)} €.`;
-  await addPublicLog(message);
+  await addPublicLog(message, "PRICE_INCREASE");
 }
 
-export async function logProductPurchase(params: {
-  firstName: string;
-  lastName: string;
-  productName: string;
-  quantity: number;
-}): Promise<void> {
-  const message = `${params.firstName} ${params.lastName} vient d'acheter ${params.quantity}x "${params.productName}".`;
-  await addPublicLog(message);
+export async function logProductPurchase(
+  params: ProductPurchaseLogParams,
+): Promise<void> {
+  const buyerName = formatBuyerDisplayName(params.firstName, params.lastName);
+  const message = `${buyerName} vient d'acheter ${params.quantity}x "${params.productName}".`;
+  await addPublicLog(message, "PRODUCT_PURCHASE");
 }
 
-export function logColonyEvent(params: {
-  title: string;
-  type: string;
-  date: string;
-}) {
+export async function logColonyEvent(
+  params: ColonyEventLogParams,
+): Promise<void> {
   const label = EVENT_TYPE_LABELS[params.type] ?? params.type;
   const message = `Nouvel événement (${label}) : "${params.title}" prévu le ${params.date}.`;
-  return addPublicLog(message);
+  await addPublicLog(message, "COLONY_EVENT");
 }

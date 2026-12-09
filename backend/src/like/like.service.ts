@@ -1,13 +1,6 @@
+import { Prisma } from "../generated/prisma/client.js";
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-
-export class LikeServiceError extends Error {
-  statusCode: number;
-
-  constructor(message: string, statusCode: number) {
-    super(message);
-    this.statusCode = statusCode;
-  }
-}
 
 export async function toggleProductLike(userId: string, productId: string) {
   const existingProduct = await prisma.product.findUnique({
@@ -16,41 +9,31 @@ export async function toggleProductLike(userId: string, productId: string) {
   });
 
   if (!existingProduct) {
-    throw new LikeServiceError("Produit introuvable.", 404);
+    throw new AppError(404, "Produit introuvable.", "PRODUCT_NOT_FOUND");
   }
 
-  const existingLike = await prisma.like.findUnique({
-    where: {
-      userId_productId: {
-        userId,
-        productId,
-      },
-    },
-    select: { id: true },
+  const deleted = await prisma.like.deleteMany({
+    where: { userId, productId },
   });
 
-  if (existingLike) {
-    await prisma.like.delete({
-      where: { id: existingLike.id },
-    });
+  let liked = false;
 
-    const totalLikes = await prisma.like.count({
-      where: { productId },
-    });
+  if (deleted.count === 0) {
+    try {
+      await prisma.like.create({
+        data: { userId, productId },
+      });
+    } catch (error) {
+      const isAlreadyLiked =
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002";
 
-    return {
-      productId,
-      liked: false,
-      likesCount: totalLikes,
-    };
+      if (!isAlreadyLiked) {
+        throw error;
+      }
+    }
+    liked = true;
   }
-
-  await prisma.like.create({
-    data: {
-      userId,
-      productId,
-    },
-  });
 
   const totalLikes = await prisma.like.count({
     where: { productId },
@@ -58,7 +41,7 @@ export async function toggleProductLike(userId: string, productId: string) {
 
   return {
     productId,
-    liked: true,
+    liked,
     likesCount: totalLikes,
   };
 }

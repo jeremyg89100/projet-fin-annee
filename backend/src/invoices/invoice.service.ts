@@ -1,34 +1,15 @@
 import PDFDocument from "pdfkit";
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
+import type { InvoicePdfParams } from "../schemas/invoice.schema.js";
 
 const VAT_RATE = 0.2;
-
-export class InvoiceServiceError extends Error {
-  statusCode: number;
-
-  constructor(message: string, statusCode: number) {
-    super(message);
-    this.statusCode = statusCode;
-  }
-}
 
 function formatInvoiceNumber(orderNumber: string): string {
   return `FAC-${orderNumber}`;
 }
 
-function buildInvoicePdfBuffer(params: {
-  invoiceNumber: string;
-  issuedAt: Date;
-  customerName: string;
-  customerEmail: string;
-  items: Array<{ productName: string; quantity: number; unitPrice: unknown }>;
-  subtotalAmount: number;
-  discountAmount: number;
-  amountHT: number;
-  amountTTC: number;
-  currency: string;
-  status: string;
-}): Promise<Buffer> {
+function buildInvoicePdfBuffer(params: InvoicePdfParams): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({ size: "A4", margin: 45 });
     const chunks: Buffer[] = [];
@@ -52,6 +33,8 @@ function buildInvoicePdfBuffer(params: {
     const pageWidth = doc.page.width; // 595.28 pt sur A4
     const margin = 45;
     const contentWidth = pageWidth - margin * 2;
+    const footerY = doc.page.height - 85;
+    const maxContentY = footerY - 20;
     const formatMoney = (val: number) => `${val.toFixed(2)} ${params.currency}`;
 
     // BANDEAU D'EN-TÊTE
@@ -169,27 +152,40 @@ function buildInvoicePdfBuffer(params: {
       );
 
     //  TABLEAU DES ARTICLES
-    const tableTop = 255;
     const colArticle = margin + 12;
     const colQty = margin + 275;
     const colUnit = margin + 335;
     const colTotal = margin + 420;
 
-    // En-tête du tableau
-    doc.roundedRect(margin, tableTop, contentWidth, 28, 4).fill(colors.darkAlt);
-    doc.fillColor("#f5efe6").font("Helvetica-Bold").fontSize(9.5);
-    doc.text("ARTICLE", colArticle, tableTop + 9);
-    doc.text("QTÉ", colQty, tableTop + 9, { width: 45, align: "center" });
-    doc.text("PRIX UNIT.", colUnit, tableTop + 9, {
-      width: 75,
-      align: "right",
-    });
-    doc.text("TOTAL", colTotal, tableTop + 9, { width: 75, align: "right" });
+    const drawTableHeader = (headerY: number) => {
+      doc
+        .roundedRect(margin, headerY, contentWidth, 28, 4)
+        .fill(colors.darkAlt);
+      doc.fillColor("#f5efe6").font("Helvetica-Bold").fontSize(9.5);
+      doc.text("ARTICLE", colArticle, headerY + 9);
+      doc.text("QTÉ", colQty, headerY + 9, { width: 45, align: "center" });
+      doc.text("PRIX UNIT.", colUnit, headerY + 9, {
+        width: 75,
+        align: "right",
+      });
+      doc.text("TOTAL", colTotal, headerY + 9, { width: 75, align: "right" });
+    };
+
+    const tableTop = 255;
+    drawTableHeader(tableTop);
 
     // Lignes du tableau
     let rowY = tableTop + 28;
+    const rowHeight = 28;
+
     params.items.forEach((item, index) => {
-      const rowHeight = 28;
+      // Saut de page automatique avant de toucher la zone de pied de page
+      if (rowY + rowHeight > maxContentY) {
+        doc.addPage();
+        drawTableHeader(margin);
+        rowY = margin + 28;
+      }
+
       const lineTotal = Number(item.unitPrice) * item.quantity;
 
       if (index % 2 === 1) {
@@ -226,7 +222,13 @@ function buildInvoicePdfBuffer(params: {
     //  RÉCAPITULATIF FINANCIER
     const summaryX = margin + contentWidth - 225;
     const summaryW = 225;
+    const summaryBlockHeight = params.discountAmount > 0 ? 155 : 135;
     let sumY = rowY + 24;
+
+    if (sumY + summaryBlockHeight > maxContentY) {
+      doc.addPage();
+      sumY = margin + 10;
+    }
 
     const drawSummaryRow = (label: string, value: string, isAccent = false) => {
       doc
@@ -276,7 +278,6 @@ function buildInvoicePdfBuffer(params: {
       });
 
     //  PIED DE PAGE
-    const footerY = doc.page.height - 85;
     doc
       .moveTo(margin, footerY)
       .lineTo(margin + contentWidth, footerY)
@@ -339,6 +340,7 @@ export async function getInvoicesByUser(userId: string) {
 export async function getInvoiceDownload(
   authenticatedUserId: string,
   invoiceId: string,
+  requesterRole?: string,
 ) {
   const order = await prisma.order.findUnique({
     where: { id: invoiceId },
@@ -346,17 +348,22 @@ export async function getInvoiceDownload(
   });
 
   if (!order) {
-    throw new InvoiceServiceError("Facture Introuvable.", 404);
+    throw new AppError(404, "Facture introuvable.", "INVOICE_NOT_FOUND");
   }
 
-  if (order.userId !== authenticatedUserId) {
-    throw new InvoiceServiceError("Accès refusé à cette facture.", 403);
+  if (order.userId !== authenticatedUserId && requesterRole !== "ADMIN") {
+    throw new AppError(
+      403,
+      "Accès refusé à cette facture.",
+      "INVOICE_FORBIDDEN",
+    );
   }
 
   if (order.status !== "PAID") {
-    throw new InvoiceServiceError(
-      "La facture n'est disponible que pour les commandes payées",
+    throw new AppError(
       400,
+      "La facture n'est disponible que pour les commandes payées.",
+      "ORDER_NOT_PAID",
     );
   }
 

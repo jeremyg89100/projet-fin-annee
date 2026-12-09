@@ -1,4 +1,3 @@
-
 .commande-page {
   width: 100%;
   min-height: 75vh;
@@ -266,4 +265,114 @@
   .commande-meta strong {
     text-align: left;
   }
+}
+
+/* ---------- Compléments Maquette Mes commandes & Détail ---------- */
+.mes-commandes__retour {
+  margin-top: 16px;
+}
+
+.mes-commandes__date {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.mes-commandes__etat,
+.mes-commandes__erreur {
+  margin: 16px 0;
+  text-align: center;
+}
+.mes-commandes__erreur {
+  color: var(--cuivre-clair);
+}
+
+.mes-commandes__vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--texte-doux);
+}
+
+.mes-commandes__statut {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--cuivre);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cuivre-clair);
+}
+.mes-commandes__statut--paid {
+  border-color: var(--vert-de-gris);
+  color: var(--vert-de-gris);
+}
+.mes-commandes__statut--cancelled,
+.mes-commandes__statut--payment_failed {
+  border-color: var(--rouille);
+  color: #e5a18e;
+}
+
+.commande-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0 20px;
+}
+.commande-entete .commande-title {
+  margin: 0;
+}
+
+.commande-product-details {
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.commande-prix-pilule {
+  display: inline-block;
+  padding: 8px 18px;
+  border: 2px solid var(--cuivre-clair);
+  border-radius: 12px;
+  background: var(--creme);
+  color: var(--cuivre);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.commande-encart-pointille {
+  display: inline-block;
+  min-width: 150px;
+  padding: 8px 16px;
+  border: 1.5px dashed var(--cuivre);
+  border-radius: 10px;
+  color: var(--creme);
+}
+
+.commande-facture-btn {
+  align-self: center;
+  width: min(100%, 280px);
+  margin-top: 8px;
+}
+
+.commande-telechargement-erreur {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (min-width: 768px) {
+  .commande-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.commande-shell .lien-retour {
+  margin: 0 0 12px;
 }

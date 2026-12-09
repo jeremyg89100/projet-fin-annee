@@ -8,16 +8,8 @@ const router = Router();
 
 router.use("/", likeRouter);
 router.get("/", productController.listProducts);
-
 router.get("/produits", productController.getHomeProducts);
-
 router.get("/:productId", authMiddleware, productController.getProductById);
-router.post(
-  "/:productId/purchase",
-  authMiddleware,
-  productController.purchaseProduct,
-);
-
 router.put(
   "/:productId",
   authMiddleware,

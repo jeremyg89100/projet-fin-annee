@@ -20,7 +20,7 @@ jobs:
           cache: npm
       - run: npm install -g npm@11.21.3
       - run: npm ci
-      - run: npm run lint:frontend && npm run build:frontend
+      - run: npm run lint:frontend && npm run test:frontend && npm run build:frontend
       - run: npm run test:backend
 
   publish-image:

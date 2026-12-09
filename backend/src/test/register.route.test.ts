@@ -11,6 +11,7 @@ vi.mock("../lib/prisma.js", () => ({
     },
     twoFactorChallenge: {
       create: vi.fn(),
+      updateMany: vi.fn(),
     },
   },
 }));

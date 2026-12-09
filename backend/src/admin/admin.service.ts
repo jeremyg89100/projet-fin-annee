@@ -1,8 +1,10 @@
-import { DiscountType, Prisma, UserRole } from "../generated/prisma/client.js";
+import { Prisma, UserRole } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+import { revokeUser, unrevokeUser } from "../security/blacklist.service.js";
+import { CreatePromoCodeInput, DevLogEntry } from "../schemas/admin.schema.js";
 
 export function generateProductSlug(name: string): string {
   const base = name
@@ -115,7 +117,7 @@ export async function getOrders(page: number, limit: number) {
 
 export async function updateRole(id: string, role: UserRole) {
   try {
-    return await prisma.user.update({
+    const userUpdate = await prisma.user.update({
       where: { id },
       data: { role },
       select: {
@@ -123,6 +125,10 @@ export async function updateRole(id: string, role: UserRole) {
         role: true,
       },
     });
+
+    await revokeUser(id);
+
+    return userUpdate;
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
@@ -146,24 +152,6 @@ export async function postProduct(data: Prisma.ProductCreateInput) {
       currentPrice: true,
     },
   });
-}
-
-export async function getUserRole(userId: string): Promise<string | null> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { role: true },
-  });
-
-  return user?.role ?? null;
-}
-
-export interface DevLogEntry {
-  date: string;
-  statusCode: number;
-  method: string;
-  path: string;
-  message: string;
-  stack?: string;
 }
 
 const MAX_DEV_LOGS = 1000;
@@ -209,13 +197,7 @@ export function addDevLog(params: Omit<DevLogEntry, "date">): Promise<void> {
   return writeQueue;
 }
 
-export async function ajoutCodePromo(input: {
-  code: string;
-  type: DiscountType;
-  amount: number;
-  startsAt: Date;
-  expiresAt: Date;
-}) {
+export async function ajoutCodePromo(input: CreatePromoCodeInput) {
   const now = new Date();
   // Actif seulement si on est déjà dans la période
   const isActive = input.startsAt <= now && now < input.expiresAt;
@@ -247,6 +229,7 @@ export async function syncDiscountStatus() {
     }),
   ]);
 }
+
 export async function toggleUserBan(userId: string) {
   try {
     const existingUser = await prisma.user.findUnique({
@@ -258,14 +241,24 @@ export async function toggleUserBan(userId: string) {
       return null;
     }
 
-    return await prisma.user.update({
+    const nextBanStatus = !existingUser.isBanned;
+
+    const updatedUser = await prisma.user.update({
       where: { id: userId },
-      data: { isBanned: !existingUser.isBanned },
+      data: { isBanned: nextBanStatus },
       select: {
         id: true,
         isBanned: true,
       },
     });
+
+    if (nextBanStatus) {
+      await revokeUser(userId);
+    } else {
+      await unrevokeUser(userId);
+    }
+
+    return updatedUser;
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&

@@ -1,16 +1,22 @@
 import { Router } from "express";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
-import { OrderController } from "./order.controller.js";
 import { requireAdmin } from "../middlewares/admin.middleware.js";
+import {
+  cancelOrderController,
+  createOrderController,
+  getOrderDetailsController,
+  getUserOrdersController,
+  refundOrderController,
+} from "./order.controller.js";
 
 const orderRouter = Router();
 
 orderRouter.use(authMiddleware);
 
-orderRouter.post("/", OrderController.createOrder);
-orderRouter.get("/", OrderController.getUserOrders);
-orderRouter.get("/:orderId", OrderController.getOrderDetails);
-orderRouter.post("/:orderId/cancel", OrderController.cancelOrder);
-orderRouter.post("/:orderId/refund", requireAdmin, OrderController.refundOrder);
+orderRouter.post("/", createOrderController);
+orderRouter.get("/", getUserOrdersController);
+orderRouter.get("/:orderId", getOrderDetailsController);
+orderRouter.post("/:orderId/cancel", cancelOrderController);
+orderRouter.post("/:orderId/refund", requireAdmin, refundOrderController);
 
 export default orderRouter;

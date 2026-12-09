@@ -6,7 +6,12 @@ export const createUserRequestSchema = z.object({
     .trim()
     .min(2, "Le nom doit comporter au moins 2 caractères")
     .max(150),
-  email: z.string().trim().email("Format d'email invalide").toLowerCase(),
+  email: z
+    .string()
+    .trim()
+    .max(320, "Adresse email trop longue")
+    .toLowerCase()
+    .pipe(z.email("Format d'email invalide")),
   subject: z
     .string()
     .trim()
@@ -20,7 +25,7 @@ export const createUserRequestSchema = z.object({
 });
 
 export const userRequestIdParamsSchema = z.object({
-  id: z.string().uuid("L'identifiant fourni est invalide"),
+  id: z.uuid("L'identifiant fourni est invalide"),
 });
 
 export const userRequestQuerySchema = z.object({

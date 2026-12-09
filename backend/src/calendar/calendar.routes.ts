@@ -5,6 +5,7 @@ import {
   createCalendarEventController,
   createShiftNoteController,
   getCalendarController,
+  getShiftNotesController,
 } from "./calendar.controller.js";
 
 export const calendarRouter = Router();
@@ -17,4 +18,5 @@ calendarRouter.post(
 );
 
 export const notesRouter = Router();
+notesRouter.get("/", authMiddleware, requireAdmin, getShiftNotesController);
 notesRouter.post("/", authMiddleware, requireAdmin, createShiftNoteController);
