@@ -27,6 +27,9 @@ export const app = express();
 
 app.set("trust proxy", 1);
 
+// Ca évite la mise en cache des données de réponse du back pour renvoyer des 304
+app.set("etag", false);
+
 // On donne les adresse qui sont autorisé a communiqué avec le back
 const allowedOrigins = new Set<string>([env.FRONTEND_URL.replace(/\/$/, "")]);
 if (env.NODE_ENV !== "production") {
