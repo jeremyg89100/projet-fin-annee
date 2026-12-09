@@ -58,7 +58,7 @@ export function ContactPage() {
       <PageHeader
         eyebrow="Journal de bord"
         title="Nous contacter"
-        subtitle="Une question sur une commande ou un produit ? Envoie un message, la colonie répond sous 48 h."
+        subtitle="Une question sur une commande ou un produit ? Envoie un message, SteamCity répond sous 48 h."
       />
 
       <div className="contenu contact">
@@ -94,7 +94,7 @@ export function ContactPage() {
           )}
           {isSent && (
             <p className="contact__confirmation" role="status">
-              Message transmis à la colonie.
+              Message transmis à SteamCity.
             </p>
           )}
 

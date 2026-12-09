@@ -56,7 +56,7 @@ function ConfirmEmailLink({ token }: { token: string }) {
         {status === 'confirmed' && (
           <>
             <h2 className="titre-carte">Adresse mail confirmée</h2>
-            <p className="verification__texte">Ton compte est activé, bienvenue dans la colonie.</p>
+            <p className="verification__texte">Ton compte est activé, bienvenue dans SteamCity.</p>
             <Link to={PATHS.login} className="bouton bouton--plein bouton--large">
               Se connecter
             </Link>

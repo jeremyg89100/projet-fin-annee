@@ -21,7 +21,7 @@ export function LoginPage() {
               <br />
               survivant.
             </h1>
-            <p className="colony-hero__subtitle">Identifie-toi pour franchir les portes de la colonie.</p>
+            <p className="colony-hero__subtitle">Identifie-toi pour franchir les portes de SteamCity.</p>
           </div>
 
           <div className="colony-manometer" aria-hidden="true">

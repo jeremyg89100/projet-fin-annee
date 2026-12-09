@@ -9,8 +9,8 @@ const SWAP_DELAY_MS = 220;
 const TOTAL_DURATION_MS = 480;
 
 const LABELS: Record<string, string> = {
-  [PATHS.home]: 'Retour à la colonie...',
-  [PATHS.login]: 'Accès aux portes de la colonie...',
+  [PATHS.home]: 'Retour à SteamCity...',
+  [PATHS.login]: 'Accès aux portes de SteamCity...',
   [PATHS.register]: 'Ouverture du registre...',
 };
 

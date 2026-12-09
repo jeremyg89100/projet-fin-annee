@@ -102,7 +102,7 @@ export function CommunityPollsPage() {
         )}
 
         <div className="polls__list-header">
-          <p>Les décisions de la colonie se prennent ensemble.</p>
+          <p>Les décisions de SteamCity se prennent ensemble.</p>
 
           <button
             type="button"
