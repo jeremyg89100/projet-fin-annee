@@ -28,6 +28,7 @@ import { LEGACY_PATHS, PATHS } from "./paths";
 import { CheckoutCancelPage } from "../pages/CheckoutCancelPage";
 import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
 import { OrdersPage } from "../pages/OrdersPage";
+import { EditorDashboardPage } from "../pages/editor/EditorDashboardPage";
 
 export function AppRoutes() {
   const location = useLocation();
@@ -90,6 +91,8 @@ export function AppRoutes() {
           <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />
           <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
           <Route path={PATHS.adminLog} element={<AdminLogDetailPage />} />
+
+          <Route path={PATHS.editor} element={<EditorDashboardPage />} />
         </Route>
       </Routes>
     </div>
