@@ -71,5 +71,41 @@
     "method": "POST",
     "path": "/api/v1/auth/logout",
     "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T14:01:58.694Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Email ou mot de passe incorrect",
+    "stack": "AppError: Email ou mot de passe incorrect\n    at Module.login (/app/backend/src/auth/auth.service.ts:110:11)\n    at async loginHandler (/app/backend/src/auth/auth.controller.ts:56:20)"
+  },
+  {
+    "date": "2026-12-09T14:02:02.915Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:02:03.009Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:02:39.385Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:02:39.601Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
   }
 ]

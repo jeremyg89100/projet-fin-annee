@@ -18,7 +18,7 @@ export function RegisterPage() {
             <h1 className="colony-hero__title">
               Rejoindre
               <br />
-              la colonie.
+              SteamCity.
             </h1>
             <p className="colony-hero__subtitle">
               Inscris-toi au registre pour accéder à la boutique et suivre tes commandes.
