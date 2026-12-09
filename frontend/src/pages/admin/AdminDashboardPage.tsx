@@ -8,10 +8,12 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { PATHS } from "../../routes/paths";
 import { getErrorMessage } from "../../utils/errors";
 import { PromoCodeModal } from "./PromoCodeModal";
+import { PromoCodesListModal } from "./PromoCodesListModal";
 import "../../styles/pages/admin-dashboard.css";
 
 export function AdminDashboardPage() {
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
+  const [isPromoListModalOpen, setIsPromoListModalOpen] = useState(false);
   const [createdPromoCode, setCreatedPromoCode] = useState<string | null>(null);
   const [isUpdatingToxicity, setIsUpdatingToxicity] = useState(false);
   const [toxicityMessage, setToxicityMessage] = useState<string | null>(null);
@@ -138,6 +140,14 @@ export function AdminDashboardPage() {
             >
               + Créer un code promo
             </button>
+
+            <button
+              type="button"
+              className="bouton bouton--contour admin__action"
+              onClick={() => setIsPromoListModalOpen(true)}
+            >
+              Afficher tous les codes promo
+            </button>
           </div>
         </section>
 
@@ -203,7 +213,6 @@ export function AdminDashboardPage() {
             </h2>
             <hr className="separateur" />
           </div>
-          
 
           <div className="admin__actions">
             <Link
@@ -249,7 +258,6 @@ export function AdminDashboardPage() {
             </Link>
           </div>
         </section>
-
 
         {/* Rangée 3 (Desktop 3 + 3) : Suivi & Maintenance */}
         <section
@@ -307,6 +315,10 @@ export function AdminDashboardPage() {
           onClose={() => setIsPromoModalOpen(false)}
           onCreated={setCreatedPromoCode}
         />
+      )}
+
+      {isPromoListModalOpen && (
+        <PromoCodesListModal onClose={() => setIsPromoListModalOpen(false)} />
       )}
     </main>
   );

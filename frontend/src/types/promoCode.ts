@@ -8,3 +8,14 @@ export interface NewPromoCode {
   startsAt: string;
   expiresAt: string;
 }
+
+export interface PromoCode {
+  id: string;
+  code: string;
+  type: PromoCodeType;
+  amount: number | string;
+  startsAt: string;
+  expiresAt: string;
+  isActive: boolean;
+  createdAt?: string;
+}
