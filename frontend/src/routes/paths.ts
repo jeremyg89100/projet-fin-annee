@@ -24,6 +24,7 @@ export const PATHS = {
   contact: "/contact",
   calendar: "/calendrier",
   privacy: "/confidentialite",
+  editor: "/editeur",
   admin: "/admin",
   adminAddProduct: "/admin/produits/ajouter",
   adminUsers: "/admin/utilisateurs",

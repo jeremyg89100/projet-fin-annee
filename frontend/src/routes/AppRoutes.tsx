@@ -28,6 +28,7 @@ import { LEGACY_PATHS, PATHS } from "./paths";
 import { CheckoutCancelPage } from "../pages/CheckoutCancelPage";
 import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
 import { OrdersPage } from "../pages/OrdersPage";
+import { EditorDashboardPage } from "../pages/editor/EditorDashboardPage";
 import { CreatePollPage } from "../pages/polls/CreatePollPage";
 import { CommunityPollsPage } from "../pages/polls/CommunityPollsPage";
 import { PollVotePage } from "../pages/polls/PollVotePage";
@@ -94,6 +95,8 @@ export function AppRoutes() {
           <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />
           <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
           <Route path={PATHS.adminLog} element={<AdminLogDetailPage />} />
+
+          <Route path={PATHS.editor} element={<EditorDashboardPage />} />
 
           <Route path={PATHS.polls} element={<CommunityPollsPage />}/>
           <Route path={PATHS.adminCreatePoll} element={ <CreatePollPage />}/>
