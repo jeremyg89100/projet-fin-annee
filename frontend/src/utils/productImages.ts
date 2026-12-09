@@ -28,17 +28,21 @@ function toSlug(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
-/**
- * Retourne l'URL de l'image d'un produit.
- * Priorité à l'URL fournie par l'API si elle existe, sinon on cherche dans public/products.
- */
-export function getProductImageUrl(name: string, imageUrl?: string | null): string | null {
-  if (imageUrl) {
-    return imageUrl;
-  }
-
+function getLocalProductImage(name: string): string | null {
   const slug = toSlug(name);
   const keyword = Object.keys(PRODUCT_IMAGE_FILES).find((key) => slug.includes(key));
 
   return keyword ? `${PRODUCT_IMAGE_FOLDER}${PRODUCT_IMAGE_FILES[keyword]}` : null;
+}
+
+/**
+ * Liste des images à essayer, dans l'ordre :
+ * l'URL fournie par l'API (si elle existe), puis l'image locale de public/products.
+ */
+export function getProductImageSources(name: string, imageUrl?: string | null): string[] {
+  const sources = [imageUrl, getLocalProductImage(name)].filter(
+    (source): source is string => Boolean(source),
+  );
+
+  return [...new Set(sources)];
 }
