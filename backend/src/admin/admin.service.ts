@@ -206,6 +206,22 @@ export async function ajoutCodePromo(input: CreatePromoCodeInput) {
   });
 }
 
+export async function getPromoCode() {
+  return prisma.discount.findMany({
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      code: true,
+      type: true,
+      amount: true,
+      startsAt: true,
+      expiresAt: true,
+      isActive: true,
+      createdAt: true,
+    },
+  });
+}
+
 export async function syncDiscountStatus() {
   const now = new Date();
 
