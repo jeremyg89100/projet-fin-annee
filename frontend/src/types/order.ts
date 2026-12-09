@@ -20,7 +20,9 @@ export interface OrderSummary {
 
 export interface Order {
   id: string;
+  userId?: string;
   orderNumber?: string;
+  status?: string;
   items: OrderItem[];
   total: number;
   paymentMethod: string;
@@ -44,6 +46,7 @@ export interface ApiOrderItem {
 
 export interface ApiUserOrderSummary {
   id?: string | number;
+  userId?: string;
   orderId?: string | number;
   orderNumber?: string;
   total?: number | string;
