@@ -23,8 +23,6 @@ router.get("/promo-code", adminController.listPromoCodes);
 
 router.post("/promo-code", adminController.ajoutCodePromo);
 
-router.get('/promo-code', adminController.listPromoCode);
-
 router.post("/userBan/:userId", adminController.toggleBan);
 
 export default router;
