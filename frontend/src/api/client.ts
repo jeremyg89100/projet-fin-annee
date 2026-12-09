@@ -25,6 +25,7 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export interface RequestOptions {
   method?: HttpMethod;
   body?: unknown;
+  cache?: RequestCache;
   /** Message affiché pour un code HTTP quand le serveur n'en fournit pas. */
   errorMessages?: Partial<Record<number, string>>;
 }
@@ -64,25 +65,31 @@ function readServerMessage(data: unknown): string | undefined {
  * ajoute le token, sérialise le corps, gère le délai d'attente et transforme les erreurs en `ApiError`.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, errorMessages = {} } = options;
-  const token = getToken();
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const {
+    method = 'GET',
+    body,
+    cache = 'no-store',
+    errorMessages = {},
+  } = options;
+  const authToken = getToken();
+  const abortController = new AbortController();
+  const timeoutId = setTimeout(() => abortController.abort(), REQUEST_TIMEOUT_MS);
 
-  let response: Response;
+  let httpResponse: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    httpResponse = await fetch(`${API_BASE_URL}${path}`, {
       method,
+      cache,
       headers: {
         Accept: 'application/json',
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
-        ...(token && { Authorization: `Bearer ${token}` }),
+        ...(authToken && { Authorization: `Bearer ${authToken}` }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: controller.signal,
+      signal: abortController.signal,
     });
-  } catch (error) {
-    const timedOut = error instanceof DOMException && error.name === 'AbortError';
+  } catch (networkError) {
+    const timedOut = networkError instanceof DOMException && networkError.name === 'AbortError';
     throw new ApiError(
       timedOut
         ? 'Le serveur met trop de temps à répondre. Réessaie dans un instant.'
@@ -93,16 +100,24 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     clearTimeout(timeoutId);
   }
 
-  const data = await readJson(response);
+  if (httpResponse.status === 401) {
+    clearToken();
+  }
 
-  if (response.status === 401) clearToken();
+  if (httpResponse.status === 304) {
+    return {} as T;
+  }
 
-  if (!response.ok) {
+  const payload = await readJson(httpResponse);
+
+  if (!httpResponse.ok) {
     throw new ApiError(
-      readServerMessage(data) ?? errorMessages[response.status] ?? defaultErrorMessage(response.status),
-      response.status,
+      readServerMessage(payload) ??
+        errorMessages[httpResponse.status] ??
+        defaultErrorMessage(httpResponse.status),
+      httpResponse.status,
     );
   }
 
-  return (data ?? {}) as T;
+  return (payload ?? {}) as T;
 }

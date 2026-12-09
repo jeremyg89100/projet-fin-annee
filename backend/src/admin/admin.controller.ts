@@ -133,6 +133,19 @@ export async function listLogger(
   }
 }
 
+export async function listPromoCodes(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const promoCodes = await adminService.getPromoCodes();
+    return res.status(200).json({ promoCodes });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export async function ajoutCodePromo(req: Request, res: Response) {
   const { code, type, amount, startsAt, expiresAt } = req.body ?? {};
 

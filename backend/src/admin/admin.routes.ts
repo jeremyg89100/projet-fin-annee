@@ -19,9 +19,9 @@ router.patch("/userRole/:userId", adminController.changeRole);
 
 router.get("/logger-dev", adminController.listLogger);
 
-router.post("/promo-code", adminController.ajoutCodePromo);
+router.get("/promo-code", adminController.listPromoCodes);
 
-router.get('/promo-code', adminController.listPromoCode);
+router.post("/promo-code", adminController.ajoutCodePromo);
 
 router.delete('/promo-code/:id', adminController.deleteCodePromo);
 
