@@ -31,4 +31,11 @@ router.post(
   productController.createProduct,
 );
 
+router.delete(
+  "/:productId",
+  authMiddleware,
+  requireEditor,
+  productController.deleteProduct,
+);
+
 export default router;
