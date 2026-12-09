@@ -1,8 +1,19 @@
 import Stripe from "stripe";
+import { env } from "../config/env.js";
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-import { OrderService } from "../order/order.service.js";
+import type {
+  CreateCheckoutSessionParams,
+  VerifyCheckoutSessionParams,
+} from "../schemas/stripe.schema.js";
+import {
+  getOrderDetails,
+  markOrderAsCancelled,
+  markOrderAsPaid,
+  markOrderAsPaymentFailed,
+  refundOrder,
+} from "../order/order.service.js";
 
-const orderService = new OrderService();
 let cachedStripeClient: Stripe | null = null;
 
 function getStripeClient(): Stripe {
@@ -10,11 +21,12 @@ function getStripeClient(): Stripe {
     return cachedStripeClient;
   }
 
-  const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
+  const secretKey = env.STRIPE_SECRET_KEY?.trim();
   if (!secretKey) {
-    throw new StripeServiceError(
-      "Le paiement Stripe n'est pas configuré sur le serveur.",
+    throw new AppError(
       503,
+      "Le paiement Stripe n'est pas configuré sur le serveur.",
+      "STRIPE_NOT_CONFIGURED",
     );
   }
 
@@ -26,10 +38,20 @@ function toCents(amount: unknown): number {
   return Math.round(Number(amount) * 100);
 }
 
+function extractPaymentIntentId(
+  paymentIntent: string | Stripe.PaymentIntent | null | undefined,
+): string | null {
+  if (!paymentIntent) {
+    return null;
+  }
+  if (typeof paymentIntent === "string") {
+    return paymentIntent;
+  }
+  return paymentIntent.id;
+}
+
 function resolveFrontendUrl(requestOrigin?: string): string {
-  const defaultUrl = (
-    process.env.FRONTEND_URL ?? "http://127.0.0.1:5173"
-  ).replace(/\/$/, "");
+  const defaultUrl = env.FRONTEND_URL.replace(/\/$/, "");
 
   if (!requestOrigin) {
     return defaultUrl;
@@ -45,55 +67,84 @@ function resolveFrontendUrl(requestOrigin?: string): string {
   return allowedOrigins.has(normalized) ? normalized : defaultUrl;
 }
 
-export class StripeServiceError extends Error {
-  statusCode: number;
+// on se fait une petite fonction d'aide sinon c'est ignoble...
+function getErrorStatusCode(error: unknown): number | null {
+  if (error instanceof AppError) {
+    return error.statusCode;
+  }
 
-  constructor(message: string, statusCode: number) {
-    super(message);
-    this.statusCode = statusCode;
+  return null;
+}
+
+// initie une transition d'état de commande pour ignorer toutes les erreurs sans rapport avec stripe et éviter un retry de 72h en boucle
+async function runWebhookTransition(
+  eventType: string,
+  orderId: string,
+  action: () => Promise<unknown>,
+): Promise<void> {
+  try {
+    await action();
+  } catch (error) {
+    const statusCode = getErrorStatusCode(error);
+    const isIgnorableWebhookError = statusCode === 404 || statusCode === 409;
+
+    if (isIgnorableWebhookError) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      console.warn(
+        `[stripe-webhook] Transition ignorée (${eventType}, commande ${orderId}) : ${errorMessage}`,
+      );
+      return;
+    }
+
+    throw error;
   }
 }
 
-export async function createCheckoutSessionForOrder(params: {
-  orderId: string;
-  requesterUserId: string;
-  requesterRole?: string;
-  requestOrigin?: string;
-}) {
+export async function createCheckoutSessionForOrder(
+  params: CreateCheckoutSessionParams,
+) {
   const order = await prisma.order.findUnique({
     where: { id: params.orderId },
     include: { items: true },
   });
 
   if (!order) {
-    throw new StripeServiceError("Commande introuvable.", 404);
+    throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
   }
 
   if (
     order.userId !== params.requesterUserId &&
     params.requesterRole !== "ADMIN"
   ) {
-    throw new StripeServiceError(
-      "Vous n'avez pas accès à cette commande.",
+    throw new AppError(
       403,
+      "Vous n'avez pas accès à cette commande.",
+      "ORDER_FORBIDDEN",
     );
   }
 
   if (order.status !== "PENDING") {
-    throw new StripeServiceError(
-      `Cette commande ne peut plus être payée (statut actuel : ${order.status}).`,
+    throw new AppError(
       409,
+      `Cette commande ne peut plus être payée (statut actuel : ${order.status}).`,
+      "ORDER_NOT_PAYABLE",
     );
   }
 
   if (order.items.length === 0) {
-    throw new StripeServiceError("La commande ne contient aucun article.", 400);
+    throw new AppError(
+      400,
+      "La commande ne contient aucun article.",
+      "ORDER_EMPTY",
+    );
   }
 
   if (toCents(order.totalAmount) < 50) {
-    throw new StripeServiceError(
-      "Le montant minimum pour un paiement est de 0,50 €.",
+    throw new AppError(
       400,
+      "Le montant minimum pour un paiement est de 0,50 €.",
+      "AMOUNT_TOO_LOW",
     );
   }
 
@@ -146,9 +197,10 @@ export async function createCheckoutSessionForOrder(params: {
   });
 
   if (!session.url) {
-    throw new StripeServiceError(
-      "Stripe n'a pas renvoyé d'URL de paiement",
+    throw new AppError(
       502,
+      "Stripe n'a pas renvoyé d'URL de paiement.",
+      "STRIPE_NO_URL",
     );
   }
 
@@ -158,25 +210,28 @@ export async function createCheckoutSessionForOrder(params: {
   };
 }
 
-export async function verifyCheckoutSession(params: {
-  sessionId: string;
-  requesterUserId: string;
-  requesterRole: string;
-}) {
+export async function verifyCheckoutSession(
+  params: VerifyCheckoutSessionParams,
+) {
   const stripe = getStripeClient();
 
   let session: Stripe.Checkout.Session;
   try {
     session = await stripe.checkout.sessions.retrieve(params.sessionId);
   } catch {
-    throw new StripeServiceError("Session de paiement introuvable.", 404);
+    throw new AppError(
+      404,
+      "Session de paiement introuvable.",
+      "STRIPE_SESSION_NOT_FOUND",
+    );
   }
 
   const orderId = session.metadata?.orderId ?? session.client_reference_id;
   if (!orderId) {
-    throw new StripeServiceError(
-      "Aucune commande associée à cette session de paiement.",
+    throw new AppError(
       404,
+      "Aucune commande associée à cette session de paiement.",
+      "ORDER_NOT_FOUND",
     );
   }
 
@@ -186,24 +241,28 @@ export async function verifyCheckoutSession(params: {
   });
 
   if (!existingOrder) {
-    throw new StripeServiceError("Commande introuvable.", 404);
+    throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
   }
 
   if (
     existingOrder.userId !== params.requesterUserId &&
     params.requesterRole !== "ADMIN"
   ) {
-    throw new StripeServiceError(
-      "Vous n'avez pas accès à cette commande.",
+    throw new AppError(
       403,
+      "Vous n'avez pas accès à cette commande.",
+      "ORDER_FORBIDDEN",
     );
   }
 
   if (session.payment_status === "paid" && existingOrder.status === "PENDING") {
-    await orderService.markOrderAsPaid(existingOrder.id);
+    await markOrderAsPaid(
+      existingOrder.id,
+      extractPaymentIntentId(session.payment_intent),
+    );
   }
 
-  const updatedOrder = await orderService.getOrderDetails(
+  const updatedOrder = await getOrderDetails(
     existingOrder.userId,
     existingOrder.id,
   );
@@ -232,55 +291,84 @@ export async function verifyCheckoutSession(params: {
   };
 }
 
-export async function cancelPendingOrder(params: {
-  orderId: string;
-  requesterUserId: string;
-  requesterRole: string;
-}) {
+export async function refundOrderPayment(
+  orderId: string,
+  restoreStock: boolean,
+) {
   const order = await prisma.order.findUnique({
-    where: { id: params.orderId },
-    select: { id: true, userId: true, status: true, orderNumber: true },
+    where: { id: orderId },
+    select: {
+      id: true,
+      status: true,
+      payments: {
+        where: { provider: "STRIPE", status: "SUCCEEDED" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { providerPaymentId: true },
+      },
+    },
   });
 
   if (!order) {
-    throw new StripeServiceError("Commande introuvable.", 404);
+    throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
   }
 
-  if (
-    order.userId !== params.requesterUserId &&
-    params.requesterRole !== "ADMIN"
-  ) {
-    throw new StripeServiceError(
-      "Vous n'avez pas accès à cette commande.",
-      403,
+  // Déjà remboursée : on ne touche ni à Stripe ni au stock
+  if (order.status === "REFUNDED") {
+    return refundOrder(orderId, restoreStock);
+  }
+
+  if (order.status !== "PAID") {
+    throw new AppError(
+      409,
+      `Seule une commande payée peut être remboursée (statut actuel : ${order.status}).`,
+      "ORDER_NOT_REFUNDABLE",
     );
   }
 
-  if (order.status === "PENDING") {
-    const cancelledOrder = await orderService.markOrderAsCancelled(
-      order.id,
-      order.userId,
+  const paymentIntentId = order.payments[0]?.providerPaymentId;
+  if (!paymentIntentId) {
+    throw new AppError(
+      409,
+      "Aucun paiement Stripe n'est enregistré pour cette commande : à rembourser depuis le tableau de bord Stripe.",
+      "PAYMENT_INTENT_MISSING",
     );
-    return {
-      orderId: cancelledOrder.id,
-      orderNumber: cancelledOrder.orderNumber,
-      status: cancelledOrder.status,
-    };
   }
 
-  return {
-    orderId: order.id,
-    orderNumber: order.orderNumber,
-    status: order.status,
-  };
+  const stripe = getStripeClient();
+
+  try {
+    await stripe.refunds.create(
+      {
+        payment_intent: paymentIntentId,
+        metadata: { orderId: order.id },
+      },
+      { idempotencyKey: `refund-order-${order.id}` },
+    );
+  } catch (error) {
+    //
+    const stripeCode = (error as { code?: string }).code;
+    if (stripeCode !== "charge_already_refunded") {
+      const message =
+        error instanceof Error ? error.message : "erreur inconnue";
+      throw new AppError(
+        502,
+        `Stripe a refusé le remboursement : ${message}`,
+        "STRIPE_REFUND_FAILED",
+      );
+    }
+  }
+
+  return refundOrder(orderId, restoreStock);
 }
 
 export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
+  const webhookSecret = env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
-    throw new StripeServiceError(
-      "STRIPE_WEBHOOK_SECRET manquante dans le .env",
+    throw new AppError(
       500,
+      "STRIPE_WEBHOOK_SECRET manquante dans le .env",
+      "STRIPE_WEBHOOK_NOT_CONFIGURED",
     );
   }
 
@@ -291,10 +379,12 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
     event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Signature Invalide";
-    throw new StripeServiceError(
-      `Signature webhook invalide : ${message}`,
+      error instanceof Error ? error.message : "Signature invalide";
+
+    throw new AppError(
       400,
+      `Signature webhook invalide : ${message}`,
+      "INVALID_WEBHOOK_SIGNATURE",
     );
   }
 
@@ -302,8 +392,14 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
+
       if (orderId) {
-        await orderService.markOrderAsPaid(orderId);
+        await runWebhookTransition(event.type, orderId, () =>
+          markOrderAsPaid(
+            orderId,
+            extractPaymentIntentId(session.payment_intent),
+          ),
+        );
       }
       break;
     }
@@ -311,13 +407,17 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
     case "checkout.session.expired": {
       const session = event.data.object as Stripe.Checkout.Session;
       const orderId = session.metadata?.orderId ?? session.client_reference_id;
+
       if (orderId) {
         const order = await prisma.order.findUnique({
           where: { id: orderId },
-          select: { id: true, userId: true },
+          select: { id: true, userId: true, status: true },
         });
-        if (order) {
-          await orderService.markOrderAsCancelled(order.id, order.userId);
+
+        if (order && order.status === "PENDING") {
+          await runWebhookTransition(event.type, orderId, () =>
+            markOrderAsCancelled(order.id, order.userId),
+          );
         }
       }
       break;
@@ -326,8 +426,11 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
     case "payment_intent.payment_failed": {
       const intent = event.data.object as Stripe.PaymentIntent;
       const orderId = intent.metadata?.orderId;
+
       if (orderId) {
-        await orderService.markOrderAsPaymentFailed(orderId);
+        await runWebhookTransition(event.type, orderId, () =>
+          markOrderAsPaymentFailed(orderId),
+        );
       }
       break;
     }

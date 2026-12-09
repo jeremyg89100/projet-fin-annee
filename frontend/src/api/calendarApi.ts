@@ -25,7 +25,7 @@ export interface CalendarRangeResponse {
   start: string;
   end: string;
   calendarEvents: CalendarEventItem[];
-  shiftNotes: ShiftNoteItem[];
+  shiftNotes?: ShiftNoteItem[];
 }
 
 export function getCalendarRange(
@@ -67,6 +67,19 @@ export function createShiftNote(input: {
     errorMessages: {
       401: "Tu dois être connecté pour ajouter une note.",
       400: "Le contenu de la note est invalide.",
+    },
+  });
+}
+
+export function getShiftNotes(
+  start: string,
+  end: string,
+): Promise<{ start: string; end: string; shiftNotes: ShiftNoteItem[] }> {
+  const params = new URLSearchParams({ start, end });
+  return apiRequest(`/notes?${params.toString()}`, {
+    errorMessages: {
+      401: "Tu dois être connecté pour voir les notes.",
+      403: "Accès réservé aux administrateurs.",
     },
   });
 }

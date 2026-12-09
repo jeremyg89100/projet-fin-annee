@@ -1,7 +1,6 @@
 import { Response, Request, NextFunction } from "express";
 import { UserRole } from "../generated/prisma/enums.js";
 import * as adminService from "./admin.service.js";
-import { AuthenticatedRequest } from "../middlewares/admin.middleware.js";
 
 const limit = 10;
 
@@ -134,7 +133,7 @@ export async function listLogger(
   }
 }
 
-export async function ajoutCodePromo(req: AuthenticatedRequest, res: Response) {
+export async function ajoutCodePromo(req: Request, res: Response) {
   const { code, type, amount, startsAt, expiresAt } = req.body ?? {};
 
   if (

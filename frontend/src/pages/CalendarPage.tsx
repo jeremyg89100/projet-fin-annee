@@ -4,6 +4,7 @@ import {
   createCalendarEvent,
   createShiftNote,
   getCalendarRange,
+  getShiftNotes,
   type CalendarCategory,
   type CalendarEventItem,
   type ShiftNoteItem,
@@ -82,10 +83,17 @@ export function CalendarPage() {
     data,
     error: loadError,
     isLoading,
-  } = useAsyncData(
-    () => getCalendarRange(range.start, range.end),
-    [range.start, range.end, reloadKey],
-  );
+  } = useAsyncData(async () => {
+    const calendar = await getCalendarRange(range.start, range.end);
+
+    if (!isAdmin) {
+      return { ...calendar, shiftNotes: [] };
+    }
+
+    const notes = await getShiftNotes(range.start, range.end);
+
+    return { ...calendar, shiftNotes: notes.shiftNotes };
+  }, [range.start, range.end, reloadKey, isAdmin]);
 
   const eventsByDay = useMemo(() => {
     const grouped: Record<string, CalendarEventItem[]> = {};

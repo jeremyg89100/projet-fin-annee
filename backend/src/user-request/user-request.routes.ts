@@ -1,16 +1,20 @@
 import { Router } from "express";
-import { userRequestController } from "./user-request.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
 import { requireAdmin } from "../middlewares/admin.middleware.js";
+import { publicFormLimiter } from "../middlewares/rate-limite.middleware.js";
+import {
+  createUserRequestController,
+  deleteUserRequestController,
+  getUserRequestsController,
+} from "./user-request.controller.js";
 
 const userRequestRouter = Router();
 
-userRequestRouter.post("/", userRequestController.createRequest);
+userRequestRouter.post("/", publicFormLimiter, createUserRequestController);
 
 userRequestRouter.use(authMiddleware);
 
-userRequestRouter.get("/", requireAdmin, userRequestController.getAll);
-
-userRequestRouter.delete("/:id", requireAdmin, userRequestController.delete);
+userRequestRouter.get("/", requireAdmin, getUserRequestsController);
+userRequestRouter.delete("/:id", requireAdmin, deleteUserRequestController);
 
 export default userRequestRouter;
