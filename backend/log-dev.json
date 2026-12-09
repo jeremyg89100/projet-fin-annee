@@ -660,5 +660,19 @@
     "method": "GET",
     "path": "/api/v1/products/1",
     "message": "Internal Server Error"
+  },
+  {
+    "date": "2026-12-09T09:51:34.195Z",
+    "statusCode": 503,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Service Unavailable"
+  },
+  {
+    "date": "2026-12-09T09:51:45.326Z",
+    "statusCode": 503,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Service Unavailable"
   }
 ]
