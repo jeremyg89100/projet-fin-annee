@@ -213,6 +213,32 @@ export async function ajoutCodePromo(req: Request, res: Response) {
   }
 }
 
+export async function listPromoCode(req: Request, res: Response, next: NextFunction) {
+  try {
+        const codes = await adminService.getPromoCode();
+        return res.status(200).json({ data: codes, total: codes.length });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+export async function deleteCodePromo(req: Request, res: Response, next: NextFunction) {
+    const id = req.params.id;
+
+    if (typeof id !== "string" || id.trim() === "") {
+        return res.status(400).json({ error: "id invalide" });
+    }
+    try {
+        const deleted = await adminService.deleteCodePromo(id);
+        return res.status(200).json({ message: "Code promo supprimé", data: deleted });
+    } catch (err: any) {
+        if (err.code === "P2025") {
+            return res.status(404).json({ error: "Code promo introuvable" });
+        }
+        return next(err);
+    }
+}
+
 export async function toggleBan(
   req: Request<{ userId: string }>,
   res: Response,
