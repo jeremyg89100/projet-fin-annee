@@ -7,9 +7,12 @@ import {
   getOrderDetailsController,
   getUserOrdersController,
   refundOrderController,
+  validatePromoCodeController,
 } from "./order.controller.js";
 
 const orderRouter = Router();
+
+orderRouter.get("/promo-code/:code", validatePromoCodeController);
 
 orderRouter.use(authMiddleware);
 

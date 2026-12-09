@@ -3,14 +3,18 @@ import { z } from "zod";
 import {
   productIdSchema,
   updateProductSchema,
-  createProductSchema
+  createProductSchema,
 } from "../schemas/product.schema.js";
 import * as productsService from "./products.service.js";
 
 const PAGE_LIMIT = 10;
 const HOME_PRODUCTS_LIMIT = 6;
 
-export async function listProducts(req: Request, res: Response, next: NextFunction) {
+export async function listProducts(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
     const rawSort = Array.isArray(req.query.sort)
@@ -95,7 +99,7 @@ export async function getHomeProducts(
 export async function createProduct(
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) {
   try {
     const parsedData = createProductSchema.parse(req.body);
@@ -105,5 +109,23 @@ export async function createProduct(
     return res.status(201).json(product);
   } catch (error) {
     next(error);
+  }
+}
+
+export async function deleteProduct(
+  req: Request<{ productId: string }>,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsedId = productIdSchema.safeParse(req.params.productId);
+    if (!parsedId.success) {
+      return res.status(400).json({ error: "Identifiant produit invalide." });
+    }
+
+    await productsService.deleteProduct(parsedId.data);
+    return res.status(204).send();
+  } catch (error) {
+    return next(error);
   }
 }

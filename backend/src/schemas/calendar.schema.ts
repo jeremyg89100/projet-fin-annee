@@ -39,6 +39,10 @@ export const createNoteSchema = z.object({
     .max(2000),
 });
 
+export const calendarIdParamSchema = z.object({
+  id: z.uuid("Identifiant invalide"),
+});
+
 export type CalendarCategoryInput = z.infer<typeof createEventSchema>["type"];
 export type ShiftPeriodInput = z.infer<typeof createNoteSchema>["shiftPeriod"];
 export type CreateCalendarEventInput = z.infer<typeof createEventSchema>;
