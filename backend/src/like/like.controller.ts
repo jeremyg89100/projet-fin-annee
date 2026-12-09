@@ -1,14 +1,10 @@
-import type { NextFunction, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import type { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
-import { LikeServiceError, toggleProductLike } from "./like.service.js";
-
-const likeParamsSchema = z.object({
-  productId: z.uuid("productId doit être un UUID valide"),
-});
+import { likeParamsSchema } from "../schemas/like.schema.js";
+import { toggleProductLike } from "./like.service.js";
 
 export async function toggleProductLikeController(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {
@@ -33,9 +29,6 @@ export async function toggleProductLikeController(
 
     return res.status(200).json(result);
   } catch (error) {
-    if (error instanceof LikeServiceError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
     return next(error);
   }
 }

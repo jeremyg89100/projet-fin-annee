@@ -1,19 +1,25 @@
 import request from "supertest";
 import Stripe from "stripe";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const WEBHOOK_SECRET = "whsec_secret_de_test";
 
 const orders = vi.hoisted(() => ({
   markOrderAsPaid: vi.fn(),
   markOrderAsCancelled: vi.fn(),
   markOrderAsPaymentFailed: vi.fn(),
+}));
+
+vi.mock("../config/env.js", () => ({
+  env: {
+    NODE_ENV: "test",
+    PORT: 3000,
+    DATABASE_URL: "postgresql://test:test@localhost:5432/test",
+    JWT_SECRET: "test-jwt-secret-minimum-32-characters-long",
+    FRONTEND_URL: "http://127.0.0.1:5173",
+    STRIPE_SECRET_KEY: "sk_test_factice",
+    STRIPE_WEBHOOK_SECRET: "whsec_secret_de_test",
+  },
 }));
 
 vi.mock("../lib/prisma.js", () => ({
@@ -23,26 +29,21 @@ vi.mock("../queues/checkEmail.queue.js", () => ({
   verificationEmailQueue: { add: vi.fn() },
 }));
 vi.mock("../order/order.service.js", () => ({
-  OrderService: class {
-    markOrderAsPaid = orders.markOrderAsPaid;
-    markOrderAsCancelled = orders.markOrderAsCancelled;
-    markOrderAsPaymentFailed = orders.markOrderAsPaymentFailed;
-    getOrderDetails = vi.fn();
-  },
+  markOrderAsPaid: orders.markOrderAsPaid,
+  markOrderAsCancelled: orders.markOrderAsCancelled,
+  markOrderAsPaymentFailed: orders.markOrderAsPaymentFailed,
+  getOrderDetails: vi.fn(),
+  refundOrder: vi.fn(),
+  createOrder: vi.fn(),
+  getUserOrders: vi.fn(),
 }));
 
 import { app } from "../app.js";
 import { prisma } from "../lib/prisma.js";
 
-const WEBHOOK_SECRET = "whsec_secret_de_test";
 const URL = "/api/v1/stripe/webhook";
 const stripe = new Stripe("sk_test_factice");
 
-beforeAll(() => {
-  vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_factice");
-  vi.stubEnv("STRIPE_WEBHOOK_SECRET", WEBHOOK_SECRET);
-});
-afterAll(() => vi.unstubAllEnvs());
 beforeEach(() => vi.resetAllMocks());
 
 // Fabrique un évènement Stripe et sa vraie signature, comme le ferait Stripe.
@@ -111,6 +112,7 @@ describe("POST /api/v1/stripe/webhook", () => {
     vi.mocked(prisma.order.findUnique).mockResolvedValue({
       id: "order-1",
       userId: "u1",
+      status: "PENDING",
     } as any);
     const { payload, signature } = signedEvent("checkout.session.expired");
 

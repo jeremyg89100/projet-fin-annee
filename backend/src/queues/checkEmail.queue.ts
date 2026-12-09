@@ -1,29 +1,24 @@
-import { Redis } from "ioredis";
 import { Queue, Worker, UnrecoverableError } from "bullmq";
 import { getEmailTransporter, isTemporarySmtpError } from "../lib/mailer.js";
+import type { VerificationEmailJobData } from "../schemas/queue.schema.js";
 import { buildMailRegisterHtml } from "../templates/mailRegister.js";
 import { buildMailForgottenPasswordHtml } from "../templates/forgottenPassword.js";
 import { buildMailVerificationHtml } from "../templates/mailVerification.js";
 
-export interface VerificationEmailJobData {
-  recipientEmail: string;
-  nom: string;
-  prenom: string;
-  tokenOrCode: string;
-  type?: "REGISTER" | "FORGOT_PASSWORD" | "2FA";
-}
+export type { VerificationEmailJobData };
 
-const redisClient = new Redis({
+// On initie une connection Redis séparée BullMQ s'en charge auto
+const redisConnectionOptions = {
   host: (process.env.REDIS_HOST ?? "127.0.0.1").trim(),
   port: Number(process.env.REDIS_PORT ?? 6379),
   password: process.env.REDIS_PASSWORD?.trim() || undefined,
   maxRetriesPerRequest: null,
-});
+};
 
 export const verificationEmailQueue = new Queue<VerificationEmailJobData>(
   "email-verification",
   {
-    connection: redisClient,
+    connection: redisConnectionOptions,
     defaultJobOptions: {
       attempts: 5,
       backoff: {
@@ -95,7 +90,7 @@ export function startVerificationEmailWorker(): Worker<VerificationEmailJobData>
         throw error;
       }
     },
-    { connection: redisClient },
+    { connection: redisConnectionOptions },
   );
 
   emailWorker.on("failed", (job, error) => {

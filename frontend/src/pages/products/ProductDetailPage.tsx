@@ -99,8 +99,6 @@ export function ProductDetailPage() {
           <p className="produit-detail__description">{product.description || 'Aucune description disponible.'}</p>
 
           <hr className="separateur" />
-          <p className="produit-detail__proprietes">Propriétés du produit</p>
-          <hr className="separateur" />
 
           <div className="produit-detail__ligne">
             <span className="produit-detail__label">Quantité</span>

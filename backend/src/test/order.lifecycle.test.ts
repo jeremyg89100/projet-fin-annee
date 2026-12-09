@@ -9,16 +9,23 @@ vi.mock("../logs/publicLog.service.js", () => ({
 }));
 
 import { prisma } from "../lib/prisma.js";
-import { OrderService } from "../order/order.service.js";
-
-const service = new OrderService();
+import {
+  getOrderDetails,
+  markOrderAsCancelled,
+  markOrderAsPaid,
+  refundOrder,
+} from "../order/order.service.js";
 
 function makeTx() {
   return {
     order: {
       findFirst: vi.fn(),
       findUnique: vi.fn(),
-      update: vi.fn(async ({ data }: any) => ({ id: "o1", ...data })),
+      updateMany: vi.fn(),
+    },
+    payment: {
+      create: vi.fn(),
+      updateMany: vi.fn(),
     },
     product: { findUnique: vi.fn(), update: vi.fn() },
   };
@@ -26,68 +33,86 @@ function makeTx() {
 
 let tx: ReturnType<typeof makeTx>;
 
-// Un article dont le produit a été supprimé (productId null) doit être ignoré.
 const items = [
-  { productId: "p1", quantity: 2 },
-  { productId: null, quantity: 1 },
+  { productId: "p1", productName: "Bunker Ration", quantity: 2 },
+  { productId: null, productName: "Ancien produit", quantity: 1 },
 ];
 const orderWith = (status: string) => ({
   id: "o1",
   userId: "u1",
   status,
+  totalAmount: "20.00",
+  currency: "EUR",
   items,
   user: { firstName: "Ana", lastName: "Test" },
 });
 const stockRestored = {
   where: { id: "p1" },
-  data: { stockQuantity: { increment: 2 }, purchasesCount: { decrement: 2 } },
+  data: { stockQuantity: { increment: 2 }, purchasesCount: 3 },
 };
 
 beforeEach(() => {
   vi.resetAllMocks();
   tx = makeTx();
+  tx.order.updateMany.mockResolvedValue({ count: 1 });
+  tx.payment.create.mockResolvedValue({ id: "pay-1" });
+  tx.payment.updateMany.mockResolvedValue({ count: 1 });
+  tx.product.findUnique.mockResolvedValue({
+    id: "p1",
+    name: "Bunker Ration",
+    basePrice: "10",
+    currentPrice: "10",
+    viewsCount: 0,
+    purchasesCount: 5,
+    stockQuantity: 10,
+    referenceStock: 10,
+  });
   vi.mocked(prisma.$transaction).mockImplementation((async (callback: any) =>
     callback(tx)) as any);
 });
 
 describe("annulation", () => {
   it("annuler une commande en attente rend le stock", async () => {
-    tx.order.findFirst.mockResolvedValue(orderWith("PENDING"));
+    tx.order.findFirst.mockResolvedValue(orderWith("CANCELLED"));
 
-    await service.markOrderAsCancelled("o1", "u1");
+    await markOrderAsCancelled("o1", "u1");
 
-    expect(tx.product.update).toHaveBeenCalledTimes(1);
-    expect(tx.product.update).toHaveBeenCalledWith(stockRestored);
-    expect(tx.order.update).toHaveBeenCalledWith({
-      where: { id: "o1" },
+    expect(tx.order.updateMany).toHaveBeenCalledWith({
+      where: { id: "o1", userId: "u1", status: "PENDING" },
       data: { status: "CANCELLED" },
     });
+    expect(tx.product.update).toHaveBeenCalledTimes(1);
+    expect(tx.product.update).toHaveBeenCalledWith(stockRestored);
   });
 
   it("annuler deux fois ne rend pas le stock deux fois", async () => {
+    tx.order.updateMany.mockResolvedValue({ count: 0 });
     tx.order.findFirst.mockResolvedValue(orderWith("CANCELLED"));
 
-    await service.markOrderAsCancelled("o1", "u1");
+    await markOrderAsCancelled("o1", "u1");
 
     expect(tx.product.update).not.toHaveBeenCalled();
-    expect(tx.order.update).not.toHaveBeenCalled();
   });
 
   it("refuse d'annuler une commande déjà payée", async () => {
+    tx.order.updateMany.mockResolvedValue({ count: 0 });
     tx.order.findFirst.mockResolvedValue(orderWith("PAID"));
 
-    await expect(service.markOrderAsCancelled("o1", "u1")).rejects.toThrow(
-      "ORDER_CANNOT_BE_CANCELLED",
-    );
+    await expect(markOrderAsCancelled("o1", "u1")).rejects.toMatchObject({
+      statusCode: 409,
+      code: "ORDER_CANNOT_BE_CANCELLED",
+    });
     expect(tx.product.update).not.toHaveBeenCalled();
   });
 
   it("un utilisateur ne peut pas annuler la commande d'un autre", async () => {
+    tx.order.updateMany.mockResolvedValue({ count: 0 });
     tx.order.findFirst.mockResolvedValue(null);
 
-    await expect(service.markOrderAsCancelled("o1", "intrus")).rejects.toThrow(
-      "ORDER_NOT_FOUND",
-    );
+    await expect(markOrderAsCancelled("o1", "intrus")).rejects.toMatchObject({
+      statusCode: 404,
+      code: "ORDER_NOT_FOUND",
+    });
     expect(tx.order.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: "o1", userId: "intrus" } }),
     );
@@ -98,9 +123,10 @@ describe("consultation", () => {
   it("un utilisateur ne peut pas lire la commande d'un autre", async () => {
     vi.mocked(prisma.order.findFirst).mockResolvedValue(null);
 
-    await expect(service.getOrderDetails("intrus", "o1")).rejects.toThrow(
-      "ORDER_NOT_FOUND",
-    );
+    await expect(getOrderDetails("intrus", "o1")).rejects.toMatchObject({
+      statusCode: 404,
+      code: "ORDER_NOT_FOUND",
+    });
     expect(prisma.order.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: "o1", userId: "intrus" } }),
     );
@@ -108,77 +134,87 @@ describe("consultation", () => {
 });
 
 describe("paiement", () => {
-  it("marque payée une commande en attente et met le prix du produit à jour", async () => {
-    tx.order.findUnique.mockResolvedValue(orderWith("PENDING"));
-    tx.product.findUnique.mockResolvedValue({
-      id: "p1",
-      basePrice: "10",
-      currentPrice: "10",
-      viewsCount: 0,
-      purchasesCount: 0,
-      stockQuantity: 10,
-      referenceStock: 10,
-    });
+  it("marque payée une commande en attente, enregistre le Payment et met le prix du produit à jour", async () => {
+    tx.order.findUnique.mockResolvedValue(orderWith("PAID"));
 
-    await service.markOrderAsPaid("o1");
+    await markOrderAsPaid("o1", "pi_123");
 
-    expect(tx.order.update).toHaveBeenCalledWith({
-      where: { id: "o1" },
+    expect(tx.order.updateMany).toHaveBeenCalledWith({
+      where: { id: "o1", status: "PENDING" },
       data: { status: "PAID" },
+    });
+    expect(tx.payment.create).toHaveBeenCalledWith({
+      data: {
+        orderId: "o1",
+        provider: "STRIPE",
+        providerPaymentId: "pi_123",
+        amount: "20.00",
+        currency: "EUR",
+        status: "SUCCEEDED",
+      },
     });
     expect(tx.product.update).toHaveBeenCalledTimes(1);
   });
 
   it("est sans effet si la commande est déjà payée (webhook reçu deux fois)", async () => {
+    tx.order.updateMany.mockResolvedValue({ count: 0 });
     tx.order.findUnique.mockResolvedValue(orderWith("PAID"));
 
-    await service.markOrderAsPaid("o1");
+    await markOrderAsPaid("o1");
 
-    expect(tx.order.update).not.toHaveBeenCalled();
+    expect(tx.payment.create).not.toHaveBeenCalled();
     expect(tx.product.update).not.toHaveBeenCalled();
   });
 
   it.each(["CANCELLED", "REFUNDED", "PAYMENT_FAILED"])(
     "refuse de payer une commande %s",
     async (status) => {
+      tx.order.updateMany.mockResolvedValue({ count: 0 });
       tx.order.findUnique.mockResolvedValue(orderWith(status));
 
-      await expect(service.markOrderAsPaid("o1")).rejects.toThrow(
-        "ORDER_CANNOT_BE_PAID",
-      );
-      expect(tx.order.update).not.toHaveBeenCalled();
+      await expect(markOrderAsPaid("o1")).rejects.toMatchObject({
+        statusCode: 409,
+        code: "ORDER_CANNOT_BE_PAID",
+      });
+      expect(tx.product.update).not.toHaveBeenCalled();
     },
   );
 });
 
 describe("remboursement", () => {
-  it("rembourse une commande payée et rend le stock par défaut", async () => {
-    tx.order.findUnique.mockResolvedValue(orderWith("PAID"));
+  it("rembourse une commande payée, met le Payment en REFUNDED et rend le stock par défaut", async () => {
+    tx.order.findUnique.mockResolvedValue(orderWith("REFUNDED"));
 
-    await service.refundOrder("o1");
+    await refundOrder("o1");
 
-    expect(tx.product.update).toHaveBeenCalledWith(stockRestored);
-    expect(tx.order.update).toHaveBeenCalledWith({
+    expect(tx.order.updateMany).toHaveBeenCalledWith({
       where: { id: "o1", status: "PAID" },
       data: { status: "REFUNDED" },
     });
+    expect(tx.payment.updateMany).toHaveBeenCalledWith({
+      where: { orderId: "o1", status: "SUCCEEDED" },
+      data: { status: "REFUNDED" },
+    });
+    expect(tx.product.update).toHaveBeenCalledWith(stockRestored);
   });
 
   it("ne rend pas le stock si l'administrateur le refuse", async () => {
-    tx.order.findUnique.mockResolvedValue(orderWith("PAID"));
+    tx.order.findUnique.mockResolvedValue(orderWith("REFUNDED"));
 
-    await service.refundOrder("o1", false);
+    await refundOrder("o1", false);
 
     expect(tx.product.update).not.toHaveBeenCalled();
-    expect(tx.order.update).toHaveBeenCalled();
+    expect(tx.order.updateMany).toHaveBeenCalled();
   });
 
   it("refuse de rembourser une commande non payée", async () => {
+    tx.order.updateMany.mockResolvedValue({ count: 0 });
     tx.order.findUnique.mockResolvedValue(orderWith("PENDING"));
 
-    await expect(service.refundOrder("o1")).rejects.toThrow(
-      "ORDER_CANNOT_BE_REFUNDED",
-    );
-    expect(tx.order.update).not.toHaveBeenCalled();
+    await expect(refundOrder("o1")).rejects.toMatchObject({
+      statusCode: 409,
+      code: "ORDER_CANNOT_BE_REFUNDED",
+    });
+    expect(tx.product.update).not.toHaveBeenCalled();
   });
 });

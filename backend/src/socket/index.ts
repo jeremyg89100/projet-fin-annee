@@ -1,57 +1,21 @@
 import type { Server as HttpServer } from "node:http";
 import jwt from "jsonwebtoken";
 import { Server } from "socket.io";
-import { z } from "zod";
+import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
-import { getJwtSecret } from "../lib/jwtSecret.js";
+import {
+  sendMessageSchema,
+  type ChatPayload,
+  type SocketAck,
+  type SocketUser,
+} from "../schemas/socket.schema.js";
 
-/** Seuls ces rôles ont accès au chat. */
 const ALLOWED_ROLES = ["EDITOR", "ADMIN"];
 const HISTORY_SIZE = 50;
 
-export interface ChatPayload {
-  id: string;
-  userId: string;
-  author: string; // "Prénom Nom"
-  role: string;
-  text: string;
-  sentAt: string; // date ISO
-}
-
-interface SocketUser {
-  userId: string;
-  role: string;
-  author: string;
-}
-
-const sendSchema = z.object({
-  text: z
-    .string()
-    .trim()
-    .min(1, "Message vide")
-    .max(1000, "Message trop long (1000 max)"),
-});
-
-type Ack = (response: { ok: true } | { ok: false; error: string }) => void;
-
-/**
- * Attache Socket.IO au serveur HTTP.
- *
- * Connexion : `io({ auth: { token } })` avec le JWT. Refusée (connect_error) si :
- *   - UNAUTHORIZED : token absent/invalide/expiré, compte introuvable ou banni
- *   - FORBIDDEN    : le rôle n'est pas EDITOR ou ADMIN
- * Le rôle est relu EN BASE (pas dans le JWT) : un rôle retiré est pris en compte à la
- * connexion suivante, sans attendre l'expiration du token (24 h).
- *
- * Client -> serveur : `chat:send` { text } (avec accusé de réception) et `chat:typing`
- * Serveur -> client : `chat:history` (à la connexion, 50 derniers messages, du plus ancien
- *                     au plus récent), `chat:message` (à tous, expéditeur compris),
- *                     `chat:typing` (aux autres)
- * L'identité de l'auteur vient TOUJOURS du serveur, jamais du contenu envoyé par le client.
- */
 export function createSocketServer(httpServer: HttpServer): Server {
   const io = new Server(httpServer, {
-    cors: { origin: process.env.FRONTEND_URL ?? "http://127.0.0.1:5173" },
+    cors: { origin: env.FRONTEND_URL },
   });
 
   io.use(async (socket, next) => {
@@ -61,15 +25,20 @@ export function createSocketServer(httpServer: HttpServer): Server {
     }
 
     try {
-      // Même secret (et même valeur de secours) que auth.middleware.ts
-      const secret = getJwtSecret();
-      const decoded = jwt.verify(token, secret) as { userId: string };
+      const decoded = jwt.verify(token, env.JWT_SECRET) as { userId: string };
 
       const dbUser = await prisma.user.findUnique({
         where: { id: decoded.userId },
-        select: { firstName: true, lastName: true, role: true, isBanned: true },
+        select: {
+          firstName: true,
+          lastName: true,
+          role: true,
+          isBanned: true,
+          deletedAt: true,
+        },
       });
-      if (!dbUser || dbUser.isBanned) {
+
+      if (!dbUser || dbUser.isBanned || dbUser.deletedAt) {
         return next(new Error("UNAUTHORIZED"));
       }
       if (!ALLOWED_ROLES.includes(dbUser.role)) {
@@ -96,31 +65,9 @@ export function createSocketServer(httpServer: HttpServer): Server {
       console.log(`[socket] déconnexion ${userId} (${reason})`);
     });
 
-    // Historique envoyé uniquement au client qui vient de se connecter
-    try {
-      const rows = await prisma.chatMessage.findMany({
-        orderBy: { createdAt: "desc" },
-        take: HISTORY_SIZE,
-        include: {
-          user: { select: { firstName: true, lastName: true, role: true } },
-        },
-      });
-      const history: ChatPayload[] = rows.reverse().map((row) => ({
-        id: row.id,
-        userId: row.userId,
-        author: `${row.user.firstName} ${row.user.lastName}`,
-        role: row.user.role,
-        text: row.content,
-        sentAt: row.createdAt.toISOString(),
-      }));
-      socket.emit("chat:history", history);
-    } catch (error) {
-      console.error("[socket] impossible de charger l’historique :", error);
-      socket.emit("chat:history", []);
-    }
-
-    socket.on("chat:send", async (payload: unknown, ack?: Ack) => {
-      const parsed = sendSchema.safeParse(payload);
+    // On écoute les événements AVANT d'attendre la base pour ne rater aucun message
+    socket.on("chat:send", async (payload: unknown, ack?: SocketAck) => {
+      const parsed = sendMessageSchema.safeParse(payload);
       if (!parsed.success) {
         ack?.({
           ok: false,
@@ -154,6 +101,29 @@ export function createSocketServer(httpServer: HttpServer): Server {
     socket.on("chat:typing", () => {
       socket.broadcast.emit("chat:typing", { userId, author });
     });
+
+    // On envoit l'historique seulement a ceux qui viennent de se connecter
+    try {
+      const rows = await prisma.chatMessage.findMany({
+        orderBy: { createdAt: "desc" },
+        take: HISTORY_SIZE,
+        include: {
+          user: { select: { firstName: true, lastName: true, role: true } },
+        },
+      });
+      const history: ChatPayload[] = rows.reverse().map((row) => ({
+        id: row.id,
+        userId: row.userId,
+        author: `${row.user.firstName} ${row.user.lastName}`,
+        role: row.user.role,
+        text: row.content,
+        sentAt: row.createdAt.toISOString(),
+      }));
+      socket.emit("chat:history", history);
+    } catch (error) {
+      console.error("[socket] impossible de charger l’historique :", error);
+      socket.emit("chat:history", []);
+    }
   });
 
   return io;

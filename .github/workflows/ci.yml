@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
 
 permissions:
@@ -18,6 +19,8 @@ jobs:
   test:
     name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: "--max-old-space-size=2048"
     strategy:
       fail-fast: false
       matrix:
@@ -25,7 +28,8 @@ jobs:
           - name: front
             run: npm run lint:frontend && npm run test:frontend && npm run build:frontend
           - name: back
-            run: npx prisma generate --schema=backend/prisma/schema.prisma && npm run test:backend
+            run: npx prisma generate --schema=backend/prisma/schema.prisma && npx tsc --noEmit -p backend/tsconfig.json && npm run test:backend
+
     steps:
       - uses: actions/checkout@v4
 
@@ -41,7 +45,7 @@ jobs:
   # ── 2. Vérifie que l'image se construit (seulement sur main, après les tests) ──
   build:
     needs: test
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

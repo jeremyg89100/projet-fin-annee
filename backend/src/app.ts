@@ -1,11 +1,13 @@
+import cors from "cors";
 import express from "express";
+import helmet from "helmet";
+import { env } from "./config/env.js";
 import authRouter from "./auth/auth.routes.js";
 import adminRouter from "./admin/admin.routes.js";
 import productRouter from "./products/products.routes.js";
 import userRouter from "./user/user.routes.js";
 import { stripeRouter, stripeWebhookRouter } from "./stripe/stripe.routes.js";
 import invoiceRouter from "./invoices/invoice.routes.js";
-import likeRouter from "./like/like.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { calendarRouter, notesRouter } from "./calendar/calendar.routes.js";
 import publicLogRouter from "./logs/publicLog.routes.js";
@@ -16,55 +18,55 @@ import {
   devLogMiddleware,
 } from "./middlewares/devLog.middleware.js";
 import userRequestRouter from "./user-request/user-request.routes.js";
+import { getHomeProducts } from "./products/products.controller.js";
+import { apiLimiter } from "./middlewares/rate-limite.middleware.js";
 
 export const app = express();
 
 app.set("trust proxy", 1);
 
-// Logger : avant toutes les routes
-app.use((req, res, next) => {
-  next();
-});
+// On donne les adresse qui sont autorisé a communiqué avec le back
+const allowedOrigins = new Set<string>([env.FRONTEND_URL.replace(/\/$/, "")]);
+if (env.NODE_ENV !== "production") {
+  allowedOrigins.add("http://localhost:5173");
+  allowedOrigins.add("http://127.0.0.1:5173");
+}
+
+// helmet c'est super trop bien en vrai renseignez vous c'est banger
+app.use(helmet());
+app.use(
+  cors({
+    origin: [...allowedOrigins],
+    credentials: true,
+  }),
+);
+
 app.use("/api/v1/stripe", stripeWebhookRouter);
 
-app.use(express.json());
-
+// petite limite de taille de payload histoire d'éviter les soucis au pire l'utilisateur prends une 413
+app.use(express.json({ limit: "100kb" }));
 app.use(devLogMiddleware);
-
-app.use("/api/v1/invoices", invoiceRouter);
-
-app.use("/api/v1/stripe", stripeRouter);
-
-app.use("/api/v1/calendar", calendarRouter);
-
-app.use("/api/v1/notes", notesRouter);
-
-app.use("/api/v1/log-public", publicLogRouter);
-
-app.use("/api/v1/toxicity", toxicityRouter);
 
 // Route de test rapide
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// Routes d'authentification -> POST /api/v1/auth/register, /login, ...
+// on met en place un rate limite de base sur toute l'api
+app.use("/api/v1", apiLimiter);
+
 app.use("/api/v1/auth", authRouter);
-
-//Routes admin -> GET /api/v1/admin/users, /products, /orders, /logger-dev, /promo-code
-// -> PATCH /api/v1/admin/userRole/:userId
 app.use("/api/v1/admin", adminRouter);
-
-//Routes products et productId
-app.use("/api/v1/products", productRouter, likeRouter);
-// Routes utilisateur -> GET /api/v1/dashboard
-app.use("/api/v1", userRouter);
-app.use("/api/v1/products", productRouter);
-
 app.use("/api/v1/users", userRouter);
-
+app.use("/api/v1/products", productRouter);
+app.get("/api/v1/home", getHomeProducts);
 app.use("/api/v1/orders", orderRouter);
-
+app.use("/api/v1/stripe", stripeRouter);
+app.use("/api/v1/invoices", invoiceRouter);
+app.use("/api/v1/calendar", calendarRouter);
+app.use("/api/v1/notes", notesRouter);
+app.use("/api/v1/log-public", publicLogRouter);
+app.use("/api/v1/toxicity", toxicityRouter);
 app.use("/api/v1/user-requests", userRequestRouter);
 
 app.use(devErrorCollector);

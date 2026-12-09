@@ -1,10 +1,13 @@
-import { NextFunction, Request, Response } from "express";
-import * as productsService from "./products.service.js";
+import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import { getUserRole } from "../admin/admin.service.js";
-import { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
+import {
+  productIdSchema,
+  updateProductSchema,
+} from "../schemas/product.schema.js";
+import * as productsService from "./products.service.js";
 
-const limit = 10;
+const PAGE_LIMIT = 10;
+const HOME_PRODUCTS_LIMIT = 6;
 
 const productIdSchema = z.uuid("productId doit être un UUID valide");
 
@@ -28,90 +31,15 @@ const createProductSchema = z.object({
 export async function listProducts(req: Request, res: Response) {
   try {
     const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
-    const result = await productsService.getProducts(page, limit);
+    const result = await productsService.getProducts(page, PAGE_LIMIT);
     return res.status(200).json(result);
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Erreur interne" });
+  } catch (error) {
+    return next(error);
   }
 }
 
 export async function getProductById(
-  req: AuthenticatedRequest & Request<{ productId: string }>,
-  res: Response,
-) {
-  try {
-    const userId = req.user?.userId;
-    const role = userId ? await getUserRole(userId) : null;
-
-    const { productId } = req.params;
-    const product = await productsService.getProductById(productId, role ?? undefined);
-
-    if (!product) {
-      return res.status(404).json({ error: "Produit introuvable" });
-    }
-
-    return res.status(200).json(product);
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Erreur serveur" });
-  }
-}
-
-export async function updateProduct(
   req: Request<{ productId: string }>,
-  res: Response,
-) {
-  try {
-    const { productId } = req.params;
-    const { name, currentPrice, description, stockQuantity } = req.body;
-
-    const prix =
-      typeof currentPrice === "number" ||
-      (typeof currentPrice === "string" && currentPrice.trim() !== "")
-        ? Number(currentPrice)
-        : NaN;
-
-    const stock =
-      typeof stockQuantity === "number" ||
-      (typeof stockQuantity === "string" && stockQuantity.trim() !== "")
-        ? Number(stockQuantity)
-        : NaN;
-
-    if (
-      typeof name !== "string" ||
-      name.trim() === "" ||
-      !Number.isFinite(prix) ||
-      prix < 0 ||
-      !Number.isInteger(stock) ||
-      stock < 0 ||
-      (description !== undefined &&
-        description !== null &&
-        typeof description !== "string")
-    ) {
-      return res.status(400).json({ error: "Données invalides" });
-    }
-
-    const product = await productsService.updateProduct(productId, {
-      name: name.trim(),
-      currentPrice: prix,
-      description: description ?? null,
-      stockQuantity: stock,
-    });
-
-    return res.status(200).json(product);
-  } catch (error: any) {
-    if (error?.code === "P2025") {
-      return res.status(404).json({ error: "Produit introuvable" });
-    }
-
-    console.error(error);
-    return res.status(500).json({ error: "Erreur serveur" });
-  }
-}
-
-export async function purchaseProduct(
-  req: AuthenticatedRequest & Request<{ productId: string }>,
   res: Response,
   next: NextFunction,
 ) {
@@ -121,30 +49,57 @@ export async function purchaseProduct(
       return res.status(400).json({ error: "Identifiant produit invalide." });
     }
 
-    const parsedBody = purchaseBodySchema.safeParse(req.body ?? {});
+    const product = await productsService.getProductById(
+      parsedId.data,
+      req.user?.role,
+    );
+
+    return res.status(200).json(product);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function updateProduct(
+  req: Request<{ productId: string }>,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsedId = productIdSchema.safeParse(req.params.productId);
+    if (!parsedId.success) {
+      return res.status(400).json({ error: "Identifiant produit invalide." });
+    }
+
+    const parsedBody = updateProductSchema.safeParse(req.body);
     if (!parsedBody.success) {
       return res.status(400).json({
-        error: "Quantité invalide",
+        error: "Données invalides",
         details: z.treeifyError(parsedBody.error),
       });
     }
 
-    const userId = req.user?.userId;
-    const role = userId ? await getUserRole(userId) : null;
-
-    const updated = await productsService.purchaseProduct(
+    const product = await productsService.updateProduct(
       parsedId.data,
-      parsedBody.data.quantity,
-      role ?? undefined
+      parsedBody.data,
     );
-    return res.status(200).json({
-      message: "Achat enregistré et prix mis à jour.",
-      product: updated,
-    });
+
+    return res.status(200).json(product);
   } catch (error) {
-    if (error instanceof productsService.ProductServiceError) {
-      return res.status(error.statusCode).json({ error: error.message });
-    }
+    return next(error);
+  }
+}
+
+export async function getHomeProducts(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const products =
+      await productsService.getLatestProducts(HOME_PRODUCTS_LIMIT);
+    return res.status(200).json({ products });
+  } catch (error) {
     return next(error);
   }
 }

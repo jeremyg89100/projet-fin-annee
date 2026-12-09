@@ -138,6 +138,9 @@ export function AccountPage() {
             colonie.
           </p>
           <div className="compte__actions">
+            <Link to={PATHS.orders} className="bouton bouton--plein">
+              Voir mes commandes
+            </Link>
             <Link to={PATHS.cart} className="bouton bouton--contour">
               Mon panier
             </Link>

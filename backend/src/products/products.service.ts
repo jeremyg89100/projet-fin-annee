@@ -1,6 +1,14 @@
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-import { logPriceIncrease } from "../logs/publicLog.service.js";
+import type {
+  ComputeNextPriceParams,
+  PricingResult,
+  PrismaTrend,
+  ProductFormatInput,
+  UpdateProductInput,
+} from "../schemas/product.schema.js";
 
+<<<<<<< HEAD
 
 type PrismaTrend = "UP" | "DOWN" | "FLAT";
 
@@ -12,19 +20,19 @@ export class ProductServiceError extends Error {
     this.statusCode = statusCode;
   }
 }
+=======
+const MIN_PRICE_FACTOR = 0.5;
+const MAX_PRICE_FACTOR = 2.0;
+const ABSOLUTE_MIN_PRICE = 0.5;
+>>>>>>> 5f5e21ab7b6385514d4d54ae4630faa41eeb1b68
 
 function roundToTwoDecimals(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function computeNextPrice(params: {
-  basePrice: number;
-  currentPrice: number;
-  viewsCount: number;
-  purchasesCount: number;
-  stockQuantity: number;
-  referenceStock: number;
-}): { previousPrice: number; currentPrice: number; trend: PrismaTrend } {
+export function computeNextPrice(
+  params: ComputeNextPriceParams,
+): PricingResult {
   const safeRefStock = Math.max(1, params.referenceStock);
 
   const demande = params.viewsCount * 0.05 + params.purchasesCount * 0.5;
@@ -33,8 +41,11 @@ export function computeNextPrice(params: {
   const multiplicateur = 1 + demande * 0.02 - ecartStock * 0.15;
   const prixBrut = params.currentPrice * multiplicateur;
 
-  const prixMin = params.basePrice * 0.5;
-  const prixMax = params.basePrice * 2.0;
+  const prixMin = Math.max(
+    ABSOLUTE_MIN_PRICE,
+    params.basePrice * MIN_PRICE_FACTOR,
+  );
+  const prixMax = Math.max(prixMin, params.basePrice * MAX_PRICE_FACTOR);
 
   let prixFinal = prixBrut;
   if (prixBrut < prixMin) prixFinal = prixMin;
@@ -54,21 +65,7 @@ export function computeNextPrice(params: {
   };
 }
 
-function formatProductResponse(product: {
-  id: string;
-  name: string;
-  description: string | null;
-  imageUrl: string | null;
-  stockQuantity: number;
-  referenceStock: number;
-  basePrice: unknown;
-  currentPrice: unknown;
-  previousPrice: unknown;
-  trend: string;
-  viewsCount: number;
-  purchasesCount: number;
-  updatedAt: Date;
-}) {
+function formatProductResponse(product: ProductFormatInput) {
   return {
     id: product.id,
     name: product.name,
@@ -86,6 +83,7 @@ function formatProductResponse(product: {
     updatedAt: product.updatedAt,
   };
 }
+
 export async function getProducts(page: number, limit: number) {
   const [products, total] = await Promise.all([
     prisma.product.findMany({
@@ -120,18 +118,24 @@ export async function getProducts(page: number, limit: number) {
 
 export async function getProductById(id: string, userRole?: string) {
   const product = await prisma.product.findUnique({ where: { id } });
-  if (!product) return null;
+  if (!product) {
+    throw new AppError(404, "Produit introuvable.", "PRODUCT_NOT_FOUND");
+  }
 
   const nextViews = product.viewsCount + 1;
   const shouldAdjustPrice = userRole === "USER";
-  const pricing = shouldAdjustPrice ? computeNextPrice({
-    basePrice: Number(product.basePrice),
-    currentPrice: Number(product.currentPrice),
-    viewsCount: nextViews,
-    purchasesCount: product.purchasesCount,
-    stockQuantity: product.stockQuantity,
-    referenceStock: product.referenceStock,
-  }) : null;
+
+  let pricing: PricingResult | null = null;
+  if (shouldAdjustPrice) {
+    pricing = computeNextPrice({
+      basePrice: Number(product.basePrice),
+      currentPrice: Number(product.currentPrice),
+      viewsCount: nextViews,
+      purchasesCount: product.purchasesCount,
+      stockQuantity: product.stockQuantity,
+      referenceStock: product.referenceStock,
+    });
+  }
 
   const updated = await prisma.product.update({
     where: { id },
@@ -144,53 +148,6 @@ export async function getProductById(id: string, userRole?: string) {
       }),
     },
   });
-
-  return formatProductResponse(updated);
-}
-
-export async function purchaseProduct(id: string, quantity = 1, userRole?: string) {
-  const product = await prisma.product.findUnique({ where: { id } });
-  if (!product) {
-    throw new ProductServiceError("Produit Introuvable.", 404);
-  }
-
-  if (product.stockQuantity < quantity) {
-    throw new ProductServiceError("Stock insuffisant pour cet achat.", 409);
-  }
-
-  const nextStock = product.stockQuantity - quantity;
-  const nextPurchases = product.purchasesCount + quantity;
-  const shouldAdjustPrice = userRole === "USER";
-
-  const pricing = shouldAdjustPrice ? computeNextPrice({
-    basePrice: Number(product.basePrice),
-    currentPrice: Number(product.currentPrice),
-    viewsCount: product.viewsCount,
-    purchasesCount: nextPurchases,
-    stockQuantity: nextStock,
-    referenceStock: product.referenceStock,
-  }) : null;
-
-const updated = await prisma.product.update({
-    where: { id },
-    data: {
-      stockQuantity: nextStock,
-      purchasesCount: nextPurchases,
-      ...(pricing && {
-        previousPrice: pricing.previousPrice,
-        currentPrice: pricing.currentPrice,
-        trend: pricing.trend,
-      }),
-    },
-  });
-
-  if (pricing && pricing.trend === "UP") {
-    void logPriceIncrease({
-      productName: updated.name,
-      oldPrice: pricing.previousPrice,
-      newPrice: pricing.currentPrice,
-    });
-  }
 
   return formatProductResponse(updated);
 }
@@ -240,15 +197,8 @@ export function startPriceDecayjob(intervalMs = 60_000): NodeJS.Timeout {
   timer.unref();
   return timer;
 }
-export async function updateProduct(
-  id: string,
-  data: {
-    name: string;
-    currentPrice: number;
-    description: string | null;
-    stockQuantity: number;
-  },
-) {
+
+export async function updateProduct(id: string, data: UpdateProductInput) {
   return prisma.product.update({
     where: { id },
     data: {
@@ -314,3 +264,23 @@ export async function createProduct(data: {
   });
 }
 
+export async function getLatestProducts(limit = 6) {
+  const latestProducts = await prisma.product.findMany({
+    where: { isActive: true },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: {
+      _count: {
+        select: { likes: true },
+      },
+    },
+  });
+
+  return latestProducts.map((product) => ({
+    ...formatProductResponse(product),
+    slug: product.slug,
+    type: product.type,
+    createdAt: product.createdAt,
+    likesCount: product._count.likes,
+  }));
+}

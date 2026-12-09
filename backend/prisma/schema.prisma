@@ -64,6 +64,12 @@ enum ProductTrend {
   FLAT
 }
 
+enum ChallengePurpose {
+  EMAIL_VERIFICATION
+  TWO_FACTOR_OTP
+  PASSWORD_RESET
+}
+
 enum PaymentProvider {
   STRIPE
   PAYPAL
@@ -265,6 +271,7 @@ model ChatMessage {
 model TwoFactorChallenge {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @db.Uuid
+  purpose   ChallengePurpose @default(EMAIL_VERIFICATION)
   codeHash  String    @db.VarChar(255)
   expiresAt DateTime  @db.Timestamptz(6)
   usedAt    DateTime? @db.Timestamptz(6)
@@ -273,7 +280,7 @@ model TwoFactorChallenge {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, expiresAt])
+  @@index([userId, purpose, expiresAt])
 }
 
 model AccessLog {

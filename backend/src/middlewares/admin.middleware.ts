@@ -1,17 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 
-export interface AuthenticatedRequest extends Request {
-  user?: {
-    userId: string;
-    role: string;
-  };
-}
-
-export function requireAdmin(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction,
-) {
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   if (req.user?.role !== "ADMIN") {
     return res.status(403).json({ error: "Accès interdit" });
   }

@@ -48,7 +48,17 @@
 .chat__message--moderateur .chat__auteur { color: var(--vert-de-gris); }
 .chat__message--moderateur .chat__bulle { border-color: var(--vert-de-gris); border-style: dotted; }
 
-.chat__sep { width: 60%; }
+/* Trait entre deux messages : centré dans l'espace, pas collé au message qui suit */
+.chat__fil { --chat-espace: 14px; }
+
+.chat__sep {
+  width: 60%;
+  margin: 0 auto;
+}
+
+.chat__fil > div > .chat__sep {
+  margin-bottom: var(--chat-espace);
+}
 
 .chat__frappe {
   margin: 0;
@@ -98,7 +108,7 @@
     max-width: 820px;
     margin: 40px auto 0;
   }
-  .chat__fil { padding: 28px 32px; gap: 18px; }
+  .chat__fil { padding: 28px 32px; gap: 18px; --chat-espace: 18px; }
   .chat__bulle { font-size: 16px; max-width: 560px; }
   .chat__message--droite .chat__bulle { margin-left: auto; }
   .chat__auteur { width: 100px; font-size: 13px; }

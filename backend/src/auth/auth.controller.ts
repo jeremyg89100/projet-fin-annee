@@ -1,323 +1,300 @@
-import { NextFunction, Request, Response } from "express";
-import { AuthService } from "./auth.service.js";
-import {
-  registerSchema,
-  loginSchema,
-  resetPasswordSchema,
-  forgotPasswordSchema,
-} from "../schemas/auth.schema.js";
+import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
-import { AuthenticatedRequest } from "../middlewares/auth.middleware.js";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resendVerificationEmailSchema,
+  resetPasswordSchema,
+  userIdBodySchema,
+  verifyCodeSchema,
+  verifyTokenQuerySchema,
+} from "../schemas/auth.schema.js";
+import * as authService from "./auth.service.js";
 
-export class AuthController {
-  static async registerHandler(
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const parsedInput = registerSchema.safeParse(request.body);
+export async function registerHandler(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsedInput = registerSchema.safeParse(request.body);
 
-      if (!parsedInput.success) {
-        return response.status(400).json({
-          error: "Données d’inscription invalides",
-          details: z.treeifyError(parsedInput.error),
-        });
-      }
-
-      const createdUser = await AuthService.register(parsedInput.data);
-
-      return response.status(201).json({
-        message:
-          "Compte créé avec succès. Un lien de vérification a été envoyé.",
-        user: createdUser,
+    if (!parsedInput.success) {
+      return response.status(400).json({
+        error: "Données d’inscription invalides",
+        details: z.treeifyError(parsedInput.error),
       });
-    } catch (error: any) {
-      if (
-        error.message === "Un compte existe déjà avec cette adresse email" ||
-        error.code === "P2002"
-      ) {
-        return response.status(409).json({
-          error: "Cette adresse email est déjà utilisée",
-        });
-      }
-
-      return next(error);
     }
+
+    const createdUser = await authService.register(parsedInput.data);
+
+    return response.status(201).json({
+      message: "Compte créé avec succès. Un lien de vérification a été envoyé.",
+      user: createdUser,
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async loginHandler(
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const parsedInput = loginSchema.safeParse(request.body);
+export async function loginHandler(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsedInput = loginSchema.safeParse(request.body);
 
-      if (!parsedInput.success) {
-        return response.status(400).json({
-          error: "Données de connexion invalides",
-          details: z.treeifyError(parsedInput.error),
-        });
-      }
+    if (!parsedInput.success) {
+      return response.status(400).json({
+        error: "Données de connexion invalides",
+        details: z.treeifyError(parsedInput.error),
+      });
+    }
 
-      const result = await AuthService.login(parsedInput.data);
+    const result = await authService.login(parsedInput.data);
 
-      if (result.requires2FA) {
-        return response.status(200).json({
-          message:
-            "Un lien ou code de vérification vous a été envoyé par email ",
-          ...result,
-        });
-      }
-
+    if (result.requires2FA) {
       return response.status(200).json({
-        message: "Connexion réussie ",
+        message: "Un lien ou code de vérification vous a été envoyé par email",
         ...result,
       });
-    } catch (error: any) {
-      if (error.message === "INVALID_CREDENTIALS") {
-        return response.status(401).json({
-          error: "Email ou mot de passe incorrect ",
-        });
-      }
-
-      if (error.message === "EMAIL_NOT_VERIFIED") {
-        return response.status(403).json({
-          error:
-            "Veuillez vérifier votre adresse email avant de vous connecter ",
-        });
-      }
-
-      return next(error);
     }
+
+    return response.status(200).json({
+      message: "Connexion réussie",
+      ...result,
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async logoutHandler(
-    req: AuthenticatedRequest,
-    res: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const userId = req.user?.userId;
+export async function logoutHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.user?.userId;
+    const token = req.headers.authorization?.split(" ")[1];
 
-      if (!userId) {
-        return res.status(401).json({ error: "Non autorisé " });
-      }
-
-      await AuthService.logout(userId);
-
-      return res.status(200).json({
-        message: "Déconnexion réussie ",
-      });
-    } catch (error) {
-      return next(error);
+    if (!userId) {
+      return res.status(401).json({ error: "Authentification requise." });
     }
+
+    await authService.logout(userId, token);
+
+    return res.status(200).json({
+      message: "Déconnexion réussie",
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async getMeHandler(
-    req: AuthenticatedRequest,
-    res: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const userId = req.user?.userId;
+export async function getMeHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.user?.userId;
 
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
-
-      const user = await AuthService.getMe(userId);
-
-      return res.status(200).json({
-        user,
-      });
-    } catch (error: any) {
-      if (error.message === "USER_NOT_FOUND") {
-        return res.status(404).json({ error: "Utilisateur non trouvé " });
-      }
-      return next(error);
+    if (!userId) {
+      return res.status(401).json({ error: "Authentification requise." });
     }
+
+    const user = await authService.getMe(userId);
+
+    return res.status(200).json({
+      user,
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async verifyTwoFactorHandler(
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const token = request.query.token as string;
+export async function verifyTwoFactorHandler(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = verifyTokenQuerySchema.safeParse(request.query);
 
-      if (!token || typeof token !== "string") {
-        return response
-          .status(400)
-          .json({ error: "Le token de vérification valide est requis " });
-      }
-
-      const result = await AuthService.verifyChallenge(token);
-
-      return response.status(200).json({
-        message: "Vérification effectuée avec succès ",
-        ...result,
+    if (!parsed.success) {
+      return response.status(400).json({
+        error: "Le token de vérification valide est requis",
+        details: z.treeifyError(parsed.error),
       });
-    } catch (error: any) {
-      return next(error);
     }
+
+    const result = await authService.verifyChallenge(parsed.data.token);
+
+    return response.status(200).json({
+      message: "Vérification effectuée avec succès",
+      ...result,
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async verifyCodeHandler(
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const { userId, code } = request.body;
+export async function verifyCodeHandler(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = verifyCodeSchema.safeParse(request.body);
 
-      if (!userId || typeof code !== "string" || code.length !== 6) {
-        return response
-          .status(400)
-          .json({ error: "Code à 6 chiffres requis " });
-      }
-
-      const result = await AuthService.verifyCodeChallenge(userId, code);
-
-      return response.status(200).json({
-        message: "Authentification 2FA réussie ",
-        ...result,
+    if (!parsed.success) {
+      return response.status(400).json({
+        error: "Code à 6 chiffres requis",
+        details: z.treeifyError(parsed.error),
       });
-    } catch (error: any) {
-      return next(error);
     }
+
+    const result = await authService.verifyCodeChallenge(
+      parsed.data.userId,
+      parsed.data.code,
+    );
+
+    return response.status(200).json({
+      message: "Authentification 2FA réussie",
+      ...result,
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async requestTwoFactorHandler(
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const { userId } = request.body;
+export async function requestTwoFactorHandler(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = userIdBodySchema.safeParse(request.body);
 
-      if (!userId || typeof userId !== "string") {
-        return response
-          .status(400)
-          .json({ error: "L'identifiant utilisateur est requis " });
-      }
-
-      const result = await AuthService.createChallenge(userId);
-
-      return response.status(200).json({
-        message: "Un nouveau lien de vérification a été envoyé par email ",
-        ...result,
+    if (!parsed.success) {
+      return response.status(400).json({
+        error: "L'identifiant utilisateur est requis",
+        details: z.treeifyError(parsed.error),
       });
-    } catch (error: any) {
-      return next(error);
     }
+
+    const result = await authService.createChallenge(parsed.data.userId);
+
+    return response.status(200).json({
+      message: "Un nouveau lien de vérification a été envoyé par email",
+      ...result,
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async resendCodeHandler(
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const { userId } = request.body;
+export async function resendCodeHandler(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = userIdBodySchema.safeParse(request.body);
 
-      if (!userId || typeof userId !== "string") {
-        return response
-          .status(400)
-          .json({ error: "L'identifiant utilisateur est requis " });
-      }
-
-      await AuthService.createCodeChallenge(userId);
-
-      return response.status(200).json({
-        message: "Un nouveau code de vérification a été envoyé par email ",
+    if (!parsed.success) {
+      return response.status(400).json({
+        error: "L'identifiant utilisateur est requis",
+        details: z.treeifyError(parsed.error),
       });
-    } catch (error: any) {
-      return next(error);
     }
+
+    await authService.createCodeChallenge(parsed.data.userId);
+
+    return response.status(200).json({
+      message: "Un nouveau code de vérification a été envoyé par email",
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async forgotPasswordHandler(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const parsed = forgotPasswordSchema.safeParse(req.body);
+export async function forgotPasswordHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = forgotPasswordSchema.safeParse(req.body);
 
-      if (!parsed.success) {
-        return res.status(400).json({
-          error: "Email invalide",
-          details: z.treeifyError(parsed.error),
-        });
-      }
-
-      await AuthService.forgotPassword(parsed.data.email);
-
-      return res.status(200).json({
-        message:
-          "Si un compte est associé à cet email, un lien de réinitialisation a été envoyé ",
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: "Email invalide",
+        details: z.treeifyError(parsed.error),
       });
-    } catch (error) {
-      return next(error);
     }
+
+    await authService.forgotPassword(parsed.data.email);
+
+    return res.status(200).json({
+      message:
+        "Si un compte est associé à cet email, un lien de réinitialisation a été envoyé",
+    });
+  } catch (error) {
+    return next(error);
   }
+}
 
-  static async resetPasswordHandler(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const parsed = resetPasswordSchema.safeParse(req.body);
+export async function resetPasswordHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = resetPasswordSchema.safeParse(req.body);
 
-      if (!parsed.success) {
-        return res.status(400).json({
-          error: "Données invalides",
-          details: z.treeifyError(parsed.error),
-        });
-      }
-
-      await AuthService.resetPassword(
-        parsed.data.token,
-        parsed.data.newPassword,
-      );
-
-      return res.status(200).json({
-        message: "Mot de passe réinitialisé avec succès ",
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: "Données invalides",
+        details: z.treeifyError(parsed.error),
       });
-    } catch (error: any) {
-      if (error.message === "INVALID_OR_EXPIRED_TOKEN") {
-        return res.status(400).json({ error: "Lien invalide ou expiré " });
-      }
-
-      return next(error);
     }
+
+    await authService.resetPassword(parsed.data.token, parsed.data.newPassword);
+
+    return res.status(200).json({
+      message: "Mot de passe réinitialisé avec succès",
+    });
+  } catch (error) {
+    return next(error);
   }
-  static async resendVerificationEmailHandler(
-    request: Request,
-    response: Response,
-    next: NextFunction,
-  ) {
-    try {
-      const { email } = request.body;
+}
 
-      if (!email || typeof email !== "string") {
-        return response.status(400).json({
-          error: "Une adresse email valide est requise",
-        });
-      }
+export async function resendVerificationEmailHandler(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = resendVerificationEmailSchema.safeParse(request.body);
 
-      await AuthService.resendVerificationEmail(email);
-
-      return response.status(200).json({
-        message:
-          "Si un compte non vérifié existe avec cette adresse, un email de vérification a été envoyé.",
+    if (!parsed.success) {
+      return response.status(400).json({
+        error: "Une adresse email valide est requise",
+        details: z.treeifyError(parsed.error),
       });
-    } catch (error) {
-      return next(error);
     }
+
+    await authService.resendVerificationEmail(parsed.data.email);
+
+    return response.status(200).json({
+      message:
+        "Si un compte non vérifié existe avec cette adresse, un email de vérification a été envoyé.",
+    });
+  } catch (error) {
+    return next(error);
   }
 }
