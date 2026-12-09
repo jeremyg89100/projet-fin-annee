@@ -3,15 +3,8 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { isTokenRevoked } from "../security/blacklist.service.js";
 
-export interface AuthenticatedRequest extends Request {
-  user?: {
-    userId: string;
-    role: string;
-  };
-}
-
 export async function authMiddleware(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
 ) {

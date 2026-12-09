@@ -1,17 +1,12 @@
 import type { Server } from "socket.io";
+import {
+  ToxicityState,
+  ToxicityStatus,
+  ToxicityUpdateResult,
+} from "../schemas/toxicity.schema.js";
 
 export const TOXICITY_THRESHOLD = 70;
 export const TOXICITY_INTERVAL_MS = 10_000;
-
-export type ToxicityStatus = "NORMAL" | "WARNING" | "CRITICAL";
-
-export interface ToxicityState {
-  level: number;
-  threshold: number;
-  isAlert: boolean;
-  status: ToxicityStatus;
-  updatedAt: string;
-}
 
 function getStatusFromLevel(level: number): ToxicityStatus {
   if (level >= TOXICITY_THRESHOLD) return "CRITICAL";
@@ -43,11 +38,7 @@ export function computeNextToxicityLevel(currentLevel: number): number {
   return Math.max(0, Math.min(100, rawNext));
 }
 
-export function updateToxicityState(): {
-  state: ToxicityState;
-  alertTriggered: boolean;
-  alertCleared: boolean;
-} {
+export function updateToxicityState(): ToxicityUpdateResult {
   const wasAlert = currentState.isAlert;
   const nextLevel = computeNextToxicityLevel(currentState.level);
   const isAlert = nextLevel >= TOXICITY_THRESHOLD;

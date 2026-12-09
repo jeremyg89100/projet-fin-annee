@@ -1,9 +1,10 @@
-import { DiscountType, Prisma, UserRole } from "../generated/prisma/client.js";
+import { Prisma, UserRole } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { revokeUser, unrevokeUser } from "../security/blacklist.service.js";
+import { CreatePromoCodeInput, DevLogEntry } from "../schemas/admin.schema.js";
 
 export function generateProductSlug(name: string): string {
   const base = name
@@ -153,15 +154,6 @@ export async function postProduct(data: Prisma.ProductCreateInput) {
   });
 }
 
-export interface DevLogEntry {
-  date: string;
-  statusCode: number;
-  method: string;
-  path: string;
-  message: string;
-  stack?: string;
-}
-
 const MAX_DEV_LOGS = 1000;
 const LOG_FILE_PATH = path.resolve(process.cwd(), "log-dev.json");
 
@@ -205,13 +197,7 @@ export function addDevLog(params: Omit<DevLogEntry, "date">): Promise<void> {
   return writeQueue;
 }
 
-export async function ajoutCodePromo(input: {
-  code: string;
-  type: DiscountType;
-  amount: number;
-  startsAt: Date;
-  expiresAt: Date;
-}) {
+export async function ajoutCodePromo(input: CreatePromoCodeInput) {
   const now = new Date();
   // Actif seulement si on est déjà dans la période
   const isActive = input.startsAt <= now && now < input.expiresAt;
