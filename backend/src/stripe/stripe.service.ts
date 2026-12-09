@@ -2,13 +2,17 @@ import Stripe from "stripe";
 import { env } from "../config/env.js";
 import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
-import { OrderService } from "../order/order.service.js";
 import type {
   CreateCheckoutSessionParams,
   VerifyCheckoutSessionParams,
 } from "../schemas/stripe.schema.js";
+import {
+  getOrderDetails,
+  markOrderAsCancelled,
+  markOrderAsPaid,
+  markOrderAsPaymentFailed,
+} from "../order/order.service.js";
 
-const orderService = new OrderService();
 let cachedStripeClient: Stripe | null = null;
 
 function getStripeClient(): Stripe {
@@ -239,10 +243,10 @@ export async function verifyCheckoutSession(
   }
 
   if (session.payment_status === "paid" && existingOrder.status === "PENDING") {
-    await orderService.markOrderAsPaid(existingOrder.id);
+    await markOrderAsPaid(existingOrder.id);
   }
 
-  const updatedOrder = await orderService.getOrderDetails(
+  const updatedOrder = await getOrderDetails(
     existingOrder.userId,
     existingOrder.id,
   );
@@ -304,7 +308,7 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
 
       if (orderId) {
         await runWebhookTransition(event.type, orderId, () =>
-          orderService.markOrderAsPaid(orderId),
+          markOrderAsPaid(orderId),
         );
       }
       break;
@@ -322,7 +326,7 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
 
         if (order && order.status === "PENDING") {
           await runWebhookTransition(event.type, orderId, () =>
-            orderService.markOrderAsCancelled(order.id, order.userId),
+            markOrderAsCancelled(order.id, order.userId),
           );
         }
       }
@@ -335,7 +339,7 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
 
       if (orderId) {
         await runWebhookTransition(event.type, orderId, () =>
-          orderService.markOrderAsPaymentFailed(orderId),
+          markOrderAsPaymentFailed(orderId),
         );
       }
       break;
