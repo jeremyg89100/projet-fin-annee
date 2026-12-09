@@ -31,6 +31,13 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Le mot de passe est requis"),
 });
 
+export interface ChallengeResult {
+  success: boolean;
+  message?: string;
+  userId?: string;
+  token?: string;
+}
+
 export const forgotPasswordSchema = z.object({
   email: emailSchema,
 });
