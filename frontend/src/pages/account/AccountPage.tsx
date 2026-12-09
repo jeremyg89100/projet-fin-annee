@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getAccountProfile } from "../../api/accountApi";
 import { LogoutButton } from "../../components/ui/LogoutButton";
@@ -17,6 +17,7 @@ import "../../styles/pages/account.css";
 export function AccountPage() {
   const navigate = useNavigate();
   const redirectIfUnauthorized = useUnauthorizedRedirect();
+  const [mustReconnect, setMustReconnect] = useState(false);
   const {
     data: profile,
     error,
@@ -117,7 +118,8 @@ export function AccountPage() {
           </h2>
           <hr className="separateur" />
 
-          <PasswordForm />
+          <PasswordForm onPasswordChanged={() => setMustReconnect(true)} />
+
           <TwoFactorToggle
             isEnabled={profile.isTwoFactorEnabled}
             onChange={(isTwoFactorEnabled) =>
@@ -155,6 +157,38 @@ export function AccountPage() {
           <DeleteAccountButton />
         </section>
       </div>
+      {mustReconnect && (
+      <div className="compte__modal-overlay">
+        <section
+          className="compte__modal rivete"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="password-modal-title"
+          aria-describedby="password-modal-description"
+        >
+          <span className="rivets" aria-hidden="true" />
+
+          <p className="surtitre">SÉCURITÉ DU COMPTE</p>
+
+          <h2 id="password-modal-title" className="titre-carte">
+            Mot de passe modifié !
+          </h2>
+
+          <hr className="separateur" />
+
+          <p id="password-modal-description" className="compte__texte">
+            Ton mot de passe a bien été modifié.
+          </p>
+
+          <p className="compte__texte">
+            Pour protéger ton compte, toutes tes sessions ont été révoquées.
+            Tu dois maintenant te reconnecter avec ton nouveau mot de passe.
+          </p>
+
+          <LogoutButton className="bouton bouton--plein bouton--large compte__modal-action" />
+        </section>
+      </div>
+    )}
     </main>
   );
 }
