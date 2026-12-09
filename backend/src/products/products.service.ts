@@ -223,13 +223,16 @@ export async function updateProduct(id: string, data: UpdateProductInput) {
     data: {
       name: data.name,
       currentPrice: data.currentPrice,
+      basePrice: data.currentPrice,
       description: data.description,
       stockQuantity: data.stockQuantity,
+      ...(data.imageUrl !== undefined && { imageUrl: data.imageUrl }),
     },
     select: {
       id: true,
       name: true,
       currentPrice: true,
+      basePrice: true,
       description: true,
       stockQuantity: true,
       imageUrl: true,
