@@ -222,6 +222,13 @@ export async function getPromoCode() {
   });
 }
 
+export async function deleteCodePromo(id: string) {
+  return prisma.discount.delete({
+    where: { id },
+    select: { id: true, code: true },
+  });
+}
+
 export async function syncDiscountStatus() {
   const now = new Date();
 
