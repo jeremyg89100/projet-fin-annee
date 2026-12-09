@@ -1,13 +1,14 @@
-/** Évolution du prix depuis la dernière mise à jour. */
 export type PriceTrend = 'up' | 'down' | 'flat';
+
+export type ProductSort = '' | 'new' | '-new' | 'price' | '-price';
+
+export type ProductType = 'ALIMENTAIRE' | 'EQUIPEMENT' | 'AUTRE';
 
 export interface ProductSummary {
   id: string;
   name: string;
   price: number;
-  /** `null` si le backend ne la renvoie pas encore dans la liste. */
   trend: PriceTrend | null;
-  /** `null` si le backend ne renvoie pas le nombre de likes. */
   likes: number | null;
 }
 
@@ -28,3 +29,36 @@ export interface Product {
 }
 
 export type ProductUpdate = Omit<Product, 'id' | 'previousPrice' | 'trend'>;
+
+export interface ProductCreate {
+  name: string;
+  currentPrice: number;
+  stockQuantity: number;
+  description: string | null;
+  type: ProductType;
+}
+
+export interface ProductListItemResponse {
+  productId: string;
+  nom: string;
+  prix: number | string;
+  trend?: string | null;
+  previousPrice?: number | string | null;
+  likesCount?: number | null;
+}
+
+export interface ProductListResponse {
+  data: ProductListItemResponse[];
+  totalPage: number;
+}
+
+export interface ProductResponse {
+  id?: string;
+  name: string;
+  currentPrice: number | string;
+  previousPrice?: number | string | null;
+  trend?: string | null;
+  description: string | null;
+  imageUrl: string | null;
+  stockQuantity: number;
+}
