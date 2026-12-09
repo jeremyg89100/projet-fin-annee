@@ -24,7 +24,10 @@ export const updateProductSchema = z.object({
       .int("Le stock doit être un entier")
       .min(0, "Le stock ne peut pas être négatif"),
   ),
+  imageUrl: z.string().trim().min(1).nullable().optional(),
 });
+
+export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
 export const createProductSchema = z.object({
   name: z.string().min(1).max(100),
@@ -33,9 +36,6 @@ export const createProductSchema = z.object({
   description: z.string().nullable().default(null),
   type: z.enum(["ALIMENTAIRE", "EQUIPEMENT", "AUTRE"]).default("AUTRE"),
 });
-
-
-export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
 export type PrismaTrend = "UP" | "DOWN" | "FLAT";
 
