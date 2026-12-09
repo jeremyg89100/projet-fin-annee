@@ -9,12 +9,19 @@ const router = Router();
 router.use("/", likeRouter);
 router.get("/", productController.listProducts);
 router.get("/produits", productController.getHomeProducts);
-router.get("/:productId", authMiddleware, productController.getProductById);
+router.get("/:productId", productController.getProductById);
 router.put(
   "/:productId",
   authMiddleware,
   requireEditor,
   productController.updateProduct,
+);
+
+router.post(
+  "/",
+  authMiddleware,
+  requireEditor,
+  productController.createProduct
 );
 
 export default router;

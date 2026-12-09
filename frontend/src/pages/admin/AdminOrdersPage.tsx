@@ -1,16 +1,17 @@
-import { Fragment, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { PageHeader } from '../../components/ui/PageHeader';
-import { Pagination } from '../../components/ui/Pagination';
-import { useAdminOrders } from '../../hooks/useAdminOrders';
-import { useUnauthorizedRedirect } from '../../hooks/useUnauthorizedRedirect';
-import { orderPath } from '../../routes/paths';
-import '../../styles/pages/admin-orders.css';
+import { Fragment, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { BackLink } from "../../components/ui/BackLink";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { Pagination } from "../../components/ui/Pagination";
+import { useAdminOrders } from "../../hooks/useAdminOrders";
+import { useUnauthorizedRedirect } from "../../hooks/useUnauthorizedRedirect";
+import { PATHS, orderPath } from "../../routes/paths";
+import "../../styles/pages/admin-orders.css";
 
 const formatPrice = (amount: number) =>
-  new Intl.NumberFormat('fr-FR', {
-    style: 'currency',
-    currency: 'EUR',
+  new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
   }).format(amount);
 
 export function AdminOrdersPage() {
@@ -26,6 +27,7 @@ export function AdminOrdersPage() {
 
   return (
     <main className="contenu-page">
+      <BackLink to={PATHS.admin} label="Retour à l'administration" />
       <PageHeader title="Commandes" />
 
       <div className="contenu">
@@ -49,12 +51,18 @@ export function AdminOrdersPage() {
                   )}
                   <li className="carte admin-commandes__carte">
                     <div className="admin-commandes__haut">
-                      <p className="admin-commandes__client">{commande.clientLabel}</p>
+                      <p className="admin-commandes__client">
+                        {commande.clientLabel}
+                      </p>
                       <span className="admin-commandes__prix">
                         {formatPrice(commande.price)}
                       </span>
                     </div>
-                    <Link to={orderPath(commande.id)} className="admin-commandes__voir">
+                    <Link
+                      to={orderPath(commande.id)}
+                      state={{ from: PATHS.adminOrders }}
+                      className="admin-commandes__voir"
+                    >
                       Voir la commande
                     </Link>
                   </li>

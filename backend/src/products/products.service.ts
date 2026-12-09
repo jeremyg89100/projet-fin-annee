@@ -183,17 +183,12 @@ export async function runPriceMarketDecay() {
     const decayedViews = Math.floor(product.viewsCount * 0.8);
     const decayedPurchases = Math.floor(product.purchasesCount * 0.8);
 
-    const restocked =
-      product.stockQuantity < product.referenceStock
-        ? product.stockQuantity + 1
-        : product.stockQuantity;
-
     const pricing = computeNextPrice({
       basePrice: Number(product.basePrice),
       currentPrice: Number(product.currentPrice),
       viewsCount: decayedViews,
       purchasesCount: decayedPurchases,
-      stockQuantity: restocked,
+      stockQuantity: product.stockQuantity,
       referenceStock: product.referenceStock,
     });
 
@@ -202,7 +197,6 @@ export async function runPriceMarketDecay() {
       data: {
         viewsCount: decayedViews,
         purchasesCount: decayedPurchases,
-        stockQuantity: restocked,
         previousPrice: pricing.previousPrice,
         currentPrice: pricing.currentPrice,
         trend: pricing.trend,
@@ -238,6 +232,52 @@ export async function updateProduct(id: string, data: UpdateProductInput) {
       description: true,
       stockQuantity: true,
       imageUrl: true,
+    },
+  });
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 -]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+export async function createProduct(data: {
+  name: string;
+  currentPrice: number;
+  stockQuantity: number;
+  description: string | null;
+  type: "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
+}) {
+  const baseSlug = slugify(data.name) || "produit";
+
+  let slug = baseSlug;
+  let suffix = 2;
+
+  while (
+    await prisma.product.findUnique({
+      where: { slug },
+      select: { id: true },
+    })
+  ) {
+    slug = `${baseSlug}-${suffix}`;
+    suffix++;
+  }
+
+  return prisma.product.create({
+    data: {
+      name: data.name,
+      slug,
+      description: data.description,
+      type: data.type,
+      basePrice: data.currentPrice,
+      currentPrice: data.currentPrice,
+      stockQuantity: data.stockQuantity,
+      referenceStock: data.stockQuantity,
     },
   });
 }

@@ -3,17 +3,14 @@ import { z } from "zod";
 import {
   productIdSchema,
   updateProductSchema,
+  createProductSchema
 } from "../schemas/product.schema.js";
 import * as productsService from "./products.service.js";
 
 const PAGE_LIMIT = 10;
 const HOME_PRODUCTS_LIMIT = 6;
 
-export async function listProducts(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export async function listProducts(req: Request, res: Response, next: NextFunction) {
   try {
     const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
     const rawSort = Array.isArray(req.query.sort)
@@ -92,5 +89,21 @@ export async function getHomeProducts(
     return res.status(200).json({ products });
   } catch (error) {
     return next(error);
+  }
+}
+
+export async function createProduct(
+  req: Request,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const parsedData = createProductSchema.parse(req.body);
+
+    const product = await productsService.createProduct(parsedData);
+
+    return res.status(201).json(product);
+  } catch (error) {
+    next(error);
   }
 }

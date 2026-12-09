@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-07T14:06:20.685Z",
-    "message": "Alexis Mathieu vient d'acheter 3x \"Lot d'Engrenages et Soupapes de Récupération\"."
+    "message": "Mathilde Manivelle vient d'acheter 3x \"Lot d'Engrenages et Soupapes de Récupération\"."
   },
   {
     "date": "2026-12-07T14:06:20.694Z",
@@ -9,7 +9,7 @@
   },
   {
     "date": "2026-12-07T14:06:20.694Z",
-    "message": "Alexis Mathieu vient d'acheter 1x \"Accumulateur Artisanal au Plomb-Acide\"."
+    "message": "Joséphine Cuivrelame vient d'acheter 1x \"Accumulateur Artisanal au Plomb-Acide\"."
   },
   {
     "date": "2026-12-07T14:06:20.702Z",
@@ -17,7 +17,7 @@
   },
   {
     "date": "2026-12-07T14:06:20.702Z",
-    "message": "Alexis Mathieu vient d'acheter 10x \"Bocal de Viande Séchée et Racines Saumurées\"."
+    "message": "Rosalie Manivelle vient d'acheter 10x \"Bocal de Viande Séchée et Racines Saumurées\"."
   },
   {
     "date": "2026-12-07T14:06:20.708Z",
@@ -25,7 +25,7 @@
   },
   {
     "date": "2026-12-07T14:06:20.708Z",
-    "message": "Alexis Mathieu vient d'acheter 1x \"Masque Filtrant en Cuir Bouilli et Laiton\"."
+    "message": "Rosalie Fumerolle vient d'acheter 1x \"Masque Filtrant en Cuir Bouilli et Laiton\"."
   },
   {
     "date": "2026-12-07T14:06:20.718Z",
@@ -50,39 +50,5 @@
   {
     "date": "2026-12-08T09:16:31.677Z",
     "message": "Nouvel événement (Événement) : \"Faire la plonge\" prévu le 2026-12-17."
-  },
-  {
-    "date": "2026-12-08T15:52:28.737Z",
-    "message": "Alexis Mathieu vient d'acheter 6x \"Lot d'Engrenages et Soupapes de Récupération\"."
-  },
-  {
-    "date": "2026-12-08T15:52:28.737Z",
-    "message": "Le prix du produit \"Lot d'Engrenages et Soupapes de Récupération\" a augmenté : 19.58 € → 21.13 €."
-  },
-  {
-    "date": "2026-12-08T15:52:28.737Z",
-    "message": "Alexis Mathieu vient d'acheter 5x \"Cartouche de Gaz Pressurisé Haute Densité\"."
-  },
-  {
-    "date": "2026-12-08T15:52:28.737Z",
-    "message": "Le prix du produit \"Cartouche de Gaz Pressurisé Haute Densité\" a augmenté : 24.09 € → 26.04 €."
-  },
-  {
-    "date": "2026-12-08T17:40:11.542Z",
-    "message": "Alexis Mathieu vient d'acheter 7x \"Lot d'Engrenages et Soupapes de Récupération\"."
-  },
-  {
-    "date": "2026-12-08T17:40:11.542Z",
-    "message": "Le prix du produit \"Lot d'Engrenages et Soupapes de Récupération\" a augmenté : 20.91 € → 22.35 €.",
-    "date": "2026-12-08T13:20:17.625Z",
-    "message": "Nouvel événement (Maintenance) : \"Test\" prévu le 2026-12-01."
-  },
-  {
-    "date": "2026-12-08T13:22:02.204Z",
-    "message": "Nouvel événement (Maintenance) : \"Test 2\" prévu le 2026-12-01."
-  },
-  {
-    "date": "2026-12-08T13:22:15.703Z",
-    "message": "Nouvel événement (Ravitaillement) : \"Test 3\" prévu le 2026-12-01."
   }
 ]
