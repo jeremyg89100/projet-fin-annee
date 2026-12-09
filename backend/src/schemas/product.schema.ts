@@ -25,7 +25,6 @@ export const updateProductSchema = z.object({
       .int("Le stock doit être un entier")
       .min(0, "Le stock ne peut pas être négatif"),
   ),
-  imageUrl: z.string().trim().min(1).nullable().optional(),
 });
 
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
