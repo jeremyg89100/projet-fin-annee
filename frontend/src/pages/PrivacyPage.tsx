@@ -20,8 +20,8 @@ export function PrivacyPage() {
             <h2>1. Données collectées</h2>
             <p>
               Lors de ton utilisation de la plateforme{" "}
-              <strong>La Colonie</strong>, nous collectons uniquement les
-              données strictement nécessaires au fonctionnement du service :
+              <strong>SteamCity</strong>, nous collectons uniquement les données
+              strictement nécessaires au fonctionnement du service :
             </p>
             <ul className="confidentialite__liste">
               <li>
@@ -59,7 +59,7 @@ export function PrivacyPage() {
               </li>
               <li>
                 assurer le bon fonctionnement des espaces communautaires (agenda
-                de la colonie, votes, suivi des demandes de support) ;
+                de SteamCity, votes, suivi des demandes de support) ;
               </li>
               <li>
                 prévenir les abus et garantir la sécurité technique de la
@@ -92,7 +92,7 @@ export function PrivacyPage() {
           <section className="confidentialite__section">
             <h2>4. Cookies et stockage local</h2>
             <p>
-              La Colonie n&apos;utilise aucun cookie publicitaire ni traceur
+              SteamCity n&apos;utilise aucun cookie publicitaire ni traceur
               marketing tiers. Le site s&apos;appuie uniquement sur le stockage
               local de ton navigateur :
             </p>
@@ -134,7 +134,7 @@ export function PrivacyPage() {
             <p>
               Pour toute question relative à cette politique de confidentialité
               ou pour exercer tes droits sur tes données personnelles, tu peux
-              contacter l&apos;administration de la colonie via la page{" "}
+              contacter l&apos;administration de SteamCity via la page{" "}
               <Link to={PATHS.contact}>Nous contacter</Link>.
             </p>
           </section>
