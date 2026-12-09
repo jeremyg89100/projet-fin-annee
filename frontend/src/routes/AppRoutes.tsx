@@ -28,6 +28,14 @@ import { ProductsPage } from '../pages/products/ProductsPage';
 import { LEGACY_PATHS, PATHS } from './paths';
 import { CheckoutCancelPage } from "../pages/CheckoutCancelPage";
 import { CheckoutSuccessPage } from "../pages/CheckoutSuccessPage";
+<<<<<<< HEAD
+=======
+import { OrdersPage } from "../pages/OrdersPage";
+import { CreatePollPage } from "../pages/polls/CreatePollPage";
+import { CommunityPollsPage } from "../pages/polls/CommunityPollsPage";
+import { PollVotePage } from "../pages/polls/PollVotePage";
+import { PollResultsPage } from "../pages/polls/PollResultsPage";
+>>>>>>> 45bd4a8f3e1b93c676dff215b79173e0827a4616
 
 export function AppRoutes() {
   const location = useLocation();
@@ -79,6 +87,7 @@ export function AppRoutes() {
           <Route path={PATHS.calendar} element={<CalendarPage />} />
           <Route path={PATHS.privacy} element={<PrivacyPage />} />
 
+<<<<<<< HEAD
           {/* Administration : réservée aux administrateurs et aux éditeurs */}
           <Route element={<RequireRole roles={['ADMIN', 'EDITOR']} />}>
             <Route path={PATHS.admin} element={<AdminDashboardPage />} />
@@ -89,6 +98,23 @@ export function AppRoutes() {
             <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
             <Route path={PATHS.adminLog} element={<AdminLogDetailPage />} />
           </Route>
+=======
+          <Route path={PATHS.admin} element={<AdminDashboardPage />} />
+          <Route
+            path={PATHS.adminAddProduct}
+            element={<AdminAddProductPage />}
+          />
+          <Route path={PATHS.adminUsers} element={<AdminUsersPage />} />
+          <Route path={PATHS.adminOrders} element={<AdminOrdersPage />} />
+          <Route path={PATHS.adminRequests} element={<AdminRequestsPage />} />
+          <Route path={PATHS.adminLogs} element={<AdminLogsPage />} />
+          <Route path={PATHS.adminLog} element={<AdminLogDetailPage />} />
+
+          <Route path={PATHS.polls} element={<CommunityPollsPage />}/>
+          <Route path={PATHS.adminCreatePoll} element={ <CreatePollPage />}/>
+          <Route path={PATHS.pollDetail} element={<PollVotePage />} />
+          <Route path={PATHS.pollResults} element={<PollResultsPage />}/>
+>>>>>>> 45bd4a8f3e1b93c676dff215b79173e0827a4616
         </Route>
       </Routes>
     </div>
