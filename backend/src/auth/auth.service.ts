@@ -137,6 +137,7 @@ export async function login({ email, password }: LoginInput) {
 
   const token = jwt.sign({ userId: user.id, role: user.role }, env.JWT_SECRET, {
     expiresIn: "24h",
+    jwtid: crypto.randomUUID(),
   });
 
   return {
@@ -467,6 +468,7 @@ export async function verifyCodeChallenge(
 
   const token = jwt.sign({ userId: user.id, role: user.role }, env.JWT_SECRET, {
     expiresIn: "24h",
+    jwtid: crypto.randomUUID(),
   });
 
   return {
