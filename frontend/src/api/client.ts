@@ -66,7 +66,7 @@ function readServerMessage(data: unknown): string | undefined {
  * ajoute le token, sérialise le corps, gère le délai d'attente et transforme les erreurs en `ApiError`.
  */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, errorMessages = {} } = options;
+  const { method = 'GET', body, cache, errorMessages = {} } = options;
   const isFormData = body instanceof FormData;
   const token = getToken();
   const controller = new AbortController();
@@ -75,7 +75,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     isFormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS,
   );
 
-  let response: Response;
+  let httpResponse: Response;
   try {
     httpResponse = await fetch(`${API_BASE_URL}${path}`, {
       method,
