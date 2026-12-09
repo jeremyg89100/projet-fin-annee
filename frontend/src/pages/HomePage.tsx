@@ -5,7 +5,6 @@ import { getPublicLogs } from '../api/publicLogApi';
 import gear from '../assets/gear.svg';
 import { ProductCard } from '../components/ui/ProductCard';
 import { useAsyncData } from '../hooks/useAsyncData';
-import { usePageTransition } from '../hooks/usePageTransition';
 import { PATHS } from '../routes/paths';
 import { formatPrice } from '../utils/format';
 
@@ -28,7 +27,6 @@ function formatLogDate(value: string): string {
 }
 
 export function HomePage() {
-  const navigateWithTransition = usePageTransition();
   const { data: allLogs, error: logsError, isLoading: isLoadingLogs } = useAsyncData(getPublicLogs, []);
   const { data: latestProducts, error: productsError, isLoading: isLoadingProducts } = useAsyncData(
     getLatestProducts,
@@ -162,15 +160,6 @@ export function HomePage() {
           <Link to={PATHS.calendar} className="bouton bouton--pointille">
             Voir l'agenda
           </Link>
-        </div>
-
-        <div className="actions-page">
-          <button type="button" className="bouton bouton--contour" onClick={() => navigateWithTransition(PATHS.login)}>
-            Se connecter
-          </button>
-          <button type="button" className="bouton bouton--contour" onClick={() => navigateWithTransition(PATHS.register)}>
-            Créer un compte
-          </button>
         </div>
       </section>
     </main>
