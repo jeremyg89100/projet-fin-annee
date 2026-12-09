@@ -116,7 +116,7 @@ export async function getOrders(page: number, limit: number) {
 
 export async function updateRole(id: string, role: UserRole) {
   try {
-    return await prisma.user.update({
+    const userUpdate = await prisma.user.update({
       where: { id },
       data: { role },
       select: {
@@ -124,6 +124,10 @@ export async function updateRole(id: string, role: UserRole) {
         role: true,
       },
     });
+
+    await revokeUser(id);
+
+    return userUpdate;
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&

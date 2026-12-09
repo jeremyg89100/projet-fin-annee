@@ -7,6 +7,7 @@ import { AppError } from "../lib/errors.js";
 import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth.schema.js";
 import { env } from "../config/env.js";
+import { revokeToken, revokeUser } from "../security/blacklist.service.js";
 
 export interface ChallengeResult {
   success: boolean;
@@ -159,7 +160,11 @@ export class AuthService {
     };
   }
 
-  static async logout(userId: string) {
+  static async logout(userId: string, token?: string) {
+    if (token) {
+      await revokeToken(token);
+    }
+
     try {
       await prisma.accessLog.create({
         data: {
@@ -536,6 +541,8 @@ export class AuthService {
         data: { passwordHash: hashedPassword },
       });
     });
+
+    await revokeUser(challenge.userId);
 
     return { success: true };
   }

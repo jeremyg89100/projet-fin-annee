@@ -1,7 +1,7 @@
-import { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
-import { isUserRevoked } from "../security/blacklist.service.js";
+import { isTokenRevoked } from "../security/blacklist.service.js";
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -24,16 +24,15 @@ export async function authMiddleware(
   const token = authHeader.split(" ")[1];
 
   try {
-    const secret = env.JWT_SECRET;
-
-    const decoded = jwt.verify(token, secret) as {
+    const decoded = jwt.verify(token, env.JWT_SECRET) as {
       userId: string;
       role: string;
+      iat?: number;
     };
 
-    const isRevoked = await isUserRevoked(decoded.userId);
+    const revoked = await isTokenRevoked(decoded.userId, token, decoded.iat);
 
-    if (isRevoked) {
+    if (revoked) {
       return res.status(401).json({
         error: "Compte suspendu ou session révoquée",
         code: "USER_REVOKED",

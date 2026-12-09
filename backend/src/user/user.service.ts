@@ -79,6 +79,8 @@ export class UserService {
       data: { passwordHash: newPasswordHash },
     });
 
+    await revokeUser(userId);
+
     return { message: "Mot de passe mis à jour avec succès." };
   }
 

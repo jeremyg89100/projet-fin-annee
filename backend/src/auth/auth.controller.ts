@@ -82,12 +82,13 @@ export class AuthController {
   ) {
     try {
       const userId = req.user?.userId;
+      const token = req.headers.authorization?.split(" ")[1];
 
       if (!userId) {
         return res.status(401).json({ error: "Non autorisé" });
       }
 
-      await AuthService.logout(userId);
+      await AuthService.logout(userId, token);
 
       return res.status(200).json({
         message: "Déconnexion réussie",
