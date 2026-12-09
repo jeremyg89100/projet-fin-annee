@@ -3,6 +3,7 @@ import { productPath } from '../../routes/paths';
 import type { PriceTrend } from '../../types/product';
 import { LikeButton } from './LikeButton';
 import { PriceTrendArrow } from './PriceTrendArrow';
+import { ProductImage } from './ProductImage';
 
 interface ProductCardProps {
   id: string;
@@ -17,7 +18,9 @@ export function ProductCard({ id, name, price, likes = null, trend = null }: Pro
   return (
     <div className="produit">
       <Link to={productPath(id)} className="produit__lien" title={name}>
-        <div className="produit__image" />
+        <div className="produit__image">
+          <ProductImage name={name} />
+        </div>
         <span className="produit__nom">{name}</span>
       </Link>
 
