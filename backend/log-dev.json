@@ -550,5 +550,26 @@
     "method": "POST",
     "path": "/api/v1/products",
     "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T10:24:17.773Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/polls",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T10:24:17.803Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/polls",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T10:25:37.867Z",
+    "statusCode": 404,
+    "method": "POST",
+    "path": "/api/v1/polls",
+    "message": "Not Found"
   }
 ]
