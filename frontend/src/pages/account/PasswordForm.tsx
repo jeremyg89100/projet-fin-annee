@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+
+import { type FormEvent } from 'react';
 import { updatePassword } from '../../api/accountApi';
 import { FormField } from '../../components/ui/FormField';
 import { useForm } from '../../hooks/useForm';
@@ -11,7 +12,15 @@ interface PasswordValues {
   confirmation: string;
 }
 
-const EMPTY_VALUES: PasswordValues = { current: '', next: '', confirmation: '' };
+interface PasswordFormProps {
+  onPasswordChanged: () => void;
+}
+
+const EMPTY_VALUES: PasswordValues = {
+  current: '',
+  next: '',
+  confirmation: '',
+};
 
 function validate(values: PasswordValues): FieldErrors<PasswordValues> {
   return {
@@ -21,14 +30,22 @@ function validate(values: PasswordValues): FieldErrors<PasswordValues> {
   };
 }
 
-export function PasswordForm() {
+export function PasswordForm({ onPasswordChanged }: PasswordFormProps) {
   const redirectIfUnauthorized = useUnauthorizedRedirect();
-  const [isSaved, setIsSaved] = useState(false);
-  const { values, setValues, errors, serverError, isSubmitting, handleChange, submit } = useForm(EMPTY_VALUES, validate);
+
+  const {
+    values,
+    setValues,
+    errors,
+    serverError,
+    isSubmitting,
+    handleChange,
+    submit,
+  } = useForm(EMPTY_VALUES, validate);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setIsSaved(false);
+
     void submit(async ({ current, next }) => {
       try {
         await updatePassword(current, next);
@@ -36,12 +53,13 @@ export function PasswordForm() {
         if (redirectIfUnauthorized(error)) return;
         throw error;
       }
+
       setValues(EMPTY_VALUES);
-      setIsSaved(true);
+      onPasswordChanged();
     });
   };
 
-  const fieldProps = (name: keyof PasswordValues, label: string, autoComplete: string) => ({
+  const fieldProps = (name: keyof PasswordValues,label: string,autoComplete: string,) => ({
     label,
     name,
     type: 'password',
@@ -53,23 +71,28 @@ export function PasswordForm() {
   });
 
   return (
-    <form className="compte__formulaire" onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
+    <form
+      className="compte__formulaire"
+      onSubmit={handleSubmit}
+      noValidate
+      aria-busy={isSubmitting}
+    >
       <FormField {...fieldProps('current', 'Mot de passe actuel', 'current-password')} />
       <FormField {...fieldProps('next', 'Nouveau mot de passe', 'new-password')} />
-      <FormField {...fieldProps('confirmation', 'Confirmer le nouveau mot de passe', 'new-password')} />
+      <FormField {...fieldProps('confirmation', 'Confirmer le nouveau mot de passe', 'new-password')}
+      />
 
       {serverError && (
         <p className="compte__erreur compte__erreur--serveur" role="alert">
           {serverError}
         </p>
       )}
-      {isSaved && (
-        <p className="compte__succes" role="status">
-          Le mot de passe a été modifié.
-        </p>
-      )}
 
-      <button type="submit" className="bouton bouton--plein bouton--large" disabled={isSubmitting}>
+      <button
+        type="submit"
+        className="bouton bouton--plein bouton--large"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? 'Modification…' : 'Changer le mot de passe'}
       </button>
     </form>

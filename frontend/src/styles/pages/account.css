@@ -227,11 +227,59 @@
   .compte__commandes .compte__actions { flex: 0 0 auto; }
 }
 
-/* Petits téléphones : l'interrupteur A2F passe sous son libellé au lieu d'être coupé */
+
 @media (max-width: 599px) {
   .compte__a2f-ligne {
     flex-wrap: wrap;
     gap: 10px;
   }
   .compte__a2f-label { flex: 1 1 160px; }
+}
+
+
+
+.compte__modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 80%);
+  backdrop-filter: blur(4px);
+}
+
+.compte__modal {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  padding: 32px 26px;
+  border: 2px dashed var(--cuivre);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  color: var(--creme);
+  text-align: center;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+}
+
+.compte__modal .surtitre {
+  margin-bottom: 12px;
+  color: var(--cuivre-clair);
+}
+
+.compte__modal .titre-carte {
+  margin-bottom: 18px;
+}
+
+.compte__modal .compte__texte {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.compte__modal-action {
+  display: inline-flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 20px;
 }
