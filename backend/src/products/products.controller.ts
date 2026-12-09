@@ -3,32 +3,14 @@ import { z } from "zod";
 import {
   productIdSchema,
   updateProductSchema,
+  createProductSchema
 } from "../schemas/product.schema.js";
 import * as productsService from "./products.service.js";
 
 const PAGE_LIMIT = 10;
 const HOME_PRODUCTS_LIMIT = 6;
 
-const productIdSchema = z.uuid("productId doit être un UUID valide");
-
-const purchaseBodySchema = z.object({
-  quantity: z
-    .number()
-    .int()
-    .min(1, "Quantité minimale : 1")
-    .optional()
-    .default(1),
-});
-
-const createProductSchema = z.object({
-  name: z.string().min(1).max(100),
-  currentPrice: z.number().min(0),
-  stockQuantity: z.number().int().min(0),
-  description: z.string().nullable().default(null),
-  type: z.enum(["ALIMENTAIRE", "EQUIPEMENT", "AUTRE"]).default("AUTRE"),
-});
-
-export async function listProducts(req: Request, res: Response) {
+export async function listProducts(req: Request, res: Response, next: NextFunction) {
   try {
     const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
     const result = await productsService.getProducts(page, PAGE_LIMIT);
@@ -104,7 +86,7 @@ export async function getHomeProducts(
   }
 }
 export async function createProduct(
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ) {

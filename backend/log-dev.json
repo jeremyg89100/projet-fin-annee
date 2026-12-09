@@ -536,5 +536,19 @@
     "method": "POST",
     "path": "/api/v1/admin/promo-code",
     "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-09T09:38:45.403Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/products",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:39:09.548Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/products",
+    "message": "Unauthorized"
   }
 ]

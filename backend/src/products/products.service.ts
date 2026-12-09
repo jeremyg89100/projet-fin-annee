@@ -8,23 +8,9 @@ import type {
   UpdateProductInput,
 } from "../schemas/product.schema.js";
 
-<<<<<<< HEAD
-
-type PrismaTrend = "UP" | "DOWN" | "FLAT";
-
-export class ProductServiceError extends Error {
-  statusCode: number;
-
-  constructor(message: string, statusCode: number) {
-    super(message);
-    this.statusCode = statusCode;
-  }
-}
-=======
 const MIN_PRICE_FACTOR = 0.5;
 const MAX_PRICE_FACTOR = 2.0;
 const ABSOLUTE_MIN_PRICE = 0.5;
->>>>>>> 5f5e21ab7b6385514d4d54ae4630faa41eeb1b68
 
 function roundToTwoDecimals(value: number): number {
   return Math.round(value * 100) / 100;
