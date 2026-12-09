@@ -669,5 +669,61 @@
     "path": "/api/v1/auth/register",
     "message": "Cette adresse email est déjà utilisée",
     "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/home/maxime/Documents/ProjetFinal-2026/backend/src/auth/auth.service.ts:78:13)\n    at async registerHandler (/home/maxime/Documents/ProjetFinal-2026/backend/src/auth/auth.controller.ts:30:25)"
+  },
+  {
+    "date": "2026-12-09T13:20:16.130Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:20:16.135Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:20:44.663Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/toxicity/no-alert",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T13:20:48.758Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T13:21:04.926Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:21:04.936Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:21:19.813Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:21:19.815Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
   }
 ]
