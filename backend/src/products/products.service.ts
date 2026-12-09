@@ -266,3 +266,24 @@ export async function updateProduct(
     },
   });
 }
+
+export async function getLatestProducts(limit = 6) {
+  const latestProducts = await prisma.product.findMany({
+    where: { isActive: true },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: {
+      _count: {
+        select: { likes: true },
+      },
+    },
+  });
+
+  return latestProducts.map((product) => ({
+    ...formatProductResponse(product),
+    slug: product.slug,
+    type: product.type,
+    createdAt: product.createdAt,
+    likesCount: product._count.likes,
+  }));
+}
