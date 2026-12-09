@@ -17,7 +17,8 @@ const PRODUCT_IMAGE_FILES: Record<string, string> = {
   pastilles: 'pastilles-sels.webp',
 };
 
-const PRODUCT_IMAGE_FOLDER = `${import.meta.env.BASE_URL}products/`;
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const PRODUCT_IMAGE_FOLDER = `${base}/assets/products/`;
 
 function toSlug(text: string): string {
   return text

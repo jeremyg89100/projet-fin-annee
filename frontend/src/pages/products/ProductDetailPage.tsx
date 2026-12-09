@@ -8,6 +8,7 @@ import { QuantityPicker } from '../../components/ui/QuantityPicker';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { getErrorMessage } from '../../utils/errors';
 import { formatPrice } from '../../utils/format';
+import { getProductImageUrl } from '../../utils/productImages';
 import '../../styles/pages/product-detail.css';
 
 export function ProductDetailPage() {
@@ -29,6 +30,8 @@ export function ProductDetailPage() {
   const isOutOfStock = product.stockQuantity === 0;
   const canAdd = remaining > 0;
   const selectedQuantity = Math.min(quantity, Math.max(1, remaining));
+
+  const resolvedImageUrl = getProductImageUrl(product.name, product.imageUrl);
 
   const handleAddToCart = async () => {
     setMessage(null);
@@ -75,8 +78,8 @@ export function ProductDetailPage() {
       <div className="contenu produit-detail">
         <section className="panneau rivete produit-detail__visuel">
           <span className="rivets" aria-hidden="true" />
-          {product.imageUrl ? (
-            <img className="produit-detail__image" src={product.imageUrl} alt={product.name} />
+          {resolvedImageUrl ? (
+            <img className="produit-detail__image" src={resolvedImageUrl} alt={product.name} />
           ) : (
             <div className="image-vide produit-detail__image">Image du produit</div>
           )}

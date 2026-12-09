@@ -1,12 +1,15 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { getCurrentUser } from '../../api/authApi';
-import { getProduct, updateProduct } from '../../api/productApi';
+import { getProduct, updateProduct, uploadProductImage } from '../../api/productApi';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { PATHS, productPath } from '../../routes/paths';
 import { getErrorMessage } from '../../utils/errors';
 import '../../styles/pages/product-edit.css';
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 interface ProductForm {
   name: string;
@@ -52,6 +55,16 @@ export function ProductEditPage() {
   const [edits, setEdits] = useState<Partial<ProductForm>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Libère l'URL de prévisualisation quand elle change ou au démontage
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   if (isLoading) {
     return <main className="contenu-page">Chargement du produit...</main>;
@@ -79,6 +92,25 @@ export function ProductEditPage() {
     setEdits((current) => ({ ...current, [name]: value }));
   };
 
+  const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = ''; // permet de re-sélectionner le même fichier
+    if (!file) return;
+
+    if (!ACCEPTED_TYPES.includes(file.type)) {
+      setError('Format non supporté (JPG, PNG ou WebP).');
+      return;
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("L'image ne doit pas dépasser 5 Mo.");
+      return;
+    }
+
+    setError(null);
+    setImageFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!productId) return;
@@ -89,12 +121,15 @@ export function ProductEditPage() {
 
     setIsSaving(true);
     try {
+      // L'image est envoyée à la sauvegarde pour pas avoir des fichiers seuls
+      const imageUrl = imageFile ? await uploadProductImage(imageFile) : form.imageUrl;
+
       await updateProduct(productId, {
         name: form.name.trim(),
         currentPrice: Number(form.price),
         stockQuantity: Number(form.quantity),
         description: form.description.trim() || null,
-        imageUrl: form.imageUrl.trim() || null,
+        imageUrl: imageUrl.trim() || null,
       });
       navigate(productPath(productId));
     } catch (saveError) {
@@ -158,12 +193,32 @@ export function ProductEditPage() {
           </div>
 
           <div className="editer-produit__champ">
-            <label>Image</label>
-            {form.imageUrl ? (
-              <img className="editer-produit__image" src={form.imageUrl} alt={`Photo de ${form.name}`} />
-            ) : (
-              <div className="editer-produit__image-placeholder">Photo actuelle du produit</div>
-            )}
+            <label htmlFor="image">Image</label>
+            <input
+              id="image"
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleImageChange}
+              hidden
+            />
+            <button
+              type="button"
+              className="editer-produit__image-bouton"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isSaving}
+              aria-label="Changer l'image du produit"
+            >
+              {previewUrl || form.imageUrl ? (
+                <img
+                  className="editer-produit__image"
+                  src={previewUrl ?? form.imageUrl}
+                  alt={`Photo de ${form.name}`}
+                />
+              ) : (
+                <div className="editer-produit__image-placeholder">Cliquer pour ajouter une image</div>
+              )}
+            </button>
           </div>
 
           {error && (

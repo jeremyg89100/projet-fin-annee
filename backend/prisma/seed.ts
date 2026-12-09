@@ -20,7 +20,7 @@ async function main() {
       name: "Biscuits de Soute au Lichen Gris",
       description:
         "Galettes denses à base d'avoine concassée et de farine de lichen souterrain. Emballées dans du papier kraft huilé et ficelées à la toile de jute. Conservation quasi éternelle, mastication vigoureuse requise.",
-      imageUrl: "/images/products/biscuits-lichen.jpg",
+      imageUrl: "/assets/products/biscuits-de-soute-au-lichen-gris.webp",
       type: "ALIMENTAIRE" as const,
       basePrice: 12.5,
       currentPrice: 12.5,
@@ -35,7 +35,7 @@ async function main() {
       name: "Bocal de Viande Séchée et Racines Saumurées",
       description:
         "Ragoût de récupération confit dans un bocal en verre épais scellé à la cire noire et au fil de fer rouillé. Étiquette manuscrite indiquant la date approximative de mise en conserve.",
-      imageUrl: "/images/products/bocal-viande-saumuree.jpg",
+      imageUrl: "/assets/products/bocal-viande-sechee-racines-saumurees.webp",
       type: "ALIMENTAIRE" as const,
       basePrice: 18.0,
       currentPrice: 18.0,
@@ -50,7 +50,7 @@ async function main() {
       name: "Élixir d'Absinthe des Ruines & Plantes Sauvages",
       description:
         "Distillation artisanale à la vapeur infusée d'herbes résistantes aux cendres. Conditionnée dans un flacon d'apothicaire en verre fumé avec bouchon de liège renforcé.",
-      imageUrl: "/images/products/elixir-absinthe.jpg",
+      imageUrl: "/assets/products/elixir-absinthe-des-ruines-plantes-sauvages.webp",
       type: "ALIMENTAIRE" as const,
       basePrice: 34.0,
       currentPrice: 34.0,
@@ -65,7 +65,7 @@ async function main() {
       name: "Pastilles de Charbon & Sels Adoucissants",
       description:
         "Boîte métallique cabossée contenant trente pastilles effervescentes destinées à neutraliser l'acidité de l'eau de pluie et masquer le goût métallique de la condensation.",
-      imageUrl: "/images/products/pastilles-purification.jpg",
+      imageUrl: "/assets/products/pastilles-sels.webp",
       type: "ALIMENTAIRE" as const,
       basePrice: 9.5,
       currentPrice: 9.5,
@@ -80,7 +80,7 @@ async function main() {
       name: "Mélange d'Épices 'Cache-Misère' du Comptoir",
       description:
         "Poudre relevée à base de poivre noir, d'écorce séchée et de sels minéraux fumés, indispensable pour rendre comestibles les rations de soute les plus douteuses.",
-      imageUrl: "/images/products/epices-cache-misere.jpg",
+      imageUrl: "/assets/products/cache-misere.webp",
       type: "ALIMENTAIRE" as const,
       basePrice: 14.0,
       currentPrice: 14.0,
@@ -97,7 +97,7 @@ async function main() {
       name: "Masque Filtrant en Cuir Bouilli et Laiton",
       description:
         "Protection respiratoire artisanale dotée de sangles réglables rivetées et de deux cartouches filtrantes interchangeables au charbon actif contre les tempêtes de cendres.",
-      imageUrl: "/images/products/masque-cuir-laiton.jpg",
+      imageUrl: "/assets/products/masque-filtrant-cuir-bouilli-laiton.webp",
       type: "EQUIPEMENT" as const,
       basePrice: 65.0,
       currentPrice: 65.0,
@@ -112,7 +112,7 @@ async function main() {
       name: "Lunettes d'Explorateur à Verres Teintés Ambrés",
       description:
         "Monture en cuivre patiné avec œillères en cuir souple anti-poussière et lentilles ambrées réduisant l'éblouissement dans les déserts de sel et de cendre.",
-      imageUrl: "/images/products/lunettes-explorateur.jpg",
+      imageUrl: "/assets/products/lunettes-explorateur-verres-ambres.webp",
       type: "EQUIPEMENT" as const,
       basePrice: 42.0,
       currentPrice: 42.0,
@@ -127,7 +127,7 @@ async function main() {
       name: "Lampe-Torche à Dynamo et Manivelle",
       description:
         "Boîtier en acier brossé récupéré, équipé d'une manivelle latérale à engrenages apparents et d'une lentille de Fresnel. Fonctionne sans pile ni carburant.",
-      imageUrl: "/images/products/lampe-manivelle.jpg",
+      imageUrl: "/assets/products/lampe-torche-dynamo-manivelle.webp",
       type: "EQUIPEMENT" as const,
       basePrice: 29.0,
       currentPrice: 29.0,
@@ -142,7 +142,7 @@ async function main() {
       name: "Briquet Tempête en Laiton à Essence",
       description:
         "Briquet robuste usiné à partir d'une ancienne douille d'artillerie, muni d'un pare-vent perforé et d'un joint étanche pour conserver le carburant.",
-      imageUrl: "/images/products/briquet-tempete.jpg",
+      imageUrl: "/assets/products/briquet-tempete.webp",
       type: "EQUIPEMENT" as const,
       basePrice: 16.5,
       currentPrice: 16.5,
@@ -157,7 +157,7 @@ async function main() {
       name: "Boussole à Liquide et Baromètre de Poche",
       description:
         "Instrument de navigation combiné logé dans un boîtier en bronze à clapet. Permet d'anticiper les fronts de pluies acides grâce à son cadran barométrique calibré.",
-      imageUrl: "/images/products/boussole-barometre.jpg",
+      imageUrl: "/assets/products/boussole-liquide-barometre-de-poche.webp",
       type: "EQUIPEMENT" as const,
       basePrice: 54.0,
       currentPrice: 54.0,
@@ -174,7 +174,7 @@ async function main() {
       name: "Cartouche de Gaz Pressurisé Haute Densité",
       description:
         "Cylindre en acier renforcé muni d'une valve en laiton et d'un manomètre témoin. Alimente les réchauds de campagne, chalumeaux et outils pneumatiques.",
-      imageUrl: "/images/products/cartouche-gaz.jpg",
+      imageUrl: "/assets/products/cartouche-gaz-pressurise-haute-densite.webp",
       type: "AUTRE" as const,
       basePrice: 24.0,
       currentPrice: 24.0,
@@ -189,7 +189,7 @@ async function main() {
       name: "Accumulateur Artisanal au Plomb-Acide",
       description:
         "Cellule d'énergie assemblée dans un caisson en bois goudronné avec bornes en cuivre massif et bouchons de dégazage en verre.",
-      imageUrl: "/images/products/batterie-plomb.jpg",
+      imageUrl: "/assets/products/accumulateur-artisanal-plomb-acide.webp",
       type: "AUTRE" as const,
       basePrice: 75.0,
       currentPrice: 75.0,
@@ -204,7 +204,7 @@ async function main() {
       name: "Lot d'Engrenages et Soupapes de Récupération",
       description:
         "Assortiment de pignons en laiton, ressorts moteurs et soupapes dépareillées extraits d'anciennes machineries industrielles. Idéal pour les réparations de fortune.",
-      imageUrl: "/images/products/lot-engrenages.jpg",
+      imageUrl: "/assets/products/engrenages-soupapes-recuperation.webp",
       type: "AUTRE" as const,
       basePrice: 19.5,
       currentPrice: 19.5,
@@ -219,7 +219,7 @@ async function main() {
       name: "Manomètre Gradué et Tuyau Souple Tressé",
       description:
         "Cadran de pression analogique au verre fêlé mais fonctionnel, raccordé à un flexible renforcé d'une tresse métallique en cuivre.",
-      imageUrl: "/images/products/manometre-tuyau.jpg",
+      imageUrl: "/assets/products/manometre-tuyau.webp",
       type: "AUTRE" as const,
       basePrice: 27.0,
       currentPrice: 27.0,
@@ -234,7 +234,7 @@ async function main() {
       name: "Baume Cicatrisant et Bandages Antiseptiques",
       description:
         "Pot en étain rempli d'une pommade grasse aux herbes amères contre les brûlures chimiques, accompagné de bandes de lin imprégnées d'antiseptique.",
-      imageUrl: "/images/products/baume-bandages.jpg",
+      imageUrl: "/assets/products/baume-cicatrisant-bandages-antiseptiques.webp",
       type: "AUTRE" as const,
       basePrice: 21.0,
       currentPrice: 21.0,
