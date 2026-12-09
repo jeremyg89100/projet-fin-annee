@@ -137,7 +137,7 @@ export function RegisterForm() {
               <Link to={PATHS.privacy} className="auth-card__link">
                 politique de confidentialité
               </Link>{' '}
-              de la colonie.
+              de SteamCity.
             </span>
           </label>
           {errors.acceptPolicy && <p className="auth-field__error">{errors.acceptPolicy}</p>}
