@@ -84,6 +84,11 @@ enum PaymentStatus {
   PARTIALLY_REFUNDED
 }
 
+enum PollStatus {
+  OPEN
+  CLOSED
+}
+
 model User {
   id              String   @id @default(uuid()) @db.Uuid
   firstName       String   @db.VarChar(100)
@@ -106,6 +111,8 @@ model User {
   twoFactorChallenges  TwoFactorChallenge[]
   accessLogs           AccessLog[]
   activityEvents       ActivityEvent[]
+  createdPolls         Poll[]       @relation("PollCreator")
+  pollVotes            PollVote[]
 }
 
 model UserRequest {
@@ -306,4 +313,50 @@ model ActivityEvent {
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([isPublic, createdAt])
+}
+
+model Poll {
+  id          String     @id @default(uuid()) @db.Uuid
+  title       String     @db.VarChar(200)
+  description String?    @db.Text
+  status      PollStatus @default(OPEN)
+  closesAt    DateTime?  @db.Timestamptz(6)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(6)
+  createdById String     @db.Uuid
+
+  createdBy User         @relation("PollCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  options   PollOption[]
+  votes     PollVote[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model PollOption {
+  id     String @id @default(uuid()) @db.Uuid
+  label  String @db.VarChar(200)
+  pollId String @db.Uuid
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@index([pollId])
+}
+
+model PollVote {
+  id        String   @id @default(uuid()) @db.Uuid
+  pollId    String   @db.Uuid
+  optionId  String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  poll   Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId])
+  @@index([pollId])
+  @@index([optionId])
+  @@index([userId])
 }

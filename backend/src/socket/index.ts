@@ -13,10 +13,21 @@ import {
 const ALLOWED_ROLES = ["EDITOR", "ADMIN"];
 const HISTORY_SIZE = 50;
 
+let ioInstance: Server | null = null;
+
+export function emitPollEvent(
+  event: "poll:created" | "poll:updated" | "poll:closed",
+  payload: unknown,
+) {
+  ioInstance?.emit(event, payload);
+}
+
 export function createSocketServer(httpServer: HttpServer): Server {
   const io = new Server(httpServer, {
     cors: { origin: env.FRONTEND_URL },
   });
+
+  ioInstance = io;
 
   io.use(async (socket, next) => {
     const token: unknown = socket.handshake.auth?.token;
