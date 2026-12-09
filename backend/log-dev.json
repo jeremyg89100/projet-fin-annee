@@ -1,23 +1,17 @@
 [
   {
-    "date": "2026-12-07T15:52:10.182Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
+    "date": "2026-12-09T10:03:48.976Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/polls",
+    "message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 2,\n    \"inclusive\": true,\n    \"path\": [\n      \"options\"\n    ],\n    \"message\": \"Un vote doit proposer au moins 2 options\"\n  }\n]",
+    "stack": "ZodError: [\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 2,\n    \"inclusive\": true,\n    \"path\": [\n      \"options\"\n    ],\n    \"message\": \"Un vote doit proposer au moins 2 options\"\n  }\n]\n    at createPoll (C:/CODA/2ème_année/Projet_final/projet-fin-annee/backend/src/polls/polls.controller.ts:22:39)\n    at Layer.handleRequest (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\layer.js:169:33)\n    at next (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\route.js:163:13)\n    at requireAdmin (C:/CODA/2ème_année/Projet_final/projet-fin-annee/backend/src/middlewares/admin.middleware.ts:7:3)\n    at Layer.handleRequest (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\layer.js:169:33)\n    at next (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\route.js:163:13)\n    at Route.dispatch (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\route.js:123:3)\n    at handle (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\index.js:449:11)\n    at Layer.handleRequest (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\layer.js:169:33)\n    at C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\index.js:309:15"
   },
   {
-    "date": "2026-12-07T15:52:10.275Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
-  },
-  {
-    "date": "2026-12-07T14:01:05.606Z",
+    "date": "2026-12-09T10:03:49.074Z",
     "statusCode": 409,
     "method": "POST",
-    "path": "/api/v1/auth/register",
+    "path": "/api/v1/polls/11111111-1111-4111-8111-111111111111/vote",
     "message": "Conflict"
   },
   {
@@ -338,311 +332,203 @@
     "message": "Not Found"
   },
   {
-    "date": "2026-12-08T19:59:15.471Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "USER_NOT_FOUND",
-    "stack": "Error: USER_NOT_FOUND\n    at AuthService.createChallenge (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:174:13)\n    at async AuthService.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:69:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:32:27)"
-  },
-  {
-    "date": "2026-12-08T19:59:15.529Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "USER_NOT_FOUND",
-    "stack": "Error: USER_NOT_FOUND\n    at AuthService.createChallenge (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:174:13)\n    at async AuthService.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:69:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:32:27)"
-  },
-  {
-    "date": "2026-12-08T19:59:15.591Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "USER_NOT_FOUND",
-    "stack": "Error: USER_NOT_FOUND\n    at AuthService.createChallenge (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:174:13)\n    at async AuthService.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:69:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:32:27)"
-  },
-  {
-    "date": "2026-12-08T19:59:15.595Z",
+    "date": "2026-12-08T15:28:48.234Z",
     "statusCode": 400,
     "method": "POST",
-    "path": "/api/v1/auth/register",
+    "path": "/api/v1/orders",
+    "message": "INVALID_OR_EXPIRED_DISCOUNT",
+    "stack": "OrderServiceError: INVALID_OR_EXPIRED_DISCOUNT\n    at <anonymous> (/app/backend/src/order/order.service.ts:230:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async OrderService.createOrder (/app/backend/src/order/order.service.ts:129:12)\n    at async createOrder (/app/backend/src/order/order.controller.ts:27:21)"
+  },
+  {
+    "date": "2026-12-08T15:35:26.208Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/user-requests",
     "message": "Bad Request"
   },
   {
-    "date": "2026-12-08T19:59:15.598Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
-  },
-  {
-    "date": "2026-12-08T19:59:15.681Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
-  },
-  {
-    "date": "2026-12-08T19:59:15.685Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "base injoignable",
-    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
-  },
-  {
-    "date": "2026-12-08T20:03:46.434Z",
+    "date": "2026-12-08T15:38:10.618Z",
     "statusCode": 400,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
+    "method": "PATCH",
+    "path": "/api/v1/users/me",
     "message": "Bad Request"
   },
   {
-    "date": "2026-12-08T20:03:46.437Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
-  },
-  {
-    "date": "2026-12-08T20:03:46.481Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Conflict"
-  },
-  {
-    "date": "2026-12-08T20:03:46.485Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "base injoignable",
-    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
-  },
-  {
-    "date": "2026-12-08T22:24:16.727Z",
+    "date": "2026-12-08T15:38:28.954Z",
     "statusCode": 400,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
+    "method": "PATCH",
+    "path": "/api/v1/users/me",
     "message": "Bad Request"
   },
   {
-    "date": "2026-12-08T22:24:16.731Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at AuthService.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:48:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:32:27)"
-  },
-  {
-    "date": "2026-12-08T22:24:16.773Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at AuthService.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:81:15)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:32:27)"
-  },
-  {
-    "date": "2026-12-08T22:24:16.776Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "base injoignable",
-    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
-  },
-  {
-    "date": "2026-12-09T00:19:27.163Z",
+    "date": "2026-12-08T15:39:01.232Z",
     "statusCode": 400,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
+    "method": "PATCH",
+    "path": "/api/v1/users/me",
     "message": "Bad Request"
   },
   {
-    "date": "2026-12-09T00:19:27.167Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:45:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
+    "date": "2026-12-08T15:39:12.721Z",
+    "statusCode": 400,
+    "method": "PATCH",
+    "path": "/api/v1/users/me",
+    "message": "Bad Request"
   },
   {
-    "date": "2026-12-09T00:19:27.220Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:78:13)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
-  },
-  {
-    "date": "2026-12-09T00:19:27.225Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "base injoignable",
-    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
-  },
-  {
-    "date": "2026-12-09T00:22:18.780Z",
+    "date": "2026-12-08T15:41:10.222Z",
     "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/notes",
-    "message": "Unauthorized"
-  },
-  {
-    "date": "2026-12-09T00:22:19.230Z",
-    "statusCode": 403,
     "method": "POST",
     "path": "/api/v1/auth/login",
-    "message": "Veuillez vérifier votre adresse email avant de vous connecter",
-    "stack": "AppError: Veuillez vérifier votre adresse email avant de vous connecter\n    at Module.login (/app/backend/src/auth/auth.service.ts:118:11)\n    at async loginHandler (/app/backend/src/auth/auth.controller.ts:56:20)"
-  },
-  {
-    "date": "2026-12-09T00:25:02.700Z",
-    "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/notes",
     "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T00:25:03.152Z",
-    "statusCode": 403,
+    "date": "2026-12-08T15:43:44.658Z",
+    "statusCode": 500,
+    "method": "POST",
+    "path": "/api/v1/auth/verify-2fa-code",
+    "message": "Code incorrect, il vous reste 4 tentatives",
+    "stack": "Error: Code incorrect, il vous reste 4 tentatives\n    at AuthService.verifyCodeChallenge (/app/backend/src/auth/auth.service.ts:323:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyCodeHandler (/app/backend/src/auth/auth.controller.ts:182:22)"
+  },
+  {
+    "date": "2026-12-08T15:46:40.982Z",
+    "statusCode": 401,
     "method": "POST",
     "path": "/api/v1/auth/login",
-    "message": "Veuillez vérifier votre adresse email avant de vous connecter",
-    "stack": "AppError: Veuillez vérifier votre adresse email avant de vous connecter\n    at Module.login (/app/backend/src/auth/auth.service.ts:118:11)\n    at async loginHandler (/app/backend/src/auth/auth.controller.ts:56:20)"
-  },
-  {
-    "date": "2026-12-09T00:25:03.301Z",
-    "statusCode": 404,
-    "method": "DELETE",
-    "path": "/api/v1/user-requests/4b54d05d-37b3-481b-956b-2cc94880565a",
-    "message": "Demande utilisateur introuvable.",
-    "stack": "AppError: Demande utilisateur introuvable.\n    at deleteRequest (/app/backend/src/user-request/user-request.service.ts:37:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async deleteUserRequestController (/app/backend/src/user-request/user-request.controller.ts:73:5)"
-  },
-  {
-    "date": "2026-12-09T00:25:03.307Z",
-    "statusCode": 400,
-    "method": "GET",
-    "path": "/api/v1/products/pas-un-uuid",
-    "message": "Bad Request"
-  },
-  {
-    "date": "2026-12-09T00:25:03.335Z",
-    "statusCode": 404,
-    "method": "POST",
-    "path": "/api/v1/products/271e6652-5619-4e19-b0e7-00dd545e6514/purchase",
-    "message": "Not Found"
-  },
-  {
-    "date": "2026-12-09T00:25:03.450Z",
-    "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/auth/me",
     "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T00:25:03.574Z",
-    "statusCode": 401,
+    "date": "2026-12-08T15:46:58.343Z",
+    "statusCode": 429,
+    "method": "POST",
+    "path": "/api/v1/auth/forgot-password",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-08T15:47:34.125Z",
+    "statusCode": 429,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-08T15:47:51.944Z",
+    "statusCode": 500,
     "method": "GET",
-    "path": "/api/v1/auth/me",
+    "path": "/api/v1/auth/verify-2fa",
+    "message": "Lien de vérification invalide ou expiré ",
+    "stack": "Error: Lien de vérification invalide ou expiré \n    at AuthService.verifyChallenge (/app/backend/src/auth/auth.service.ts:214:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyTwoFactorHandler (/app/backend/src/auth/auth.controller.ts:157:22)"
+  },
+  {
+    "date": "2026-12-08T15:48:15.935Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/auth/verify-2fa",
+    "message": "Lien de vérification invalide ou expiré ",
+    "stack": "Error: Lien de vérification invalide ou expiré \n    at AuthService.verifyChallenge (/app/backend/src/auth/auth.service.ts:214:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async verifyTwoFactorHandler (/app/backend/src/auth/auth.controller.ts:157:22)"
+  },
+  {
+    "date": "2026-12-08T15:48:54.243Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/admin/promo-code",
     "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T00:27:02.917Z",
+    "date": "2026-12-08T15:49:04.921Z",
     "statusCode": 401,
-    "method": "GET",
-    "path": "/api/v1/auth/me",
+    "method": "POST",
+    "path": "/api/v1/admin/promo-code",
     "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T00:35:56.499Z",
-    "statusCode": 400,
+    "date": "2026-12-08T15:49:06.713Z",
+    "statusCode": 401,
     "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Bad Request"
+    "path": "/api/v1/admin/promo-code",
+    "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T00:35:56.503Z",
-    "statusCode": 409,
+    "date": "2026-12-08T15:49:23.493Z",
+    "statusCode": 429,
     "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:45:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
+    "path": "/api/v1/auth/login",
+    "message": "Too Many Requests"
   },
   {
-    "date": "2026-12-09T00:35:56.548Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:78:13)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
+    "date": "2026-12-09T08:01:35.208Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T00:35:56.551Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "base injoignable",
-    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+    "date": "2026-12-09T08:01:35.296Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T00:55:36.739Z",
-    "statusCode": 400,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Bad Request"
+    "date": "2026-12-09T08:12:56.555Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Forbidden"
   },
   {
-    "date": "2026-12-09T00:55:36.751Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:45:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
+    "date": "2026-12-09T08:12:56.597Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/users",
+    "message": "Forbidden"
   },
   {
-    "date": "2026-12-09T00:55:36.864Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:78:13)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
+    "date": "2026-12-09T08:13:00.436Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Forbidden"
   },
   {
-    "date": "2026-12-09T00:55:36.872Z",
-    "statusCode": 500,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "base injoignable",
-    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+    "date": "2026-12-09T08:13:00.590Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Forbidden"
   },
   {
-    "date": "2026-12-09T00:56:56.833Z",
-    "statusCode": 400,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Bad Request"
+    "date": "2026-12-09T08:13:05.245Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Forbidden"
   },
   {
-    "date": "2026-12-09T00:56:56.841Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:45:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
+    "date": "2026-12-09T08:13:05.288Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/user-requests",
+    "message": "Forbidden"
   },
   {
-    "date": "2026-12-09T00:56:56.936Z",
-    "statusCode": 409,
-    "method": "POST",
-    "path": "/api/v1/auth/register",
-    "message": "Cette adresse email est déjà utilisée",
-    "stack": "AppError: Cette adresse email est déjà utilisée\n    at Module.register (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.service.ts:78:13)\n    at async registerHandler (/Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/auth/auth.controller.ts:30:25)"
+    "date": "2026-12-09T08:13:09.720Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/logger-dev",
+    "message": "Forbidden"
   },
   {
-    "date": "2026-12-09T00:56:56.945Z",
-    "statusCode": 500,
+    "date": "2026-12-09T08:13:09.891Z",
+    "statusCode": 403,
+    "method": "GET",
+    "path": "/api/v1/admin/logger-dev",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-09T08:13:34.517Z",
+    "statusCode": 403,
     "method": "POST",
+<<<<<<< HEAD
     "path": "/api/v1/auth/register",
     "message": "base injoignable",
     "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
@@ -674,5 +560,142 @@
     "method": "POST",
     "path": "/api/v1/orders",
     "message": "Service Unavailable"
+=======
+    "path": "/api/v1/admin/promo-code",
+    "message": "Forbidden"
+  },
+  {
+    "date": "2026-12-09T09:38:45.403Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/products",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:16.660Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:16.849Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:24.669Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:24.873Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:40:29.438Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:29.533Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders/60562a45-ff65-4cdb-8429-53ea8fd38788",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.355Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.510Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders/60562a45-ff65-4cdb-8429-53ea8fd38788",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.559Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.624Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders/60562a45-ff65-4cdb-8429-53ea8fd38788",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:37.856Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:37.994Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:38.091Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:38.163Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:52.746Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:41:07.850Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:41:22.759Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:41:37.686Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+>>>>>>> 74c991b993f92cbd2ae2c80760704a98239cf4ad
   }
 ]

@@ -6,7 +6,10 @@ const skipInTest = () => env.NODE_ENV === "test";
 export const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 200,
-  skip: skipInTest,
+  skip: (req) => {
+    if (skipInTest()) return true;
+    return req.path.startsWith("/toxicity");
+  },
   message: {
     error: "Trop de requêtes. Veuillez patienter quelques minutes.",
   },
