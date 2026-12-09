@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { isApiError } from "../api/client";
+import { validatePromoCode, type PromoCodePreview } from "../api/orderApi";
 import { createCartCheckout } from "../api/stripeApi";
 import { getToken } from "../api/tokenStorage";
 import {
@@ -12,48 +13,79 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { QuantityPicker } from "../components/ui/QuantityPicker";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { PATHS } from "../routes/paths";
-import type { CartItem, CartTotals } from "../types/cart";
+import type { CartItem } from "../types/cart";
 import { getErrorMessage } from "../utils/errors";
 import { formatPrice } from "../utils/format";
 import "../styles/pages/cart.css";
 
-interface CartState {
-  items: CartItem[];
-  totals: CartTotals | null;
+function roundCurrency(amount: number): number {
+  return Math.round(amount * 100) / 100;
 }
 
-/** Récupère les totaux calculés par le serveur (TVA, réduction) pour une liste d'articles. */
-async function withTotals(items: CartItem[]): Promise<CartState> {
-  return { items, totals: null };
+function computeDiscountAmount(
+  subtotal: number,
+  discount: PromoCodePreview | null,
+): number {
+  if (!discount || subtotal <= 0) return 0;
+
+  let rawDiscount = 0;
+  if (discount.type === "PERCENTAGE") {
+    rawDiscount = roundCurrency((subtotal * discount.amount) / 100);
+  } else if (discount.type === "FIXED_AMOUNT") {
+    rawDiscount = roundCurrency(discount.amount);
+  }
+
+  return Math.min(subtotal, Math.max(0, rawDiscount));
 }
 
 export function CartPage() {
   const {
-    data: cart,
+    data: itemsData,
     error: loadError,
     isLoading,
-    setData: setCart,
-  } = useAsyncData(async () => withTotals(await getCartItems()), []);
+    setData: setItems,
+  } = useAsyncData(() => getCartItems(), []);
   const [promoCode, setPromoCode] = useState("");
-  const [appliedPromoCode, setAppliedPromoCode] = useState("");
+  const [appliedDiscount, setAppliedDiscount] =
+    useState<PromoCodePreview | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [needsLogin, setNeedsLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const items = cart?.items ?? [];
-  const totals = cart?.totals ?? null;
-  const localSubtotal = items.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0,
+  // Débloque le bouton si l'utilisateur revient via le bouton précédent
+  useEffect(() => {
+    const resetCheckoutState = () => {
+      setIsCheckingOut(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        setIsCheckingOut(false);
+      }
+    };
+
+    window.addEventListener("pageshow", resetCheckoutState);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.removeEventListener("pageshow", resetCheckoutState);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
+  const items = itemsData ?? [];
+  const localSubtotal = roundCurrency(
+    items.reduce((sum, item) => sum + item.price * item.quantity, 0),
   );
+  const discountAmount = computeDiscountAmount(localSubtotal, appliedDiscount);
+  const finalTotal = roundCurrency(localSubtotal - discountAmount);
   const hasInactiveItems = items.some((item) => !item.isActive);
   const isBusy = isUpdating || isCheckingOut;
 
-  /** Lance une action sur le panier puis remplace son contenu par la réponse. */
   const runCartAction = async (
-    action: () => Promise<CartState>,
+    action: () => Promise<CartItem[]>,
     successMessage?: string,
   ) => {
     setIsUpdating(true);
@@ -61,8 +93,8 @@ export function CartPage() {
     setMessage(null);
     setNeedsLogin(false);
     try {
-      const nextCart = await action();
-      setCart(() => nextCart);
+      const nextItems = await action();
+      setItems(() => nextItems);
       if (successMessage) setMessage(successMessage);
     } catch (actionError) {
       setError(getErrorMessage(actionError, "Une erreur est survenue."));
@@ -76,36 +108,47 @@ export function CartPage() {
 
     if (item.stock !== undefined && quantity > item.stock) {
       setMessage(null);
-      setError(`Stock maximum atteint pour « ${item.name} » : ${item.stock} disponible(s).`);
+      setError(
+        `Stock maximum atteint pour « ${item.name} » : ${item.stock} disponible(s).`,
+      );
       return;
     }
 
     void runCartAction(async () => {
       await updateCartItemQuantity(item.productId, quantity);
-      return withTotals(await getCartItems());
+      return getCartItems();
     });
   };
 
   const removeItem = (productId: string) =>
     runCartAction(async () => {
       await removeCartItem(productId);
-      return withTotals(await getCartItems());
+      return getCartItems();
     });
 
-  const applyPromoCode = () => {
+  const applyPromoCode = async () => {
     setError(null);
+    setMessage(null);
     const trimmed = promoCode.trim();
 
     if (!trimmed) {
-      setAppliedPromoCode("");
+      setAppliedDiscount(null);
       setMessage("Code promo retiré.");
       return;
     }
 
-    setAppliedPromoCode(trimmed);
-    setMessage(
-      `Code promo "${trimmed}" enregistré : il sera vérifié et appliqué au paiement.`,
-    );
+    setIsUpdating(true);
+    try {
+      const discount = await validatePromoCode(trimmed);
+      setAppliedDiscount(discount);
+      setPromoCode(discount.code);
+      setMessage(`Code promo "${discount.code}" appliqué.`);
+    } catch (promoError) {
+      setAppliedDiscount(null);
+      setError(getErrorMessage(promoError, "Code promo invalide ou expiré."));
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const handleCheckout = async () => {
@@ -136,7 +179,7 @@ export function CartPage() {
     }
 
     const effectivePromoCode =
-      appliedPromoCode || promoCode.trim() || undefined;
+      appliedDiscount?.code || promoCode.trim() || undefined;
 
     setIsCheckingOut(true);
     try {
@@ -252,34 +295,26 @@ export function CartPage() {
           <dl className="panier__lignes">
             <div>
               <dt>Sous-total</dt>
-              <dd>{formatPrice(totals?.subtotalExclTax ?? localSubtotal)}</dd>
+              <dd>{formatPrice(localSubtotal)}</dd>
             </div>
-            {totals?.totalVat !== undefined && (
-              <div>
-                <dt>TVA</dt>
-                <dd>{formatPrice(totals.totalVat)}</dd>
-              </div>
-            )}
-            {totals?.discountAmount !== undefined && (
-              <div>
-                <dt>Réduction</dt>
-                <dd>- {formatPrice(totals.discountAmount)}</dd>
-              </div>
-            )}
-            {appliedPromoCode && (
-              <div>
-                <dt>Code promo</dt>
-                <dd>{appliedPromoCode}</dd>
-              </div>
+            {appliedDiscount && (
+              <>
+                <div>
+                  <dt>Code promo</dt>
+                  <dd>{appliedDiscount.code}</dd>
+                </div>
+                <div>
+                  <dt>Réduction</dt>
+                  <dd>- {formatPrice(discountAmount)}</dd>
+                </div>
+              </>
             )}
           </dl>
 
           <div className="panier__total">
             <p className="panier__total-ligne">
               <span>Total</span>
-              <span>
-                {formatPrice(totals?.finalTotalInclTax ?? localSubtotal)}
-              </span>
+              <span>{formatPrice(finalTotal)}</span>
             </p>
 
             <label htmlFor="promo-code" className="panier__promo-label">
@@ -297,7 +332,7 @@ export function CartPage() {
             <button
               type="button"
               className="panier__appliquer"
-              onClick={applyPromoCode}
+              onClick={() => void applyPromoCode()}
               disabled={items.length === 0 || isBusy}
             >
               Appliquer

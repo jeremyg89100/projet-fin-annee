@@ -43,7 +43,22 @@ export async function getUserProfile(userId: string) {
 }
 
 export async function updateUserProfile(userId: string, dto: UpdateProfileDto) {
-  await getValidUser(userId);
+  const currentUser = await getValidUser(userId);
+
+  if (dto.email && dto.email !== currentUser.email) {
+    const existingUser = await prisma.user.findUnique({
+      where: { email: dto.email },
+      select: { id: true },
+    });
+
+    if (existingUser) {
+      throw new AppError(
+        409,
+        "Cette adresse email est déjà utilisée.",
+        "EMAIL_ALREADY_USED",
+      );
+    }
+  }
 
   return await prisma.user.update({
     where: { id: userId },
