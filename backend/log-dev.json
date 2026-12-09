@@ -1,10 +1,107 @@
 [
   {
-    "date": "2026-12-09T10:44:39.448Z",
+    "date": "2026-12-09T12:55:46.043Z",
     "statusCode": 401,
     "method": "POST",
-    "path": "/api/v1/auth/login",
-    "message": "Email ou mot de passe incorrect",
-    "stack": "AppError: Email ou mot de passe incorrect\n    at Module.login (/app/backend/src/auth/auth.service.ts:110:11)\n    at async loginHandler (/app/backend/src/auth/auth.controller.ts:56:20)"
+    "path": "/api/v1/toxicity/no-alert",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T12:55:46.660Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/toxicity/six-seven",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T12:55:47.305Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/toxicity/red-alert",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T12:56:20.828Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T12:56:21.078Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T12:59:43.591Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T12:59:43.895Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T12:59:51.001Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T12:59:51.298Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:01:44.942Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:01:45.245Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:10:24.324Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:10:24.631Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:15:36.470Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:15:36.666Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
   }
 ]
