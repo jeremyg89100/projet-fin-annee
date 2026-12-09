@@ -543,3 +543,41 @@ export async function refundOrder(orderId: string, restoreStock = true) {
     return order;
   });
 }
+
+export async function validatePromoCode(rawCode: string) {
+  const normalizedCode = rawCode.trim().toUpperCase();
+  const currentDate = new Date();
+
+  const discount = await prisma.discount.findUnique({
+    where: { code: normalizedCode },
+  });
+
+  // Si on trouve pas via le code ou s'il n'est pas actif on renvoit une 400
+  if (!discount || !discount.isActive) {
+    throw new AppError(
+      400,
+      "Code promo invalide ou expiré.",
+      "INVALID_OR_EXPIRED_DISCOUNT",
+    );
+  }
+
+  // On vérifie qu'on est dans la plage horaire effective
+  const isNotStartedYet =
+    discount.startsAt !== null && currentDate < discount.startsAt;
+  const isAlreadyExpired =
+    discount.expiresAt !== null && currentDate > discount.expiresAt;
+
+  if (isNotStartedYet || isAlreadyExpired) {
+    throw new AppError(
+      400,
+      "Code promo invalide ou expiré.",
+      "INVALID_OR_EXPIRED_DISCOUNT",
+    );
+  }
+
+  return {
+    code: discount.code,
+    type: discount.type,
+    amount: Number(discount.amount),
+  };
+}

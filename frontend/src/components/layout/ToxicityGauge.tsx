@@ -22,7 +22,7 @@ function getGaugeState(level: number | null): GaugeState {
   return "calme";
 }
 
-/** Tube affiché sur le côté de chaque page : taux de toxicité de la colonie, lu sur le backend. */
+/** Tube affiché sur le côté de chaque page : taux de toxicité de SteamCity, lu sur le backend. */
 export function ToxicityGauge() {
   const { level, isOffline } = useToxicity();
   const value = level === null ? null : Math.round(level);
@@ -37,7 +37,7 @@ export function ToxicityGauge() {
   }, [isRedAlert]);
 
   return (
-    <aside className="jauge" aria-label="Taux de toxicité de la colonie">
+    <aside className="jauge" aria-label="Taux de toxicité de SteamCity">
       <div
         className={`jauge__corps jauge__corps--${state}`}
         role="meter"

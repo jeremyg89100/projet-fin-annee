@@ -49,19 +49,19 @@ export function HomePage() {
           <div className="intro__texte">
             <p className="intro__surtitre">Le dernier refuge</p>
             <h1 className="intro__titre">
-              La colonie
+              SteamCity
               <br />
               reste debout.
             </h1>
           </div>
         </section>
 
-        <section className="hero panneau rivete journal" aria-label="Journal de la colonie" aria-live="polite">
+        <section className="hero panneau rivete journal" aria-label="Journal de SteamCity" aria-live="polite">
           <span className="rivets" aria-hidden="true" />
 
           <div className="journal__entete">
             <span className="journal__voyant" aria-hidden="true" />
-            <span>Journal de la colonie</span>
+            <span>Journal de SteamCity</span>
             {currentLog && <span className="journal__numero">Log {totalLogs - currentIndex}</span>}
           </div>
 

@@ -20,8 +20,11 @@ export async function createUserRequestController(
     const parsedInput = createUserRequestSchema.safeParse(request.body);
 
     if (!parsedInput.success) {
+      const firstMessage =
+        parsedInput.error.issues[0]?.message ??
+        "Données de création de requête invalides";
       return response.status(400).json({
-        error: "Données de création de requête invalides",
+        error: firstMessage,
         details: z.treeifyError(parsedInput.error),
       });
     }

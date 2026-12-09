@@ -4,6 +4,7 @@ import { useCurrentUser } from '../../hooks/useCurrentUser';
 import { PATHS } from '../../routes/paths';
 import type { UserRole } from '../../types/auth';
 import { LogoutButton } from '../ui/LogoutButton';
+import logo from '../../assets/logo.svg';
 import '../../styles/components/header.css';
 
 interface MenuLink {
@@ -76,7 +77,7 @@ export function Header() {
     <>
       <header className="en-tete">
         <Link to={PATHS.home} className="logo" aria-label="Accueil">
-          Logo
+          <img src={logo} alt="Logo du site" className="logo__image" />
         </Link>
 
         <div className="menu-conteneur" ref={menuContainerRef}>

@@ -46,7 +46,7 @@ function buildInvoicePdfBuffer(params: InvoicePdfParams): Promise<Buffer> {
       .fillColor("#f5efe6")
       .font("Helvetica-Bold")
       .fontSize(24)
-      .text("LA COLONIE", margin, 30);
+      .text("STEAMCITY", margin, 30);
     doc
       .fillColor(colors.copperLight)
       .font("Helvetica")
@@ -107,7 +107,7 @@ function buildInvoicePdfBuffer(params: InvoicePdfParams): Promise<Buffer> {
       .fillColor(colors.text)
       .font("Helvetica-Bold")
       .fontSize(11)
-      .text("La Colonie — Comptoir Commercial", margin, infoTop + 16);
+      .text("STEAMCITY — Comptoir Commercial", margin, infoTop + 16);
     doc
       .fillColor(colors.muted)
       .font("Helvetica")
@@ -290,7 +290,7 @@ function buildInvoicePdfBuffer(params: InvoicePdfParams): Promise<Buffer> {
       .font("Helvetica")
       .fontSize(8.5)
       .text(
-        "Document officiel généré automatiquement — La Colonie (Le dernier refuge · Cendres & Vapeur).",
+        "Document officiel généré automatiquement — STEAMCITY (Le dernier refuge · Cendres & Vapeur).",
         margin,
         footerY + 12,
         { width: contentWidth, align: "center", lineBreak: false },

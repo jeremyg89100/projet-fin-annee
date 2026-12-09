@@ -34,6 +34,14 @@ export const orderParamsSchema = z.object({
   orderId: z.uuid("L'identifiant de commande doit être un UUID valide"),
 });
 
+export const promoCodeParamsSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(1, "Code promo requis")
+    .max(50, "Code promo trop long"),
+});
+
 export const refundOrderSchema = z.object({
   restoreStock: z.boolean().default(true),
 });

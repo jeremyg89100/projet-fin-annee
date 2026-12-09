@@ -3,6 +3,7 @@ import { AppError } from "../lib/errors.js";
 import {
   createOrderSchema,
   orderParamsSchema,
+  promoCodeParamsSchema,
   refundOrderSchema,
 } from "../schemas/order.schema.js";
 import {
@@ -14,6 +15,7 @@ import {
   getOrderDetails,
   getUserOrders,
   markOrderAsCancelled,
+  validatePromoCode,
 } from "./order.service.js";
 
 export async function createOrderController(
@@ -124,6 +126,20 @@ export async function refundOrderController(
 
     const order = await refundOrderPayment(orderId, restoreStock);
     return res.status(200).json({ order });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function validatePromoCodeController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { code } = promoCodeParamsSchema.parse(req.params);
+    const discount = await validatePromoCode(code);
+    return res.status(200).json({ discount });
   } catch (error) {
     return next(error);
   }

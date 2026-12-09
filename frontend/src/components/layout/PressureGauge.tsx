@@ -5,7 +5,7 @@ const TICKS = [100, 75, 50, 25, 0];
 const BUBBLES = [0, 1, 2, 3];
 
 interface PressureGaugeProps {
-  /** Pression de la colonie, en pourcentage (0 à 100). */
+  /** Pression de SteamCity, en pourcentage (0 à 100). */
   level: number;
 }
 
@@ -23,7 +23,7 @@ export function PressureGauge({ level }: PressureGaugeProps) {
   const state = getPressureState(value);
 
   return (
-    <aside className="jauge" aria-label="Pression de la colonie">
+    <aside className="jauge" aria-label="Pression de SteamCity">
       <div
         className={`jauge__corps jauge__corps--${state}`}
         role="meter"

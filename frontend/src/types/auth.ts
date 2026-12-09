@@ -1,4 +1,4 @@
-export type UserRole = 'USER' | 'EDITOR' | 'ADMIN';
+export type UserRole = "USER" | "EDITOR" | "ADMIN";
 
 export interface AuthUser {
   id: string;
@@ -38,4 +38,5 @@ export interface LoginResponse {
 export interface PendingAuthState {
   email?: string;
   userId?: string;
+  rememberMe?: boolean;
 }

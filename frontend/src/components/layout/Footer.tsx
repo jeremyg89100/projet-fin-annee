@@ -10,7 +10,7 @@ export function Footer() {
           Logo
         </Link>
         <div>
-          <p className="pied__nom">La Colonie</p>
+          <p className="pied__nom">SteamCity</p>
           <p className="pied__slogan">Le dernier refuge</p>
         </div>
       </div>
