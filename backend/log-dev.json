@@ -103,5 +103,89 @@
     "method": "GET",
     "path": "/api/v1/home/produits",
     "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:18:40.296Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T13:18:40.500Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/users/me",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T13:18:53.804Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:18:53.888Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:20:12.309Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T13:20:12.615Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:04:21.498Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:04:21.797Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:19:58.931Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:19:59.148Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:20:06.153Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
+  },
+  {
+    "date": "2026-12-09T14:20:06.455Z",
+    "statusCode": 404,
+    "method": "GET",
+    "path": "/api/v1/home/produits",
+    "message": "Not Found"
   }
 ]
