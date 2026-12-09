@@ -12,6 +12,7 @@ import type {
 const MIN_PRICE_FACTOR = 0.5;
 const MAX_PRICE_FACTOR = 2.0;
 const ABSOLUTE_MIN_PRICE = 0.5;
+const PRICE_IMMUNE_ROLES = new Set(["ADMIN", "EDITOR"]);
 
 function roundToTwoDecimals(value: number): number {
   return Math.round(value * 100) / 100;
@@ -146,20 +147,20 @@ export async function getProductById(id: string, userRole?: string) {
     throw new AppError(404, "Produit introuvable.", "PRODUCT_NOT_FOUND");
   }
 
-  const nextViews = product.viewsCount + 1;
-  const shouldAdjustPrice = userRole === "USER";
-
-  let pricing: PricingResult | null = null;
-  if (shouldAdjustPrice) {
-    pricing = computeNextPrice({
-      basePrice: Number(product.basePrice),
-      currentPrice: Number(product.currentPrice),
-      viewsCount: nextViews,
-      purchasesCount: product.purchasesCount,
-      stockQuantity: product.stockQuantity,
-      referenceStock: product.referenceStock,
-    });
+  if (userRole && PRICE_IMMUNE_ROLES.has(userRole)) {
+    return formatProductResponse(product);
   }
+
+  const nextViews = product.viewsCount + 1;
+
+  const pricing = computeNextPrice({
+    basePrice: Number(product.basePrice),
+    currentPrice: Number(product.currentPrice),
+    viewsCount: nextViews,
+    purchasesCount: product.purchasesCount,
+    stockQuantity: product.stockQuantity,
+    referenceStock: product.referenceStock,
+  });
 
   const updated = await prisma.product.update({
     where: { id },

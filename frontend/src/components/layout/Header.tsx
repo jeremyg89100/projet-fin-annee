@@ -21,11 +21,13 @@ const MENU_LINKS: MenuLink[] = [
   { to: PATHS.cart, label: 'Panier' },
   { to: PATHS.calendar, label: 'Agenda' },
   { to: PATHS.contact, label: 'Contact' },
+  { to: PATHS.polls, label: 'Votes', loggedIn: true},
   { to: PATHS.chat, label: 'Chat admin', roles: ['EDITOR', 'ADMIN'] },
   { to: PATHS.login, label: 'Connexion', loggedIn: false },
   { to: PATHS.register, label: 'Créer un compte', loggedIn: false },
   { to: PATHS.account, label: 'Mon compte', loggedIn: true },
   { to: PATHS.admin, label: 'Administration', roles: ['ADMIN'] },
+  { to: PATHS.editor, label: 'Editeur', roles: ['EDITOR']},
 ];
 
 export function Header() {

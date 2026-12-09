@@ -1,35 +1,16 @@
 import { apiRequest } from './client';
-import type { PriceTrend, Product, ProductPage, ProductUpdate } from '../types/product';
+import type {
+  PriceTrend,
+  Product,
+  ProductCreate,
+  ProductListResponse,
+  ProductPage,
+  ProductResponse,
+  ProductSort,
+  ProductUpdate,
+} from '../types/product';
 import { trendsSinceLastChange } from '../utils/priceHistory';
 
-/** Format renvoyé par GET /products (clés en français côté backend). */
-interface ProductListResponse {
-  data: {
-    productId: string;
-    nom: string;
-    prix: number | string;
-    trend?: string | null;
-    previousPrice?: number | string | null;
-    likesCount?: number | null;
-  }[];
-  totalPage: number;
-}
-
-interface ProductResponse {
-  id?: string;
-  name: string;
-  currentPrice: number | string;
-  previousPrice?: number | string | null;
-  trend?: string | null;
-  description: string | null;
-  imageUrl: string | null;
-  stockQuantity: number;
-}
-
-/**
- * Tendance du prix : celle du backend (`up`/`down`/`flat`, en minuscules ou majuscules),
- * sinon déduite de l'ancien prix s'il est connu.
- */
 function toPriceTrend(trend: unknown, currentPrice: number, previousPrice: unknown): PriceTrend | null {
   const normalized = typeof trend === 'string' ? trend.toLowerCase() : '';
   if (normalized === 'up' || normalized === 'down' || normalized === 'flat') return normalized;
@@ -59,10 +40,17 @@ function toProduct(data: ProductResponse, productId: string): Product {
   };
 }
 
-export async function getProducts(page: number): Promise<ProductPage> {
-  const response = await apiRequest<ProductListResponse>(`/products?page=${page}`, {
+export async function getProducts(page: number, sort?: ProductSort): Promise<ProductPage> {
+  const queryParams = new URLSearchParams();
+  queryParams.set('page', String(page));
+  if (sort) {
+    queryParams.set('sort', sort);
+  }
+
+  const response = await apiRequest<ProductListResponse>(`/products?${queryParams.toString()}`, {
     errorMessages: { 500: 'Impossible de charger les produits.' },
   });
+
   const products = response.data.map((item) => {
     const price = Number(item.prix);
     return {
@@ -74,11 +62,13 @@ export async function getProducts(page: number): Promise<ProductPage> {
     };
   });
 
-  // Tant que le backend n'envoie pas `trend` dans la liste, on compare avec le dernier prix différent vu dans ce navigateur.
   const localTrends = trendsSinceLastChange(products);
 
   return {
-    products: products.map((product) => ({ ...product, trend: product.trend ?? localTrends.get(product.id) ?? 'flat' })),
+    products: products.map((product) => ({
+      ...product,
+      trend: product.trend ?? localTrends.get(product.id) ?? 'flat',
+    })),
     totalPages: response.totalPage,
   };
 }
@@ -99,17 +89,9 @@ export function updateProduct(productId: string, update: ProductUpdate): Promise
   });
 }
 
-export interface ProductCreate {
-  name: string;
-  currentPrice: number;
-  stockQuantity: number;
-  description: string | null;
-  type: "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
-}
-
-export async function createProduct(data: ProductCreate) {
-  return apiRequest("/products", {
-    method: "POST",
+export function createProduct(data: ProductCreate) {
+  return apiRequest('/products', {
+    method: 'POST',
     body: data,
   });
 }
