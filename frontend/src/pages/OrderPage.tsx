@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { getUserOrderById } from "../api/orderApi";
 import { downloadOrderInvoicePdf } from "../api/stripeApi";
 import { BackLink } from "../components/ui/BackLink";
@@ -21,7 +21,15 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function OrderPage() {
   const { orderId } = useParams<{ orderId: string }>();
-  const { user } = useCurrentUser();
+  const { user, hasRole } = useCurrentUser();
+  const location = useLocation();
+  const fromAdmin =
+    hasRole(["ADMIN"]) &&
+    (location.state as { from?: string } | null)?.from === PATHS.adminOrders;
+  const backTo = fromAdmin ? PATHS.adminOrders : PATHS.orders;
+  const backLabel = fromAdmin
+    ? "Retour aux commandes admin"
+    : "Retour à mes commandes";
   const redirectIfUnauthorized = useUnauthorizedRedirect();
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -72,7 +80,7 @@ export function OrderPage() {
     return (
       <main className="contenu-page commande-page">
         <div className="commande-shell">
-          <BackLink to={PATHS.orders} label="Retour à mes commandes" />
+          <BackLink to={backTo} label={backLabel} />
           <p className="commande-message commande-error" role="alert">
             Impossible d'afficher cette commande : utilisateur non connecté ou
             identifiant invalide.
@@ -96,7 +104,7 @@ export function OrderPage() {
     return (
       <main className="contenu-page commande-page">
         <div className="commande-shell">
-          <BackLink to={PATHS.orders} label="Retour à mes commandes" />
+          <BackLink to={backTo} label={backLabel} />
           <p className="commande-message commande-error" role="alert">
             {error ?? "Commande introuvable."}
           </p>
@@ -110,7 +118,7 @@ export function OrderPage() {
   return (
     <main className="contenu-page commande-page">
       <div className="commande-shell">
-        <BackLink to={PATHS.orders} label="Retour à mes commandes" />
+        <BackLink to={backTo} label={backLabel} />
 
         <div className="commande-entete">
           <h1 className="commande-title">

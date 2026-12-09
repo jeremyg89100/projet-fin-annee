@@ -20,6 +20,7 @@ import {
 import userRequestRouter from "./user-request/user-request.routes.js";
 import { getHomeProducts } from "./products/products.controller.js";
 import { apiLimiter } from "./middlewares/rate-limite.middleware.js";
+import pollRouter from "./polls/polls.routes.js";
 
 export const app = express();
 
@@ -68,6 +69,8 @@ app.use("/api/v1/notes", notesRouter);
 app.use("/api/v1/log-public", publicLogRouter);
 app.use("/api/v1/toxicity", toxicityRouter);
 app.use("/api/v1/user-requests", userRequestRouter);
+app.use("/api/v1/polls", pollRouter);
+app.use("/api/polls", pollRouter);
 
 app.use(devErrorCollector);
 app.use(errorMiddleware);
