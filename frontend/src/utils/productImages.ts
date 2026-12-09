@@ -31,7 +31,7 @@ function toSlug(text: string): string {
 
 /**
  * Retourne l'URL de l'image d'un produit.
- * Priorité à l'URL fournie par l'API si elle existe, sinon on cherche dans public/products.
+ * Priorité à l'URL fournie par l'API si elle existe ou sinon on cherche dans public/products.
  */
 export function getProductImageUrl(name: string, imageUrl?: string | null): string | null {
   if (imageUrl) {
