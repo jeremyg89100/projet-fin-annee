@@ -4,6 +4,8 @@ import { requireAdmin } from "../middlewares/admin.middleware.js";
 import {
   createCalendarEventController,
   createShiftNoteController,
+  deleteCalendarEventController,
+  deleteShiftNoteController,
   getCalendarController,
   getShiftNotesController,
 } from "./calendar.controller.js";
@@ -16,7 +18,19 @@ calendarRouter.post(
   requireAdmin,
   createCalendarEventController,
 );
+calendarRouter.delete(
+  "/:id",
+  authMiddleware,
+  requireAdmin,
+  deleteCalendarEventController,
+);
 
 export const notesRouter = Router();
 notesRouter.get("/", authMiddleware, requireAdmin, getShiftNotesController);
 notesRouter.post("/", authMiddleware, requireAdmin, createShiftNoteController);
+notesRouter.delete(
+  "/:id",
+  authMiddleware,
+  requireAdmin,
+  deleteShiftNoteController,
+);

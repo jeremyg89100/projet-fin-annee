@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import {
   createCalendarEvent,
   createShiftNote,
+  deleteCalendarEvent,
+  deleteShiftNote,
   getCalendarRange,
   getShiftNotes,
   type CalendarCategory,
@@ -226,6 +228,40 @@ export function CalendarPage() {
     }
   };
 
+  const handleDeleteEvent = async (eventId: string) => {
+    setIsSubmitting(true);
+    setFormError(null);
+    setFormMessage(null);
+    try {
+      await deleteCalendarEvent(eventId);
+      setFormMessage("Évènement supprimé.");
+      setReloadKey((key) => key + 1);
+    } catch (deleteError) {
+      setFormError(
+        getErrorMessage(deleteError, "Impossible de supprimer l'évènement."),
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteNote = async (noteId: string) => {
+    setIsSubmitting(true);
+    setFormError(null);
+    setFormMessage(null);
+    try {
+      await deleteShiftNote(noteId);
+      setFormMessage("Note de quart supprimée.");
+      setReloadKey((key) => key + 1);
+    } catch (deleteError) {
+      setFormError(
+        getErrorMessage(deleteError, "Impossible de supprimer la note."),
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const periodTitle = formatPeriodTitle(referenceDate, viewMode);
 
   return (
@@ -411,6 +447,16 @@ export function CalendarPage() {
                     {ev.description && (
                       <p className="calendrier__item-desc">{ev.description}</p>
                     )}
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="bouton bouton--contour"
+                        disabled={isSubmitting}
+                        onClick={() => void handleDeleteEvent(ev.id)}
+                      >
+                        Supprimer
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -439,9 +485,19 @@ export function CalendarPage() {
                 <p className="calendrier__note-vide">—</p>
               ) : (
                 morningNotes.map((note) => (
-                  <p key={note.id} className="calendrier__note-texte">
-                    {note.content}
-                  </p>
+                  <div key={note.id}>
+                    <p className="calendrier__note-texte">{note.content}</p>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="bouton bouton--contour"
+                        disabled={isSubmitting}
+                        onClick={() => void handleDeleteNote(note.id)}
+                      >
+                        Supprimer
+                      </button>
+                    )}
+                  </div>
                 ))
               )}
             </div>
@@ -452,9 +508,19 @@ export function CalendarPage() {
                 <p className="calendrier__note-vide">—</p>
               ) : (
                 eveningNotes.map((note) => (
-                  <p key={note.id} className="calendrier__note-texte">
-                    {note.content}
-                  </p>
+                  <div key={note.id}>
+                    <p className="calendrier__note-texte">{note.content}</p>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        className="bouton bouton--contour"
+                        disabled={isSubmitting}
+                        onClick={() => void handleDeleteNote(note.id)}
+                      >
+                        Supprimer
+                      </button>
+                    )}
+                  </div>
                 ))
               )}
             </div>
