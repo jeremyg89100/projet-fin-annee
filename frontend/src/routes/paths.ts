@@ -35,6 +35,10 @@ export const PATHS = {
   adminLog: "/admin/logs/:logId",
   checkoutSuccess: "/checkout/success",
   checkoutCancel: "/checkout/cancel",
+  polls: "/votes",
+  adminCreatePoll: "/admin/votes/creer",
+  pollDetail: "/votes/:pollId",
+  pollResults: "/votes/:pollId/resultats",
 } as const;
 
 /** Anciennes adresses encore utilisées ailleurs, redirigées vers la page actuelle. */
@@ -52,3 +56,9 @@ export const adminRequestPath = (requestId: number | string) =>
   `/admin/requetes/${requestId}`;
 
 export const adminLogPath = (logId: number | string) => `/admin/logs/${logId}`;
+
+export const pollPath = (pollId: string) =>
+  `/votes/${encodeURIComponent(pollId)}`;
+
+export const pollResultsPath = (pollId: string) =>
+  `/votes/${encodeURIComponent(pollId)}/resultats`;

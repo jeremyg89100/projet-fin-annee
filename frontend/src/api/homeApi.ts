@@ -1,4 +1,5 @@
-import { apiRequest } from './client';
+import { apiRequest, isApiError } from './client';
+import { getProducts } from './productApi';
 import type { PriceTrend, ProductSummary } from '../types/product';
 
 type RawProduct = Record<string, unknown>;
@@ -39,13 +40,22 @@ function toProductSummary(raw: RawProduct): ProductSummary {
   };
 }
 
-/** Les 6 produits les plus récents, affichés dans « Les nouveautés » de l'accueil (GET /home/produits). */
+const LATEST_PRODUCTS_COUNT = 6;
+
+/**
+ * Les 6 produits les plus récents, affichés dans « Les nouveautés » de l'accueil (GET /home/produits).
+ * Tant que cette route n'existe pas côté backend (404), on affiche les premiers produits du catalogue.
+ */
 export async function getLatestProducts(): Promise<ProductSummary[]> {
-  const response = await apiRequest<unknown>('/home/produits', {
-    errorMessages: { 404: 'Les nouveautés sont indisponibles pour le moment.' },
-  });
-  return extractList(response)
-    .map(toProductSummary)
-    .filter((product) => product.id !== '')
-    .slice(0, 6);
+  try {
+    const response = await apiRequest<unknown>('/home/produits');
+    return extractList(response)
+      .map(toProductSummary)
+      .filter((product) => product.id !== '')
+      .slice(0, LATEST_PRODUCTS_COUNT);
+  } catch (error) {
+    if (!isApiError(error, 404)) throw error;
+    const { products } = await getProducts(1);
+    return products.slice(0, LATEST_PRODUCTS_COUNT);
+  }
 }

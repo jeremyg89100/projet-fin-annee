@@ -7,33 +7,35 @@ import { ProductCard } from '../../components/ui/ProductCard';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
 import { productEditPath } from '../../routes/paths';
-import type { ProductSummary } from '../../types/product';
+import type { ProductSort } from '../../types/product';
 import { formatPrice } from '../../utils/format';
 import '../../styles/pages/products.css';
 
-type SortOrder = '' | 'recent' | 'price-asc' | 'price-desc';
-
-const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
+const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
   { value: '', label: 'Trier par :' },
-  { value: 'recent', label: 'Plus récents' },
-  { value: 'price-asc', label: 'Prix croissant' },
-  { value: 'price-desc', label: 'Prix décroissant' },
+  { value: '-new', label: 'Plus récents' },
+  { value: 'new', label: 'Plus anciens' },
+  { value: 'price', label: 'Prix croissant' },
+  { value: '-price', label: 'Prix décroissant' },
 ];
-
-function sortProducts(products: ProductSummary[], order: SortOrder): ProductSummary[] {
-  if (order === 'price-asc') return [...products].sort((a, b) => a.price - b.price);
-  if (order === 'price-desc') return [...products].sort((a, b) => b.price - a.price);
-  return products;
-}
 
 export function ProductsPage() {
   const { hasRole } = useCurrentUser();
   const canEdit = hasRole(['ADMIN', 'EDITOR']);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sortOrder, setSortOrder] = useState<SortOrder>('');
-  const { data, error, isLoading } = useAsyncData(() => getProducts(currentPage), [currentPage]);
+  const [sortOrder, setSortOrder] = useState<ProductSort>('');
 
-  const products = sortProducts(data?.products ?? [], sortOrder);
+  const { data, error, isLoading } = useAsyncData(
+    () => getProducts(currentPage, sortOrder),
+    [currentPage, sortOrder],
+  );
+
+  const products = data?.products ?? [];
+
+  function handleSortChange(nextSort: ProductSort) {
+    setSortOrder(nextSort);
+    setCurrentPage(1);
+  }
 
   return (
     <main className="contenu-page">
@@ -48,7 +50,7 @@ export function ProductsPage() {
             <select
               id="product-sort"
               value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value as SortOrder)}
+              onChange={(event) => handleSortChange(event.target.value as ProductSort)}
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
