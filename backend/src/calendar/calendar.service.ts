@@ -1,3 +1,4 @@
+import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
 import { logColonyEvent } from "../logs/publicLog.service.js";
 import type {
@@ -164,4 +165,24 @@ export async function getShiftNotesRange(start: string, end: string) {
       createdAt: note.createdAt,
     })),
   };
+}
+
+export async function deleteCalendarEvent(eventId: string) {
+  const deleted = await prisma.bunkerEvent.deleteMany({
+    where: { id: eventId },
+  });
+
+  if (deleted.count === 0) {
+    throw new AppError(404, "Évènement introuvable.", "EVENT_NOT_FOUND");
+  }
+}
+
+export async function deleteShiftNote(noteId: string) {
+  const deleted = await prisma.shiftNote.deleteMany({
+    where: { id: noteId },
+  });
+
+  if (deleted.count === 0) {
+    throw new AppError(404, "Note de quart introuvable.", "NOTE_NOT_FOUND");
+  }
 }

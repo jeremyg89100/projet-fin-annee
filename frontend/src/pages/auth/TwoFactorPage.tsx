@@ -1,15 +1,15 @@
-import { useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { resendTwoFactorCode, verifyTwoFactorCode } from '../../api/authApi';
-import { setToken } from '../../api/tokenStorage';
-import { CodeInput, type CodeInputHandle } from '../../components/ui/CodeInput';
-import { emptyCode } from '../../utils/code';
-import { PageHeader } from '../../components/ui/PageHeader';
-import { useCountdown } from '../../hooks/useCountdown';
-import { PATHS } from '../../routes/paths';
-import type { PendingAuthState } from '../../types/auth';
-import { getErrorMessage } from '../../utils/errors';
-import '../../styles/pages/two-factor.css';
+import { useRef, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { resendTwoFactorCode, verifyTwoFactorCode } from "../../api/authApi";
+import { setToken } from "../../api/tokenStorage";
+import { CodeInput, type CodeInputHandle } from "../../components/ui/CodeInput";
+import { emptyCode } from "../../utils/code";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { useCountdown } from "../../hooks/useCountdown";
+import { PATHS } from "../../routes/paths";
+import type { PendingAuthState } from "../../types/auth";
+import { getErrorMessage } from "../../utils/errors";
+import "../../styles/pages/two-factor.css";
 
 const CODE_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -18,7 +18,11 @@ const RESEND_COOLDOWN_SECONDS = 30;
 export function TwoFactorPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { email = '', userId = '' } = (location.state as PendingAuthState | null) ?? {};
+  const {
+    email = "",
+    userId = "",
+    rememberMe = false,
+  } = (location.state as PendingAuthState | null) ?? {};
 
   const [digits, setDigits] = useState(() => emptyCode(CODE_LENGTH));
   const codeInput = useRef<CodeInputHandle>(null);
@@ -30,7 +34,7 @@ export function TwoFactorPage() {
   const [resendMessage, setResendMessage] = useState<string | null>(null);
   const [resendError, setResendError] = useState<string | null>(null);
 
-  const code = digits.join('');
+  const code = digits.join("");
 
   const handleDigitsChange = (nextDigits: string[]) => {
     setDigits(nextDigits);
@@ -50,7 +54,7 @@ export function TwoFactorPage() {
     setVerifyError(null);
     try {
       const { token } = await verifyTwoFactorCode(userId, code);
-      if (token) setToken(token);
+      if (token) setToken(token, rememberMe);
       navigate(PATHS.dashboard, { replace: true });
     } catch (error) {
       setVerifyError(getErrorMessage(error));
@@ -69,7 +73,11 @@ export function TwoFactorPage() {
 
     try {
       await resendTwoFactorCode(userId);
-      setResendMessage(email ? `Un nouveau code a été envoyé à ${email}.` : 'Un nouveau code a été envoyé.');
+      setResendMessage(
+        email
+          ? `Un nouveau code a été envoyé à ${email}.`
+          : "Un nouveau code a été envoyé.",
+      );
       cooldown.start(RESEND_COOLDOWN_SECONDS);
     } catch (error) {
       setResendError(getErrorMessage(error));
@@ -86,16 +94,29 @@ export function TwoFactorPage() {
         {!userId ? (
           <section className="carte rivete code-a2f__carte">
             <span className="rivets" aria-hidden="true" />
-            <p className="code-a2f__texte">Aucune connexion en cours. Reconnecte-toi pour recevoir un code.</p>
-            <Link to={PATHS.login} className="bouton bouton--plein bouton--large">
+            <p className="code-a2f__texte">
+              Aucune connexion en cours. Reconnecte-toi pour recevoir un code.
+            </p>
+            <Link
+              to={PATHS.login}
+              className="bouton bouton--plein bouton--large"
+            >
               Se connecter
             </Link>
           </section>
         ) : (
-          <section className="carte rivete code-a2f__carte" aria-labelledby="two-factor-title">
+          <section
+            className="carte rivete code-a2f__carte"
+            aria-labelledby="two-factor-title"
+          >
             <span className="rivets" aria-hidden="true" />
 
-            <form className="code-a2f__formulaire" onSubmit={handleVerify} noValidate aria-busy={isVerifying}>
+            <form
+              className="code-a2f__formulaire"
+              onSubmit={handleVerify}
+              noValidate
+              aria-busy={isVerifying}
+            >
               <div className="code-a2f__panneau">
                 <h2 id="two-factor-title" className="code-a2f__titre">
                   Saisissez votre code de vérification reçu par mail
@@ -119,15 +140,21 @@ export function TwoFactorPage() {
                 </p>
               )}
 
-              <button type="submit" className="bouton bouton--plein bouton--large" disabled={isVerifying}>
-                {isVerifying ? 'Vérification…' : 'Valider le code'}
+              <button
+                type="submit"
+                className="bouton bouton--plein bouton--large"
+                disabled={isVerifying}
+              >
+                {isVerifying ? "Vérification…" : "Valider le code"}
               </button>
             </form>
 
             <hr className="separateur" />
 
             <div className="code-a2f__renvoi">
-              <p className="code-a2f__aide">Tu n'as rien reçu ? Pense à regarder dans tes spams.</p>
+              <p className="code-a2f__aide">
+                Tu n'as rien reçu ? Pense à regarder dans tes spams.
+              </p>
               <button
                 type="button"
                 className="bouton bouton--pointille bouton--large"
@@ -135,10 +162,10 @@ export function TwoFactorPage() {
                 disabled={isResending || cooldown.isRunning}
               >
                 {isResending
-                  ? 'Envoi en cours…'
+                  ? "Envoi en cours…"
                   : cooldown.isRunning
                     ? `Renvoyer le code (${cooldown.secondsLeft} s)`
-                    : 'Renvoyer le code'}
+                    : "Renvoyer le code"}
               </button>
               {resendMessage && (
                 <p className="code-a2f__succes" role="status">

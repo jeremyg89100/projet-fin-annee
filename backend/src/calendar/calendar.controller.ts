@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { z } from "zod";
 import { AppError } from "../lib/errors.js";
 import {
+  calendarIdParamSchema,
   createEventSchema,
   createNoteSchema,
   isValidIsoDate,
@@ -9,6 +10,8 @@ import {
 import {
   createCalendarEvent,
   createShiftNote,
+  deleteCalendarEvent,
+  deleteShiftNote,
   getCalendarRange,
   getCurrentMonthRange,
   getShiftNotesRange,
@@ -131,6 +134,44 @@ export async function createShiftNoteController(
       ...parsed.data,
     });
     return res.status(201).json({ note });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function deleteCalendarEventController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = calendarIdParamSchema.safeParse(req.params);
+    if (!parsed.success) {
+      return res
+        .status(400)
+        .json({ error: "Identifiant d'évènement invalide." });
+    }
+
+    await deleteCalendarEvent(parsed.data.id);
+    return res.status(204).send();
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function deleteShiftNoteController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const parsed = calendarIdParamSchema.safeParse(req.params);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Identifiant de note invalide." });
+    }
+
+    await deleteShiftNote(parsed.data.id);
+    return res.status(204).send();
   } catch (error) {
     return next(error);
   }
