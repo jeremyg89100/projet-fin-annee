@@ -23,4 +23,11 @@ router.put(
   productController.updateProduct,
 );
 
+router.post(
+  "/",
+  authMiddleware,
+  requireEditor,
+  productController.createProduct
+);
+
 export default router;

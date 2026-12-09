@@ -1,6 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import { logPriceIncrease } from "../logs/publicLog.service.js";
 
+
 type PrismaTrend = "UP" | "DOWN" | "FLAT";
 
 export class ProductServiceError extends Error {
@@ -266,3 +267,50 @@ export async function updateProduct(
     },
   });
 }
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9 -]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+}
+
+export async function createProduct(data: {
+  name: string;
+  currentPrice: number;
+  stockQuantity: number;
+  description: string | null;
+  type: "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
+}) {
+  const baseSlug = slugify(data.name) || "produit";
+
+  let slug = baseSlug;
+  let suffix = 2;
+
+  while (
+    await prisma.product.findUnique({
+      where: { slug },
+      select: { id: true },
+    })
+  ) {
+    slug = `${baseSlug}-${suffix}`;
+    suffix++;
+  }
+
+  return prisma.product.create({
+    data: {
+      name: data.name,
+      slug,
+      description: data.description,
+      type: data.type,
+      basePrice: data.currentPrice,
+      currentPrice: data.currentPrice,
+      stockQuantity: data.stockQuantity,
+      referenceStock: data.stockQuantity,
+    },
+  });
+}
+

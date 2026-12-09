@@ -16,7 +16,7 @@ interface PromoCodeForm {
 
 const TYPE_OPTIONS: { value: PromoCodeType; label: string; unit: string }[] = [
   { value: 'PERCENTAGE', label: 'Pourcentage', unit: '%' },
-  { value: 'FIXED', label: 'Montant fixe', unit: '€' },
+  { value: 'FIXED_AMOUNT', label: 'Montant fixe', unit: '€' },
 ];
 
 const todayKey = () => {

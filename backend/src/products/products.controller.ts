@@ -17,6 +17,14 @@ const purchaseBodySchema = z.object({
     .default(1),
 });
 
+const createProductSchema = z.object({
+  name: z.string().min(1).max(100),
+  currentPrice: z.number().min(0),
+  stockQuantity: z.number().int().min(0),
+  description: z.string().nullable().default(null),
+  type: z.enum(["ALIMENTAIRE", "EQUIPEMENT", "AUTRE"]).default("AUTRE"),
+});
+
 export async function listProducts(req: Request, res: Response) {
   try {
     const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
@@ -138,5 +146,20 @@ export async function purchaseProduct(
       return res.status(error.statusCode).json({ error: error.message });
     }
     return next(error);
+  }
+}
+export async function createProduct(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const parsedData = createProductSchema.parse(req.body);
+
+    const product = await productsService.createProduct(parsedData);
+
+    return res.status(201).json(product);
+  } catch (error) {
+    next(error);
   }
 }

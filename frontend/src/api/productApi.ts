@@ -98,3 +98,18 @@ export function updateProduct(productId: string, update: ProductUpdate): Promise
     errorMessages: { 400: 'Les informations du produit sont invalides.' },
   });
 }
+
+export interface ProductCreate {
+  name: string;
+  currentPrice: number;
+  stockQuantity: number;
+  description: string | null;
+  type: "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
+}
+
+export async function createProduct(data: ProductCreate) {
+  return apiRequest("/products", {
+    method: "POST",
+    body: data,
+  });
+}
