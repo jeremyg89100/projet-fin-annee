@@ -145,17 +145,12 @@ export async function runPriceMarketDecay() {
     const decayedViews = Math.floor(product.viewsCount * 0.8);
     const decayedPurchases = Math.floor(product.purchasesCount * 0.8);
 
-    const restocked =
-      product.stockQuantity < product.referenceStock
-        ? product.stockQuantity + 1
-        : product.stockQuantity;
-
     const pricing = computeNextPrice({
       basePrice: Number(product.basePrice),
       currentPrice: Number(product.currentPrice),
       viewsCount: decayedViews,
       purchasesCount: decayedPurchases,
-      stockQuantity: restocked,
+      stockQuantity: product.stockQuantity,
       referenceStock: product.referenceStock,
     });
 
@@ -164,7 +159,6 @@ export async function runPriceMarketDecay() {
       data: {
         viewsCount: decayedViews,
         purchasesCount: decayedPurchases,
-        stockQuantity: restocked,
         previousPrice: pricing.previousPrice,
         currentPrice: pricing.currentPrice,
         trend: pricing.trend,

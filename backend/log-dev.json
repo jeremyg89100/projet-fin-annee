@@ -543,5 +543,135 @@
     "method": "POST",
     "path": "/api/v1/products",
     "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T10:03:26.213Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Email ou mot de passe incorrect",
+    "stack": "AppError: Email ou mot de passe incorrect\n    at Module.login (/app/backend/src/auth/auth.service.ts:110:11)\n    at async loginHandler (/app/backend/src/auth/auth.controller.ts:56:20)"
+  },
+  {
+    "date": "2026-12-09T10:03:32.874Z",
+    "statusCode": 401,
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "message": "Email ou mot de passe incorrect",
+    "stack": "AppError: Email ou mot de passe incorrect\n    at Module.login (/app/backend/src/auth/auth.service.ts:110:11)\n    at async loginHandler (/app/backend/src/auth/auth.controller.ts:56:20)"
+  },
+  {
+    "date": "2026-12-09T10:06:39.941Z",
+    "statusCode": 400,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-09T10:06:39.945Z",
+    "statusCode": 400,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-09T10:07:00.970Z",
+    "statusCode": 400,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-09T10:07:00.971Z",
+    "statusCode": 400,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-09T10:07:24.626Z",
+    "statusCode": 400,
+    "method": "GET",
+    "path": "/api/v1/products/2",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-09T10:07:24.636Z",
+    "statusCode": 400,
+    "method": "GET",
+    "path": "/api/v1/products/2",
+    "message": "Bad Request"
+  },
+  {
+    "date": "2026-12-09T10:09:11.206Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:09:19.760Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:09:30.368Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:09:33.042Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:09:33.725Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:09:34.190Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:09:34.642Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:10:19.009Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
+  },
+  {
+    "date": "2026-12-09T10:10:26.280Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Code promo invalide ou expiré.",
+    "stack": "AppError: Code promo invalide ou expiré.\n    at <anonymous> (/app/backend/src/order/order.service.ts:222:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Proxy._transactionWithCallback (/app/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:859:18)\n    at async createOrder (/app/backend/src/order/order.service.ts:114:10)\n    at async createOrderController (/app/backend/src/order/order.controller.ts:32:19)"
   }
 ]
