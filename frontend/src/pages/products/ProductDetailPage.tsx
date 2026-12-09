@@ -4,7 +4,6 @@ import { addCartItem, getCartQuantity } from '../../api/cartApi';
 import { getProduct } from '../../api/productApi';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { PriceTrendArrow } from '../../components/ui/PriceTrendArrow';
-import { ProductImage } from '../../components/ui/ProductImage';
 import { QuantityPicker } from '../../components/ui/QuantityPicker';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { getErrorMessage } from '../../utils/errors';
