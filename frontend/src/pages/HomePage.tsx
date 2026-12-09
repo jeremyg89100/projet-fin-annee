@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getLatestProducts } from '../api/homeApi';
 import { getPublicLogs } from '../api/publicLogApi';
 import gear from '../assets/gear.svg';
 import { ProductCard } from '../components/ui/ProductCard';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { usePageTransition } from '../hooks/usePageTransition';
 import { PATHS } from '../routes/paths';
+import { formatPrice } from '../utils/format';
 
 /** Nombre de logs récents affichés dans le carrousel du journal. */
 const MAX_DISPLAYED_LOGS = 8;
-
-/** Emplacements en attendant une route « nouveautés » côté backend. */
-const NEW_PRODUCT_PLACEHOLDERS = ['1', '2', '3', '4', '5', '6'];
 
 const logDateFormatter = new Intl.DateTimeFormat('fr-FR', {
   day: 'numeric',
@@ -31,6 +30,10 @@ function formatLogDate(value: string): string {
 export function HomePage() {
   const navigateWithTransition = usePageTransition();
   const { data: allLogs, error: logsError, isLoading: isLoadingLogs } = useAsyncData(getPublicLogs, []);
+  const { data: latestProducts, error: productsError, isLoading: isLoadingProducts } = useAsyncData(
+    getLatestProducts,
+    [],
+  );
   const [logIndex, setLogIndex] = useState(0);
 
   const logs = (allLogs ?? []).slice(0, MAX_DISPLAYED_LOGS);
@@ -124,11 +127,32 @@ export function HomePage() {
         <h2 className="section-titre">Les nouveautés</h2>
         <div className="panneau rivete">
           <span className="rivets" aria-hidden="true" />
-          <div className="grille-produits">
-            {NEW_PRODUCT_PLACEHOLDERS.map((id) => (
-              <ProductCard key={id} id={id} name="Nom" price="$$$" />
-            ))}
-          </div>
+          {isLoadingProducts && <p className="nouveautes__message">Chargement des nouveautés…</p>}
+
+          {!isLoadingProducts && productsError && (
+            <p className="nouveautes__message" role="alert">
+              {productsError}
+            </p>
+          )}
+
+          {!isLoadingProducts && !productsError && latestProducts?.length === 0 && (
+            <p className="nouveautes__message">Aucun produit pour le moment.</p>
+          )}
+
+          {latestProducts && latestProducts.length > 0 && (
+            <div className="grille-produits">
+              {latestProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  id={product.id}
+                  name={product.name}
+                  price={formatPrice(product.price)}
+                  trend={product.trend}
+                  likes={product.likes}
+                />
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="actions-page">
