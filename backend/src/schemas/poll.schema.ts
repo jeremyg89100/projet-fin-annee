@@ -82,3 +82,48 @@ export const listPollsQuerySchema = z.object({
 export type CreatePollInput = z.infer<typeof createPollSchema>;
 export type VotePollInput = z.infer<typeof votePollSchema>;
 export type UpdatePollDurationInput = z.infer<typeof updatePollDurationSchema>;
+
+export interface FormattedPollOption {
+  id: string;
+  label: string;
+  votesCount: number;
+}
+
+export interface FormattedPoll {
+  id: string;
+  title: string;
+  description: string | null;
+  status: "OPEN" | "CLOSED";
+  closesAt: string | null;
+  remainingMs: number | null;
+  createdAt: string;
+  createdBy: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  totalVotes: number;
+  hasVoted: boolean;
+  myOptionId: string | null;
+  options: FormattedPollOption[];
+}
+
+export interface PollWithDetails {
+  id: string;
+  title: string;
+  description: string | null;
+  status: "OPEN" | "CLOSED";
+  closesAt: Date | null;
+  createdAt: Date;
+  createdBy: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  options: {
+    id: string;
+    label: string;
+    _count: { votes: number };
+  }[];
+  votes: { optionId: string }[];
+}
