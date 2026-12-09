@@ -1,7 +1,7 @@
 import { Cog } from 'lucide-react';
 import { useState } from 'react';
 import '../../styles/components/product-image.css';
-import { getProductImageSources } from '../../utils/productImages';
+import { getProductImageUrl } from '../../utils/productImages';
 
 type ProductImageProps = {
   name: string;
@@ -10,12 +10,10 @@ type ProductImageProps = {
 };
 
 export function ProductImage({ name, imageUrl, className = '' }: ProductImageProps) {
-  const [failedSources, setFailedSources] = useState<string[]>([]);
-  const source = getProductImageSources(name, imageUrl).find(
-    (candidate) => !failedSources.includes(candidate),
-  );
+  const source = getProductImageUrl(name, imageUrl);
+  const [failedSource, setFailedSource] = useState<string | null>(null);
 
-  if (!source) {
+  if (!source || source === failedSource) {
     return (
       <div className={`product-image product-image--vide ${className}`} role="img" aria-label={name}>
         <Cog className="product-image__rouage" aria-hidden="true" />
@@ -29,7 +27,7 @@ export function ProductImage({ name, imageUrl, className = '' }: ProductImagePro
       src={source}
       alt={name}
       loading="lazy"
-      onError={() => setFailedSources((previous) => [...previous, source])}
+      onError={() => setFailedSource(source)}
     />
   );
 }

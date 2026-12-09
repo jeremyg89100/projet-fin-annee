@@ -129,3 +129,12 @@ export async function deleteProduct(
     return next(error);
   }
 }
+
+export function uploadImage(req: Request, res: Response) {
+  if (!req.file) {
+    return res.status(400).json({ error: "Aucune image reçue." });
+  }
+  return res
+    .status(201)
+    .json({ imageUrl: `/assets/products/${req.file.filename}` });
+}

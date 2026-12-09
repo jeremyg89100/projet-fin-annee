@@ -17,7 +17,8 @@ const PRODUCT_IMAGE_FILES: Record<string, string> = {
   pastilles: 'pastilles-sels.webp',
 };
 
-const PRODUCT_IMAGE_FOLDER = `${import.meta.env.BASE_URL}products/`;
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const PRODUCT_IMAGE_FOLDER = `${base}/assets/products/`;
 
 function toSlug(text: string): string {
   return text
@@ -28,21 +29,17 @@ function toSlug(text: string): string {
     .replace(/^-|-$/g, '');
 }
 
-function getLocalProductImage(name: string): string | null {
+/**
+ * Retourne l'URL de l'image d'un produit.
+ * Priorité à l'URL fournie par l'API si elle existe ou sinon on cherche dans public/products.
+ */
+export function getProductImageUrl(name: string, imageUrl?: string | null): string | null {
+  if (imageUrl) {
+    return imageUrl;
+  }
+
   const slug = toSlug(name);
   const keyword = Object.keys(PRODUCT_IMAGE_FILES).find((key) => slug.includes(key));
 
   return keyword ? `${PRODUCT_IMAGE_FOLDER}${PRODUCT_IMAGE_FILES[keyword]}` : null;
-}
-
-/**
- * Liste des images à essayer, dans l'ordre :
- * l'URL fournie par l'API (si elle existe), puis l'image locale de public/products.
- */
-export function getProductImageSources(name: string, imageUrl?: string | null): string[] {
-  const sources = [imageUrl, getLocalProductImage(name)].filter(
-    (source): source is string => Boolean(source),
-  );
-
-  return [...new Set(sources)];
 }

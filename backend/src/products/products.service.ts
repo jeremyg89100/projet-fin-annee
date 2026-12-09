@@ -231,6 +231,7 @@ export async function updateProduct(id: string, data: UpdateProductInput) {
       currentPrice: data.currentPrice,
       description: data.description,
       stockQuantity: data.stockQuantity,
+      imageUrl: data.imageUrl,
     },
     select: {
       id: true,
@@ -258,6 +259,7 @@ export async function createProduct(data: {
   currentPrice: number;
   stockQuantity: number;
   description: string | null;
+  imageUrl?: string | null;
   type: "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
 }) {
   const baseSlug = slugify(data.name) || "produit";
@@ -283,6 +285,7 @@ export async function createProduct(data: {
       type: data.type,
       basePrice: data.currentPrice,
       currentPrice: data.currentPrice,
+      imageUrl: data.imageUrl,
       stockQuantity: data.stockQuantity,
       referenceStock: data.stockQuantity,
     },

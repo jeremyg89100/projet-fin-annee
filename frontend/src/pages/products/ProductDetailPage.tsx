@@ -4,11 +4,11 @@ import { addCartItem, getCartQuantity } from '../../api/cartApi';
 import { getProduct } from '../../api/productApi';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { PriceTrendArrow } from '../../components/ui/PriceTrendArrow';
-import { ProductImage } from '../../components/ui/ProductImage';
 import { QuantityPicker } from '../../components/ui/QuantityPicker';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { getErrorMessage } from '../../utils/errors';
 import { formatPrice } from '../../utils/format';
+import { getProductImageUrl } from '../../utils/productImages';
 import '../../styles/pages/product-detail.css';
 
 export function ProductDetailPage() {
@@ -30,6 +30,8 @@ export function ProductDetailPage() {
   const isOutOfStock = product.stockQuantity === 0;
   const canAdd = remaining > 0;
   const selectedQuantity = Math.min(quantity, Math.max(1, remaining));
+
+  const resolvedImageUrl = getProductImageUrl(product.name, product.imageUrl);
 
   const handleAddToCart = async () => {
     setMessage(null);
@@ -76,7 +78,11 @@ export function ProductDetailPage() {
       <div className="contenu produit-detail">
         <section className="panneau rivete produit-detail__visuel">
           <span className="rivets" aria-hidden="true" />
-          <ProductImage name={product.name} imageUrl={product.imageUrl} className="produit-detail__image" />
+          {resolvedImageUrl ? (
+            <img className="produit-detail__image" src={resolvedImageUrl} alt={product.name} />
+          ) : (
+            <div className="image-vide produit-detail__image">Image du produit</div>
+          )}
         </section>
 
         <section className="carte produit-detail__details" aria-labelledby="product-details-title">
@@ -95,8 +101,6 @@ export function ProductDetailPage() {
 
           <p className="produit-detail__description">{product.description || 'Aucune description disponible.'}</p>
 
-          <hr className="separateur" />
-          <p className="produit-detail__proprietes">Propriétés du produit</p>
           <hr className="separateur" />
 
           <div className="produit-detail__ligne">

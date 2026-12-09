@@ -6,6 +6,7 @@ import {
   optionalAuthMiddleware,
 } from "../middlewares/auth.middleware.js";
 import { requireEditor } from "../middlewares/requireEditor.js";
+import { uploadProductImage } from "../lib/upload.js";
 
 const router = Router();
 
@@ -22,6 +23,14 @@ router.put(
   authMiddleware,
   requireEditor,
   productController.updateProduct,
+);
+
+router.post(
+  "/image",
+  authMiddleware,
+  requireEditor,
+  uploadProductImage,
+  productController.uploadImage,
 );
 
 router.post(

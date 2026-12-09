@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import multer from "multer";
 import { Prisma } from "../generated/prisma/client.js";
 import z, { ZodError } from "zod";
 import { AppError } from "../lib/errors.js";
@@ -14,6 +15,17 @@ export function errorMiddleware(
     return response.status(error.statusCode).json({
       error: error.message,
       ...(error.code && { code: error.code }),
+    });
+  }
+
+  // erreurs d'upload (taille, champ inattendu, etc.)
+  if (error instanceof multer.MulterError) {
+    const isTooLarge = error.code === "LIMIT_FILE_SIZE";
+    return response.status(isTooLarge ? 413 : 400).json({
+      error: isTooLarge
+        ? "L'image est trop volumineuse (5 Mo max)."
+        : "Fichier invalide.",
+      code: error.code,
     });
   }
 
