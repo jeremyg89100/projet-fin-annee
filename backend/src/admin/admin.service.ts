@@ -206,7 +206,7 @@ export async function ajoutCodePromo(input: CreatePromoCodeInput) {
   });
 }
 
-export async function getPromoCode() {
+export async function getPromoCodes() {
   return prisma.discount.findMany({
     orderBy: { createdAt: "desc" },
     select: {
@@ -222,11 +222,12 @@ export async function getPromoCode() {
   });
 }
 
+export const getPromoCode = getPromoCodes;
+
 export async function syncDiscountStatus() {
   const now = new Date();
 
   await prisma.$transaction([
-    // Active ceux dont la période vient de commencer
     prisma.discount.updateMany({
       where: {
         isActive: false,
@@ -235,7 +236,6 @@ export async function syncDiscountStatus() {
       },
       data: { isActive: true },
     }),
-    // Désactive ceux qui sont expirés ou pas encore commencé
     prisma.discount.updateMany({
       where: {
         isActive: true,

@@ -213,15 +213,6 @@ export async function ajoutCodePromo(req: Request, res: Response) {
   }
 }
 
-export async function listPromoCode(req: Request, res: Response, next: NextFunction) {
-  try {
-        const codes = await adminService.getPromoCode();
-        return res.status(200).json({ data: codes, total: codes.length });
-    } catch (error) {
-        return next(error);
-    }
-}
-
 export async function toggleBan(
   req: Request<{ userId: string }>,
   res: Response,
