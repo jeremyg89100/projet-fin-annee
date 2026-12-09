@@ -11,6 +11,7 @@ import {
   markOrderAsCancelled,
   markOrderAsPaid,
   markOrderAsPaymentFailed,
+  refundOrder,
 } from "../order/order.service.js";
 
 let cachedStripeClient: Stripe | null = null;
@@ -35,6 +36,18 @@ function getStripeClient(): Stripe {
 
 function toCents(amount: unknown): number {
   return Math.round(Number(amount) * 100);
+}
+
+function extractPaymentIntentId(
+  paymentIntent: string | Stripe.PaymentIntent | null | undefined,
+): string | null {
+  if (!paymentIntent) {
+    return null;
+  }
+  if (typeof paymentIntent === "string") {
+    return paymentIntent;
+  }
+  return paymentIntent.id;
 }
 
 function resolveFrontendUrl(requestOrigin?: string): string {
@@ -243,7 +256,10 @@ export async function verifyCheckoutSession(
   }
 
   if (session.payment_status === "paid" && existingOrder.status === "PENDING") {
-    await markOrderAsPaid(existingOrder.id);
+    await markOrderAsPaid(
+      existingOrder.id,
+      extractPaymentIntentId(session.payment_intent),
+    );
   }
 
   const updatedOrder = await getOrderDetails(
@@ -273,6 +289,77 @@ export async function verifyCheckoutSession(
       })),
     },
   };
+}
+
+export async function refundOrderPayment(
+  orderId: string,
+  restoreStock: boolean,
+) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: {
+      id: true,
+      status: true,
+      payments: {
+        where: { provider: "STRIPE", status: "SUCCEEDED" },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+        select: { providerPaymentId: true },
+      },
+    },
+  });
+
+  if (!order) {
+    throw new AppError(404, "Commande introuvable.", "ORDER_NOT_FOUND");
+  }
+
+  // Déjà remboursée : on ne touche ni à Stripe ni au stock
+  if (order.status === "REFUNDED") {
+    return refundOrder(orderId, restoreStock);
+  }
+
+  if (order.status !== "PAID") {
+    throw new AppError(
+      409,
+      `Seule une commande payée peut être remboursée (statut actuel : ${order.status}).`,
+      "ORDER_NOT_REFUNDABLE",
+    );
+  }
+
+  const paymentIntentId = order.payments[0]?.providerPaymentId;
+  if (!paymentIntentId) {
+    throw new AppError(
+      409,
+      "Aucun paiement Stripe n'est enregistré pour cette commande : à rembourser depuis le tableau de bord Stripe.",
+      "PAYMENT_INTENT_MISSING",
+    );
+  }
+
+  const stripe = getStripeClient();
+
+  try {
+    await stripe.refunds.create(
+      {
+        payment_intent: paymentIntentId,
+        metadata: { orderId: order.id },
+      },
+      { idempotencyKey: `refund-order-${order.id}` },
+    );
+  } catch (error) {
+    //
+    const stripeCode = (error as { code?: string }).code;
+    if (stripeCode !== "charge_already_refunded") {
+      const message =
+        error instanceof Error ? error.message : "erreur inconnue";
+      throw new AppError(
+        502,
+        `Stripe a refusé le remboursement : ${message}`,
+        "STRIPE_REFUND_FAILED",
+      );
+    }
+  }
+
+  return refundOrder(orderId, restoreStock);
 }
 
 export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
@@ -308,7 +395,10 @@ export async function handleStripeWebhook(rawBody: Buffer, signature: string) {
 
       if (orderId) {
         await runWebhookTransition(event.type, orderId, () =>
-          markOrderAsPaid(orderId),
+          markOrderAsPaid(
+            orderId,
+            extractPaymentIntentId(session.payment_intent),
+          ),
         );
       }
       break;

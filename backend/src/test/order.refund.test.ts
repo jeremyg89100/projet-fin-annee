@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppError } from "../lib/errors.js";
 
 const h = vi.hoisted(() => ({
   refundsCreate: vi.fn(),
@@ -6,7 +7,20 @@ const h = vi.hoisted(() => ({
   findOrder: vi.fn(),
   tx: {
     order: { findUnique: vi.fn(), updateMany: vi.fn() },
+    payment: { create: vi.fn(), updateMany: vi.fn() },
     product: { update: vi.fn(), findUnique: vi.fn() },
+  },
+}));
+
+vi.mock("../config/env.js", () => ({
+  env: {
+    NODE_ENV: "test",
+    PORT: 3000,
+    DATABASE_URL: "postgresql://test:test@localhost:5432/test",
+    JWT_SECRET: "test-jwt-secret-minimum-32-characters-long",
+    FRONTEND_URL: "http://127.0.0.1:5173",
+    STRIPE_SECRET_KEY: "sk_test_x",
+    STRIPE_WEBHOOK_SECRET: "whsec_x",
   },
 }));
 
@@ -33,7 +47,6 @@ vi.mock("../logs/publicLog.service.js", () => ({
 import {
   handleStripeWebhook,
   refundOrderPayment,
-  StripeServiceError,
 } from "../stripe/stripe.service.js";
 
 const items = [
@@ -43,16 +56,16 @@ const items = [
 const paidWithPayment = {
   id: "o1",
   status: "PAID",
-  stripePaymentIntentId: "pi_1",
+  payments: [{ providerPaymentId: "pi_1" }],
 };
 
 beforeEach(() => {
   vi.resetAllMocks();
-  vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_x");
-  vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_x");
   h.refundsCreate.mockResolvedValue({ id: "re_1" });
   h.findOrder.mockResolvedValue(paidWithPayment);
   h.tx.order.updateMany.mockResolvedValue({ count: 1 });
+  h.tx.payment.create.mockResolvedValue({ id: "pay-1" });
+  h.tx.payment.updateMany.mockResolvedValue({ count: 1 });
   h.tx.order.findUnique.mockResolvedValue({
     id: "o1",
     status: "REFUNDED",
@@ -87,7 +100,7 @@ describe("refundOrderPayment : cas refusés (rien ne doit bouger)", () => {
   it("409 : commande payée mais sans identifiant de paiement Stripe", async () => {
     h.findOrder.mockResolvedValue({
       ...paidWithPayment,
-      stripePaymentIntentId: null,
+      payments: [],
     });
 
     await expect(refundOrderPayment("o1", true)).rejects.toMatchObject({
@@ -129,6 +142,10 @@ describe("refundOrderPayment : remboursement", () => {
       where: { id: "o1", status: "PAID" },
       data: { status: "REFUNDED" },
     });
+    expect(h.tx.payment.updateMany).toHaveBeenCalledWith({
+      where: { orderId: "o1", status: "SUCCEEDED" },
+      data: { status: "REFUNDED" },
+    });
   });
 
   it("remet le stock (et ignore les lignes dont le produit n’existe plus)", async () => {
@@ -161,7 +178,7 @@ describe("refundOrderPayment : pannes", () => {
 
     const error = await refundOrderPayment("o1", true).catch((e) => e);
 
-    expect(error).toBeInstanceOf(StripeServiceError);
+    expect(error).toBeInstanceOf(AppError);
     expect(error.statusCode).toBe(502);
     expect(error.message).toContain("insufficient funds");
     expect(h.tx.order.updateMany).not.toHaveBeenCalled();
@@ -196,10 +213,12 @@ describe("refundOrderPayment : pannes", () => {
   });
 });
 
-describe("enregistrement de l’identifiant de paiement (sans lui, pas de remboursement possible)", () => {
+describe("enregistrement du Payment (sans lui, pas de remboursement possible)", () => {
   const paidOrder = {
     id: "o1",
     status: "PAID",
+    totalAmount: "20.00",
+    currency: "EUR",
     items: [],
     user: { firstName: "Ana", lastName: "Test" },
   };
@@ -218,20 +237,26 @@ describe("enregistrement de l’identifiant de paiement (sans lui, pas de rembou
     ["un identifiant", "pi_9", "pi_9"],
     ["un objet déplié", { id: "pi_obj" }, "pi_obj"],
   ])(
-    'webhook "paiement réussi" avec %s : il est conservé',
+    'webhook "paiement réussi" avec %s : le Payment est créé',
     async (_label, paymentIntent, expected) => {
       h.constructEvent.mockReturnValue(completed(paymentIntent));
 
       await handleStripeWebhook(Buffer.from("{}"), "sig");
 
-      expect(h.tx.order.updateMany).toHaveBeenCalledWith({
-        where: { id: "o1", status: "PENDING" },
-        data: { status: "PAID", stripePaymentIntentId: expected },
+      expect(h.tx.payment.create).toHaveBeenCalledWith({
+        data: {
+          orderId: "o1",
+          provider: "STRIPE",
+          providerPaymentId: expected,
+          amount: "20.00",
+          currency: "EUR",
+          status: "SUCCEEDED",
+        },
       });
     },
   );
 
-  it("sans payment_intent : la commande passe quand même en PAID (sans identifiant)", async () => {
+  it("sans payment_intent : la commande passe quand même en PAID (sans Payment)", async () => {
     h.constructEvent.mockReturnValue(completed(null));
 
     await handleStripeWebhook(Buffer.from("{}"), "sig");
@@ -240,5 +265,6 @@ describe("enregistrement de l’identifiant de paiement (sans lui, pas de rembou
       where: { id: "o1", status: "PENDING" },
       data: { status: "PAID" },
     });
+    expect(h.tx.payment.create).not.toHaveBeenCalled();
   });
 });

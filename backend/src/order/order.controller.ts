@@ -5,13 +5,15 @@ import {
   orderParamsSchema,
   refundOrderSchema,
 } from "../schemas/order.schema.js";
-import { createCheckoutSessionForOrder } from "../stripe/stripe.service.js";
+import {
+  createCheckoutSessionForOrder,
+  refundOrderPayment,
+} from "../stripe/stripe.service.js";
 import {
   createOrder,
   getOrderDetails,
   getUserOrders,
   markOrderAsCancelled,
-  refundOrder,
 } from "./order.service.js";
 
 export async function createOrderController(
@@ -120,7 +122,7 @@ export async function refundOrderController(
     const { orderId } = orderParamsSchema.parse(req.params);
     const { restoreStock } = refundOrderSchema.parse(req.body ?? {});
 
-    const order = await refundOrder(orderId, restoreStock);
+    const order = await refundOrderPayment(orderId, restoreStock);
     return res.status(200).json({ order });
   } catch (error) {
     return next(error);

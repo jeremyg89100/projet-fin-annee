@@ -6,13 +6,11 @@ import { startVerificationEmailWorker } from "./queues/checkEmail.queue.js";
 import { createSocketServer } from "./socket/index.js";
 import { startPriceDecayjob } from "./products/products.service.js";
 import { startToxicityMonitor } from "./toxicity/toxicity.service.js";
-import { getJwtSecret } from "./lib/jwtSecret.js";
 
 const port = Number(process.env.PORT) || 3000;
 
 // Test de fonctionnement au lancement
 async function startServer(): Promise<void> {
-  getJwtSecret(); // en production, arrête tout de suite si JWT_SECRET est absent
   const isMailTransporterReady = await verifyEmailTransporter();
 
   if (!isMailTransporterReady && process.env.SMTP_STRICT_STARTUP === "true") {

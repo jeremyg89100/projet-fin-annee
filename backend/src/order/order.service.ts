@@ -375,7 +375,10 @@ export async function getOrderDetails(
   return order;
 }
 
-export async function markOrderAsPaid(orderId: string) {
+export async function markOrderAsPaid(
+  orderId: string,
+  paymentIntentId?: string | null,
+) {
   const { updatedOrder, deferredLogs } = await prisma.$transaction(
     async (tx) => {
       const transitioned = await tx.order.updateMany({
@@ -406,6 +409,19 @@ export async function markOrderAsPaid(orderId: string) {
           "Cette commande ne peut pas être marquée comme payée.",
           "ORDER_CANNOT_BE_PAID",
         );
+      }
+
+      if (paymentIntentId) {
+        await tx.payment.create({
+          data: {
+            orderId: order.id,
+            provider: "STRIPE",
+            providerPaymentId: paymentIntentId,
+            amount: order.totalAmount,
+            currency: order.currency,
+            status: "SUCCEEDED",
+          },
+        });
       }
 
       const logsToRun = await applyDynamicPricingAndLogs(tx, order);
@@ -513,6 +529,11 @@ export async function refundOrder(orderId: string, restoreStock = true) {
         "ORDER_CANNOT_BE_REFUNDED",
       );
     }
+
+    await tx.payment.updateMany({
+      where: { orderId, status: "SUCCEEDED" },
+      data: { status: "REFUNDED" },
+    });
 
     // On conditionne la restitution du stock a l'existence de ce stock sinon ca n'a pas de sens
     if (restoreStock) {
