@@ -1,23 +1,17 @@
 [
   {
-    "date": "2026-12-07T15:52:10.182Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
+    "date": "2026-12-09T10:03:48.976Z",
+    "statusCode": 400,
+    "method": "POST",
+    "path": "/api/v1/polls",
+    "message": "[\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 2,\n    \"inclusive\": true,\n    \"path\": [\n      \"options\"\n    ],\n    \"message\": \"Un vote doit proposer au moins 2 options\"\n  }\n]",
+    "stack": "ZodError: [\n  {\n    \"origin\": \"array\",\n    \"code\": \"too_small\",\n    \"minimum\": 2,\n    \"inclusive\": true,\n    \"path\": [\n      \"options\"\n    ],\n    \"message\": \"Un vote doit proposer au moins 2 options\"\n  }\n]\n    at createPoll (C:/CODA/2ème_année/Projet_final/projet-fin-annee/backend/src/polls/polls.controller.ts:22:39)\n    at Layer.handleRequest (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\layer.js:169:33)\n    at next (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\route.js:163:13)\n    at requireAdmin (C:/CODA/2ème_année/Projet_final/projet-fin-annee/backend/src/middlewares/admin.middleware.ts:7:3)\n    at Layer.handleRequest (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\layer.js:169:33)\n    at next (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\route.js:163:13)\n    at Route.dispatch (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\route.js:123:3)\n    at handle (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\index.js:449:11)\n    at Layer.handleRequest (C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\lib\\layer.js:169:33)\n    at C:\\CODA\\2ème_année\\Projet_final\\projet-fin-annee\\node_modules\\router\\index.js:309:15"
   },
   {
-    "date": "2026-12-07T15:52:10.275Z",
-    "statusCode": 404,
-    "method": "GET",
-    "path": "/api/v1/user-requests",
-    "message": "Not Found"
-  },
-  {
-    "date": "2026-12-07T14:01:05.606Z",
+    "date": "2026-12-09T10:03:49.074Z",
     "statusCode": 409,
     "method": "POST",
-    "path": "/api/v1/auth/register",
+    "path": "/api/v1/polls/11111111-1111-4111-8111-111111111111/vote",
     "message": "Conflict"
   },
   {
@@ -534,6 +528,37 @@
     "date": "2026-12-09T08:13:34.517Z",
     "statusCode": 403,
     "method": "POST",
+    "path": "/api/v1/auth/register",
+    "message": "base injoignable",
+    "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+  },
+  {
+    "date": "2026-12-09T09:31:01.134Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Internal Server Error"
+  },
+  {
+    "date": "2026-12-09T09:31:01.169Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Internal Server Error"
+  },
+  {
+    "date": "2026-12-09T09:51:34.195Z",
+    "statusCode": 503,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Service Unavailable"
+  },
+  {
+    "date": "2026-12-09T09:51:45.326Z",
+    "statusCode": 503,
+    "method": "POST",
+    "path": "/api/v1/orders",
+    "message": "Service Unavailable"
     "path": "/api/v1/admin/promo-code",
     "message": "Forbidden"
   },
@@ -545,10 +570,10 @@
     "message": "Unauthorized"
   },
   {
-    "date": "2026-12-09T09:39:09.548Z",
+    "date": "2026-12-09T09:30:16.660Z",
     "statusCode": 401,
-    "method": "POST",
-    "path": "/api/v1/products",
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
     "message": "Unauthorized"
   },
   {
