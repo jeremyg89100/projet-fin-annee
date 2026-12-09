@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from 'react';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { createProduct } from '../../api/productApi';
-import type { ProductCreate } from '../../api/productApi';
+import type { ProductCreate } from '../../types/product';
 import '../../styles/pages/admin-add-product.css';
 
 export function AdminAddProductPage() {
