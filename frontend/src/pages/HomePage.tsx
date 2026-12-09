@@ -1,43 +1,47 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getLatestProducts } from '../api/homeApi';
+import { getPublicLogs } from '../api/publicLogApi';
 import gear from '../assets/gear.svg';
 import { ProductCard } from '../components/ui/ProductCard';
+import { useAsyncData } from '../hooks/useAsyncData';
+import { usePageTransition } from '../hooks/usePageTransition';
+import { PATHS } from '../routes/paths';
+import { formatPrice } from '../utils/format';
 
-interface ColonyLog {
-  number: number;
-  date: string;
-  title: string;
-  text: string;
+/** Nombre de logs récents affichés dans le carrousel du journal. */
+const MAX_DISPLAYED_LOGS = 8;
+
+const logDateFormatter = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** « 8 décembre 2026 · 14:06 » (ou la valeur brute si la date est illisible). */
+function formatLogDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return logDateFormatter.format(date).replace(' à ', ' · ');
 }
 
-const COLONY_LOGS: ColonyLog[] = [
-  {
-    number: 214,
-    date: 'Jour 214 · 06:42',
-    title: 'Les chaudières du secteur Est sont relancées',
-    text: 'La pression est revenue à la normale. Les équipes de maintenance restent mobilisées jusqu\'à l\'aube.',
-  },
-  {
-    number: 213,
-    date: 'Jour 213 · 21:15',
-    title: 'Arrivée d\'un convoi de ravitaillement',
-    text: 'Trois wagons de charbon et de pièces détachées ont franchi la porte nord. Inventaire en cours.',
-  },
-  {
-    number: 212,
-    date: 'Jour 212 · 14:03',
-    title: 'Ouverture de la nouvelle boutique',
-    text: 'Les premiers objets forgés par les artisans de la colonie sont disponibles dans les nouveautés.',
-  },
-];
-
-/** Emplacements en attendant une route « nouveautés » côté backend. */
-const NEW_PRODUCT_PLACEHOLDERS = ['1', '2', '3', '4', '5', '6'];
-
 export function HomePage() {
+  const navigateWithTransition = usePageTransition();
+  const { data: allLogs, error: logsError, isLoading: isLoadingLogs } = useAsyncData(getPublicLogs, []);
+  const { data: latestProducts, error: productsError, isLoading: isLoadingProducts } = useAsyncData(
+    getLatestProducts,
+    [],
+  );
   const [logIndex, setLogIndex] = useState(0);
-  const currentLog = COLONY_LOGS[logIndex];
 
-  const showLog = (index: number) => setLogIndex((index + COLONY_LOGS.length) % COLONY_LOGS.length);
+  const logs = (allLogs ?? []).slice(0, MAX_DISPLAYED_LOGS);
+  const totalLogs = allLogs?.length ?? 0;
+  const currentIndex = logs.length > 0 ? logIndex % logs.length : 0;
+  const currentLog = logs[currentIndex];
+
+  const showLog = (index: number) => setLogIndex((index + logs.length) % logs.length);
 
   return (
     <main className="contenu-page">
@@ -54,40 +58,66 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="hero panneau rivete journal" aria-label="Journal de la colonie">
+        <section className="hero panneau rivete journal" aria-label="Journal de la colonie" aria-live="polite">
           <span className="rivets" aria-hidden="true" />
 
           <div className="journal__entete">
             <span className="journal__voyant" aria-hidden="true" />
             <span>Journal de la colonie</span>
-            <span className="journal__numero">Log {currentLog.number}</span>
+            {currentLog && <span className="journal__numero">Log {totalLogs - currentIndex}</span>}
           </div>
 
           <div className="journal__corps">
-            <p className="journal__date">{currentLog.date}</p>
-            <h3 className="journal__titre">{currentLog.title}</h3>
-            <p className="journal__texte">{currentLog.text}</p>
+            {isLoadingLogs && <p className="journal__texte">Réception des transmissions…</p>}
+
+            {!isLoadingLogs && logsError && <p className="journal__texte">{logsError}</p>}
+
+            {!isLoadingLogs && !logsError && !currentLog && (
+              <p className="journal__texte">Aucune transmission pour le moment.</p>
+            )}
+
+            {currentLog && (
+              <>
+                <p className="journal__date">
+                  <time dateTime={currentLog.date}>{formatLogDate(currentLog.date)}</time>
+                </p>
+                <p className="journal__titre">{currentLog.message}</p>
+              </>
+            )}
           </div>
 
-          <div className="journal__pied">
-            <button type="button" className="journal__fleche" aria-label="Log précédent" onClick={() => showLog(logIndex - 1)}>
-              ‹
-            </button>
-            <div className="journal__points">
-              {COLONY_LOGS.map((log, index) => (
-                <button
-                  key={log.number}
-                  type="button"
-                  className={index === logIndex ? 'actif' : ''}
-                  aria-label={`Afficher le log ${log.number}`}
-                  onClick={() => showLog(index)}
-                />
-              ))}
+          {logs.length > 1 && (
+            <div className="journal__pied">
+              <button
+                type="button"
+                className="journal__fleche"
+                aria-label="Log précédent"
+                onClick={() => showLog(currentIndex - 1)}
+              >
+                ‹
+              </button>
+              <div className="journal__points">
+                {logs.map((log, index) => (
+                  <button
+                    key={`${log.date}-${index}`}
+                    type="button"
+                    className={index === currentIndex ? 'actif' : ''}
+                    aria-label={`Afficher le log ${totalLogs - index}`}
+                    aria-current={index === currentIndex}
+                    onClick={() => showLog(index)}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="journal__fleche"
+                aria-label="Log suivant"
+                onClick={() => showLog(currentIndex + 1)}
+              >
+                ›
+              </button>
             </div>
-            <button type="button" className="journal__fleche" aria-label="Log suivant" onClick={() => showLog(logIndex + 1)}>
-              ›
-            </button>
-          </div>
+          )}
         </section>
       </div>
 
@@ -97,11 +127,50 @@ export function HomePage() {
         <h2 className="section-titre">Les nouveautés</h2>
         <div className="panneau rivete">
           <span className="rivets" aria-hidden="true" />
-          <div className="grille-produits">
-            {NEW_PRODUCT_PLACEHOLDERS.map((id) => (
-              <ProductCard key={id} id={id} name="Nom" price="$$$" />
-            ))}
-          </div>
+          {isLoadingProducts && <p className="nouveautes__message">Chargement des nouveautés…</p>}
+
+          {!isLoadingProducts && productsError && (
+            <p className="nouveautes__message" role="alert">
+              {productsError}
+            </p>
+          )}
+
+          {!isLoadingProducts && !productsError && latestProducts?.length === 0 && (
+            <p className="nouveautes__message">Aucun produit pour le moment.</p>
+          )}
+
+          {latestProducts && latestProducts.length > 0 && (
+            <div className="grille-produits">
+              {latestProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  id={product.id}
+                  name={product.name}
+                  price={formatPrice(product.price)}
+                  trend={product.trend}
+                  likes={product.likes}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="actions-page">
+          <Link to={PATHS.products} className="bouton bouton--plein">
+            Voir tous les produits
+          </Link>
+          <Link to={PATHS.calendar} className="bouton bouton--pointille">
+            Voir l'agenda
+          </Link>
+        </div>
+
+        <div className="actions-page">
+          <button type="button" className="bouton bouton--contour" onClick={() => navigateWithTransition(PATHS.login)}>
+            Se connecter
+          </button>
+          <button type="button" className="bouton bouton--contour" onClick={() => navigateWithTransition(PATHS.register)}>
+            Créer un compte
+          </button>
         </div>
       </section>
     </main>
