@@ -79,13 +79,13 @@ export function CommunityPollsPage() {
 
   const getStatus = (poll: Poll) => {
   const closed =
-    poll.status === "closed" ||
+    poll.status === "CLOSED" ||
     (!!poll.closesAt &&
       currentTime !== null &&
       new Date(poll.closesAt).getTime() <= currentTime);
 
   if (closed) return "Clos";
-  return poll.userVote ? "Voté" : "À voter";
+  return poll.hasVoted ? "Voté" : "À voter";
 };
 
   return (
@@ -149,7 +149,7 @@ export function CommunityPollsPage() {
                     </span>
 
                     <span className="polls__participants">
-                      {poll.participantsCount} participant(s)
+                      {poll.totalVotes} participant(s)
                     </span>
                   </div>
 

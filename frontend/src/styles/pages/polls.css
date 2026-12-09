@@ -16,7 +16,7 @@
 }
 
 .polls__titre {
-  margin: 0;
+  margin: 0 0 24px;
   padding: 12px;
   border: 2px dashed var(--cuivre);
   border-radius: 8px;
@@ -114,6 +114,31 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.polls__card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.polls__card h2,
+.polls__card h3,
+.polls__card p,
+.polls__card span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.polls__card-header {
+  min-width: 0;
+}
+
+.polls__card-header > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .polls__badge {
@@ -317,6 +342,7 @@
   color: var(--texte-doux);
   text-align: center;
 }
+
 
 @media (min-width: 768px) {
   .polls__list {

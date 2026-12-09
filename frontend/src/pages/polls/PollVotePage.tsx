@@ -36,8 +36,8 @@ export function PollVotePage() {
         if (!ignore) {
           setPoll(data);
 
-          if (data.userVote) {
-            setSelectedOption(data.userVote);
+          if (data.hasVoted) {
+            setSelectedOption(data.myOptionId ?? "");
           }
 
           setError(null);
@@ -91,8 +91,8 @@ export function PollVotePage() {
       const data = await getPoll(pollId);
       setPoll(data);
 
-      if (data.userVote) {
-        setSelectedOption(data.userVote);
+      if (data.hasVoted) {
+        setSelectedOption(data.myOptionId ?? "");
       }
 
       setError(null);
@@ -107,7 +107,7 @@ export function PollVotePage() {
   const isClosed = Boolean(
     poll &&
       (
-        poll.status === "closed" ||
+        poll.status === "CLOSED" ||
         (
           poll.closesAt &&
           currentTime !== null &&
@@ -124,7 +124,7 @@ export function PollVotePage() {
       return;
     }
 
-    if (isClosed || poll.userVote) {
+    if (isClosed || poll.hasVoted) {
       setError("Ce vote n'est plus disponible.");
       return;
     }
@@ -207,7 +207,7 @@ export function PollVotePage() {
                       disabled={
                         submitting ||
                         isClosed ||
-                        Boolean(poll.userVote)
+                        Boolean(poll.hasVoted)
                       }
                     />
                   </label>
@@ -221,7 +221,7 @@ export function PollVotePage() {
               </p>
             )}
 
-            {poll.userVote && (
+            {poll.hasVoted && (
               <p className="polls__success" role="status">
                 Tu as déjà participé à ce vote.
               </p>
@@ -234,7 +234,7 @@ export function PollVotePage() {
             )}
 
             <div className="polls__actions">
-              {poll.userVote || isClosed ? (
+              {poll.hasVoted || isClosed ? (
                 <Link
                   to={pollResultsPath(poll.id)}
                   className="bouton bouton--plein"

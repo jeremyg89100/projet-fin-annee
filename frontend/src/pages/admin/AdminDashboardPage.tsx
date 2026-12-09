@@ -203,6 +203,7 @@ export function AdminDashboardPage() {
             </h2>
             <hr className="separateur" />
           </div>
+          
 
           <div className="admin__actions">
             <Link
@@ -214,9 +215,45 @@ export function AdminDashboardPage() {
           </div>
         </section>
 
+        <section
+          className="panneau rivete admin__bloc admin__bloc--tiers admin__bloc--accent"
+          aria-labelledby="admin-polls-title"
+        >
+          <span className="rivets" aria-hidden="true" />
+
+          <div className="admin__entete">
+            <h2 id="admin-polls-title" className="admin__titre">
+              Votes communautaires
+            </h2>
+            <hr className="separateur" />
+          </div>
+
+          <p className="admin__texte">
+            Lance des sondages auprès des habitants et consulte les résultats
+            des votes en cours ou terminés.
+          </p>
+
+          <div className="admin__actions">
+            <Link
+              to={PATHS.adminCreatePoll}
+              className="bouton bouton--plein admin__action"
+            >
+              + Créer un vote
+            </Link>
+
+            <Link
+              to={PATHS.polls}
+              className="bouton bouton--contour admin__action"
+            >
+              Gérer les votes
+            </Link>
+          </div>
+        </section>
+
+
         {/* Rangée 3 (Desktop 3 + 3) : Suivi & Maintenance */}
         <section
-          className="panneau rivete admin__bloc admin__bloc--large"
+          className="panneau rivete admin__bloc admin__bloc--tiers"
           aria-labelledby="admin-requests-title"
         >
           <span className="rivets" aria-hidden="true" />
@@ -243,7 +280,7 @@ export function AdminDashboardPage() {
         </section>
 
         <section
-          className="panneau rivete admin__bloc admin__bloc--large"
+          className="panneau rivete admin__bloc admin__bloc--tiers"
           aria-labelledby="admin-logs-title"
         >
           <span className="rivets" aria-hidden="true" />

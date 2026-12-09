@@ -108,7 +108,7 @@ export function PollResultsPage() {
   const isClosed = Boolean(
     poll &&
       (
-        poll.status === "closed" ||
+        poll.status === "CLOSED" ||
         (
           poll.closesAt &&
           currentTime !== null &&
@@ -118,7 +118,7 @@ export function PollResultsPage() {
   );
 
   const canSeeResults = Boolean(
-    poll && (poll.userVote || isClosed || poll.resultsVisible)
+    poll && (poll.hasVoted || isClosed)
   );
 
   // Calcul du compte à rebours
@@ -127,7 +127,7 @@ export function PollResultsPage() {
       return "Sans date de clôture";
     }
 
-    if (poll.status === "closed" || isClosed) {
+    if (poll.status === "CLOSED" || isClosed) {
       return "Vote clôturé";
     }
 
@@ -153,7 +153,7 @@ export function PollResultsPage() {
 
   const totalVotes =
     poll?.options.reduce(
-      (total, option) => total + option.votes,
+      (total, option) => total + option.votesCount,
       0
     ) ?? 0;
 
@@ -201,7 +201,7 @@ export function PollResultsPage() {
                   {poll.options.map((option) => {
                     const percentage =
                       totalVotes > 0
-                        ? (option.votes / totalVotes) * 100
+                        ? (option.votesCount / totalVotes) * 100
                         : 0;
 
                     return (
@@ -229,7 +229,7 @@ export function PollResultsPage() {
                         </div>
 
                         <small>
-                          {option.votes} vote(s)
+                          {option.votesCount} vote(s)
                         </small>
                       </div>
                     );
@@ -238,7 +238,7 @@ export function PollResultsPage() {
 
                 <p className="polls__participants">
                   {totalVotes} vote(s) exprimé(s) ·{" "}
-                  {poll.participantsCount} participant(s)
+                  {poll.totalVotes} participant(s)
                 </p>
               </>
             )}
