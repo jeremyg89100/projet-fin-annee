@@ -543,5 +543,131 @@
     "method": "POST",
     "path": "/api/v1/products",
     "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:16.660Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:16.849Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:24.669Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:30:24.873Z",
+    "statusCode": 401,
+    "method": "GET",
+    "path": "/api/v1/admin/orders",
+    "message": "Unauthorized"
+  },
+  {
+    "date": "2026-12-09T09:40:29.438Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:29.533Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders/60562a45-ff65-4cdb-8429-53ea8fd38788",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.355Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.510Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders/60562a45-ff65-4cdb-8429-53ea8fd38788",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.559Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:35.624Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders/60562a45-ff65-4cdb-8429-53ea8fd38788",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:37.856Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:37.994Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:38.091Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:38.163Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:40:52.746Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:41:07.850Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:41:22.759Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
+  },
+  {
+    "date": "2026-12-09T09:41:37.686Z",
+    "statusCode": 429,
+    "method": "GET",
+    "path": "/api/v1/toxicity",
+    "message": "Too Many Requests"
   }
 ]
