@@ -8,3 +8,4 @@ node_modules/
 dist/
 backend/requests.json/
 backend/log-dev.json
+backend/log-public.json
