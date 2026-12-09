@@ -646,5 +646,19 @@
     "path": "/api/v1/auth/register",
     "message": "base injoignable",
     "stack": "Error: base injoignable\n    at /Users/enzo/Documents/Etude supp/2eme annee/10-Projet/Projet/backend/src/test/register.route.test.ts:157:34\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:1695:35\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:26\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3402:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3397:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3381:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3339:10)\n    at file:///Users/enzo/Documents/Etude%20supp/2eme%20annee/10-Projet/Projet/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:3989:64"
+  },
+  {
+    "date": "2026-12-09T09:31:01.134Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Internal Server Error"
+  },
+  {
+    "date": "2026-12-09T09:31:01.169Z",
+    "statusCode": 500,
+    "method": "GET",
+    "path": "/api/v1/products/1",
+    "message": "Internal Server Error"
   }
 ]
