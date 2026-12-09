@@ -1,4 +1,4 @@
-export type PromoCodeType = 'PERCENTAGE' | 'FIXED';
+export type PromoCodeType = 'PERCENTAGE' | 'FIXED_AMOUNT';
 
 export interface NewPromoCode {
   code: string;
