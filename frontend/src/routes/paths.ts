@@ -33,6 +33,7 @@ export const PATHS = {
   adminRequests: "/admin/requetes",
   adminRequest: "/admin/requetes/:requestId",
   adminLog: "/admin/logs/:logId",
+  adminPromoCodes: "/admin/codes-promo",
   checkoutSuccess: "/checkout/success",
   checkoutCancel: "/checkout/cancel",
   polls: "/votes",

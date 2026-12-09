@@ -70,7 +70,7 @@ app.use("/api/v1/log-public", publicLogRouter);
 app.use("/api/v1/toxicity", toxicityRouter);
 app.use("/api/v1/user-requests", userRequestRouter);
 app.use("/api/v1/polls", pollRouter);
-app.use("/api/polls", pollRouter);
+app.use("/api/polls", apiLimiter, pollRouter);
 
 app.use(devErrorCollector);
 app.use(errorMiddleware);

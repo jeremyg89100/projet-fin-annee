@@ -112,6 +112,7 @@ export async function getProducts(
 
   const [products, total] = await Promise.all([
     prisma.product.findMany({
+      where: { isActive: true },
       skip: (page - 1) * limit,
       take: limit,
       orderBy,
@@ -119,12 +120,14 @@ export async function getProducts(
         id: true,
         name: true,
         currentPrice: true,
+        previousPrice: true,
+        trend: true,
         _count: {
           select: { likes: true },
         },
       },
     }),
-    prisma.product.count(),
+    prisma.product.count({ where: { isActive: true } }),
   ]);
 
   return {
@@ -132,6 +135,9 @@ export async function getProducts(
       productId: product.id,
       nom: product.name,
       prix: product.currentPrice,
+      previousPrice:
+        product.previousPrice !== null ? Number(product.previousPrice) : null,
+      trend: product.trend.toLowerCase(),
       likesCount: product._count.likes,
     })),
     page,

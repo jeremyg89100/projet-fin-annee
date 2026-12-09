@@ -78,23 +78,16 @@ function ChatRoom({ userId }: { userId: string }) {
           {status === "connected" && messages.length === 0 && (
             <p className="chat__frappe">Aucun message pour le moment.</p>
           )}
-          {messages.map((message, index) => (
-            <div key={message.id}>
-              {index > 0 && <hr className="separateur chat__sep" />}
-              <article
-                className={`chat__message chat__message--${message.userId === userId ? "gauche" : "droite"} chat__message--${ROLE_CLASS[message.role] ?? "moderateur"}`}
-              >
-                <span className="chat__auteur">{message.author}</span>
-                <p className="chat__bulle">{message.text}</p>
-              </article>
-            </div>
+          {messages.map((message) => (
+            <article
+              key={message.id}
+              className={`chat__message chat__message--${message.userId === userId ? "droite" : "gauche"} chat__message--${ROLE_CLASS[message.role] ?? "moderateur"}`}
+            >
+              <span className="chat__auteur">{message.author}</span>
+              <p className="chat__bulle">{message.text}</p>
+            </article>
           ))}
-          {statusLine && (
-            <>
-              <hr className="separateur chat__sep" />
-              <p className="chat__frappe">{statusLine}</p>
-            </>
-          )}
+          {statusLine && <p className="chat__frappe">{statusLine}</p>}
         </section>
 
         <button
