@@ -16,7 +16,13 @@ export async function listProducts(
 ) {
   try {
     const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
-    const result = await productsService.getProducts(page, PAGE_LIMIT);
+    const rawSort = Array.isArray(req.query.sort)
+      ? req.query.sort.join(",")
+      : typeof req.query.sort === "string"
+        ? req.query.sort
+        : undefined;
+
+    const result = await productsService.getProducts(page, PAGE_LIMIT, rawSort);
     return res.status(200).json(result);
   } catch (error) {
     return next(error);

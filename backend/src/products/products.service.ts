@@ -1,3 +1,4 @@
+import type { Prisma } from "../generated/prisma/client.js";
 import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
 import type {
@@ -70,12 +71,49 @@ function formatProductResponse(product: ProductFormatInput) {
   };
 }
 
-export async function getProducts(page: number, limit: number) {
+function buildProductOrderBy(
+  sortParam?: string,
+): Prisma.ProductOrderByWithRelationInput[] {
+  if (!sortParam) {
+    return [{ createdAt: "desc" }];
+  }
+
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] = [];
+  const usedFields = new Set<"price" | "new">();
+
+  const parts = sortParam
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+
+  for (const part of parts) {
+    const isDesc = part.startsWith("-");
+    const field = isDesc ? part.slice(1) : part;
+
+    if (field === "price" && !usedFields.has("price")) {
+      usedFields.add("price");
+      orderBy.push({ currentPrice: isDesc ? "desc" : "asc" });
+    } else if (field === "new" && !usedFields.has("new")) {
+      usedFields.add("new");
+      orderBy.push({ createdAt: isDesc ? "desc" : "asc" });
+    }
+  }
+
+  return orderBy.length > 0 ? orderBy : [{ createdAt: "desc" }];
+}
+
+export async function getProducts(
+  page: number,
+  limit: number,
+  sortParam?: string,
+) {
+  const orderBy = buildProductOrderBy(sortParam);
+
   const [products, total] = await Promise.all([
     prisma.product.findMany({
       skip: (page - 1) * limit,
       take: limit,
-      orderBy: { id: "asc" },
+      orderBy,
       select: {
         id: true,
         name: true,
@@ -222,5 +260,20 @@ export async function getLatestProducts(limit = 6) {
     type: product.type,
     createdAt: product.createdAt,
     likesCount: product._count.likes,
+  }));
+}
+
+export async function sortByCreatedAt(limit = 10) {
+  const newestProducts = await prisma.product.findMany({
+    where: { isActive: true },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
+
+  return newestProducts.map((product) => ({
+    id: product.id,
+    name: product.name,
+    price: product.currentPrice,
+    createdAt: product.createdAt,
   }));
 }
