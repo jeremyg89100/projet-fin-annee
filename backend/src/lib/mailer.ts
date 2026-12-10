@@ -1,5 +1,6 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 
+// Garde une seule instance de transporteur en mémoire pour éviter de recréer des connexions SMTP à chaque envoi d'email
 let cachedEmailTransporter: Transporter | null = null;
 
 interface SmtpConfiguration {
@@ -8,19 +9,18 @@ interface SmtpConfiguration {
   secure: boolean;
   user: string;
   pass: string;
-  connectionTimeoutMs: number; // Timeout connexion TCP SMTP
-  greetingTimeoutMs: number; // Timeout bannière d'accueil SMTP
-  socketTimeoutMs: number; // Timeout inactivité socket SMTP
+  connectionTimeoutMs: number;
+  greetingTimeoutMs: number;
+  socketTimeoutMs: number;
 }
 
-// Structure d'erreur SMTP pour inspecter code réseau et responseCode
 export interface SmtpErrorLike {
   code?: string;
   responseCode?: number;
   message?: string;
 }
 
-// Parse un entier positif depuis l'environnement avec valeur de repli
+// Sécurise la lecture des variables d'environnement numériques en retombant sur une valeur par défaut si absente ou invalide
 function parsePositiveInt(rawValue: string | undefined, fallbackValue: number): number {
   if (!rawValue) {
     return fallbackValue;
@@ -29,21 +29,23 @@ function parsePositiveInt(rawValue: string | undefined, fallbackValue: number): 
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallbackValue;
 }
 
+// Centralise la config SMTP et bloque tôt au démarrage si la clé API/mot de passe est manquante
 function readSmtpConfiguration(): SmtpConfiguration {
-  const host = (process.env.SMTP_HOST ?? 'smtp.resend.com').trim();
+  const host = (process.env.SMTP_HOST ?? 'smtp.gmail.com').trim();
   const port = parsePositiveInt(process.env.SMTP_PORT, 465);
 
+  // Active TLS direct par défaut sur le port 465, ou selon la variable explicite SMTP_SECURE
   const secure =
     process.env.SMTP_SECURE !== undefined
       ? process.env.SMTP_SECURE.trim().toLowerCase() === 'true'
       : port === 465;
 
-  const user = (process.env.SMTP_USER ?? 'resend').trim();
+  const user = (process.env.SMTP_USER ?? 'gmail').trim();
   const pass = (process.env.SMTP_PASS ?? '').trim();
 
   if (!pass) {
     throw new Error(
-      '[mailer] La variable d’environnement SMTP_PASS (clé API Resend re_...) est manquante.'
+      '[mailer] La variable d’environnement SMTP_PASS est manquante.'
     );
   }
 
@@ -59,6 +61,7 @@ function readSmtpConfiguration(): SmtpConfiguration {
   };
 }
 
+// Fournit le transporteur Nodemailer prêt à l'emploi avec des timeouts bornés pour qu'un serveur SMTP lent ne bloque pas les workers
 export function getEmailTransporter(): Transporter {
   if (cachedEmailTransporter) {
     return cachedEmailTransporter;
@@ -70,9 +73,9 @@ export function getEmailTransporter(): Transporter {
     host: smtpConfig.host,
     port: smtpConfig.port,
     secure: smtpConfig.secure,
-    connectionTimeout: smtpConfig.connectionTimeoutMs, // Évite de bloquer si la connexion traîne
-    greetingTimeout: smtpConfig.greetingTimeoutMs, // Évite de bloquer si le greeting SMTP traîne
-    socketTimeout: smtpConfig.socketTimeoutMs, // Évite de bloquer si le socket devient inactif
+    connectionTimeout: smtpConfig.connectionTimeoutMs,
+    greetingTimeout: smtpConfig.greetingTimeoutMs,
+    socketTimeout: smtpConfig.socketTimeoutMs,
     auth: {
       user: smtpConfig.user,
       pass: smtpConfig.pass,
@@ -82,6 +85,7 @@ export function getEmailTransporter(): Transporter {
   return cachedEmailTransporter;
 }
 
+// Permet de tester la connectivité et l'authentification SMTP sans faire planter l'app si ça échoue
 export async function verifyEmailTransporter(): Promise<boolean> {
   try {
     const transporter = getEmailTransporter();
@@ -94,11 +98,12 @@ export async function verifyEmailTransporter(): Promise<boolean> {
   }
 }
 
-// Identifie les erreurs temporaires (timeouts réseau ou réponses SMTP 4xx) pour déclencher un retry
+// Permet au worker d'emails de savoir si une erreur vaut un retry (réseau instable ou 4xx SMTP) ou si c'est coté serveur
 export function isTemporarySmtpError(error: unknown): boolean {
   const smtpError = (error ?? {}) as SmtpErrorLike;
   const code = (smtpError.code ?? '').toUpperCase();
 
+  // Coupures réseau, DNS ou timeouts qui peuvent changer lors d'une nouvelle tentative
   if (
     code === 'ETIMEDOUT' ||
     code === 'ECONNRESET' ||
@@ -109,6 +114,7 @@ export function isTemporarySmtpError(error: unknown): boolean {
     return true;
   }
 
+  // Les codes SMTP 4xx indiquent une erreur temporaire côté serveur mail
   if (typeof smtpError.responseCode === 'number') {
     return smtpError.responseCode >= 400 && smtpError.responseCode < 500;
   }

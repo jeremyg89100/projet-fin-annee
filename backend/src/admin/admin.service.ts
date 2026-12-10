@@ -252,8 +252,13 @@ export async function syncDiscountStatus() {
   ]);
 }
 
+/**
+ * Inverse l'état de bannissement d'un utilisateur et met à jour la révocation de ses accès.
+ * Retourne `null` si l'utilisateur n'existe pas.
+ */
 export async function toggleUserBan(userId: string) {
   try {
+    // Récupère uniquement l'identifiant et l'état actuel
     const existingUser = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, isBanned: true },
@@ -263,8 +268,10 @@ export async function toggleUserBan(userId: string) {
       return null;
     }
 
+    // Calcule le nouvel état de bannissement (bannir si non banni, débannir sinon)
     const nextBanStatus = !existingUser.isBanned;
 
+    // Persiste le nouvel état en base de données
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: { isBanned: nextBanStatus },
@@ -274,6 +281,7 @@ export async function toggleUserBan(userId: string) {
       },
     });
 
+    // Révoque ou rétablit l'accès/les sessions de l'utilisateur
     if (nextBanStatus) {
       await revokeUser(userId);
     } else {
