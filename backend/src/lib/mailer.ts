@@ -1,4 +1,4 @@
-import nodemailer, { type Transporter } from 'nodemailer';
+import nodemailer, { type Transporter } from "nodemailer";
 
 // Garde une seule instance de transporteur en mémoire pour éviter de recréer des connexions SMTP à chaque envoi d'email
 let cachedEmailTransporter: Transporter | null = null;
@@ -21,7 +21,10 @@ export interface SmtpErrorLike {
 }
 
 // Sécurise la lecture des variables d'environnement numériques en retombant sur une valeur par défaut si absente ou invalide
-function parsePositiveInt(rawValue: string | undefined, fallbackValue: number): number {
+function parsePositiveInt(
+  rawValue: string | undefined,
+  fallbackValue: number,
+): number {
   if (!rawValue) {
     return fallbackValue;
   }
@@ -31,21 +34,21 @@ function parsePositiveInt(rawValue: string | undefined, fallbackValue: number): 
 
 // Centralise la config SMTP et bloque tôt au démarrage si la clé API/mot de passe est manquante
 function readSmtpConfiguration(): SmtpConfiguration {
-  const host = (process.env.SMTP_HOST ?? 'smtp.gmail.com').trim();
+  const host = (process.env.SMTP_HOST ?? "smtp.gmail.com").trim();
   const port = parsePositiveInt(process.env.SMTP_PORT, 465);
 
   // Active TLS direct par défaut sur le port 465, ou selon la variable explicite SMTP_SECURE
   const secure =
     process.env.SMTP_SECURE !== undefined
-      ? process.env.SMTP_SECURE.trim().toLowerCase() === 'true'
+      ? process.env.SMTP_SECURE.trim().toLowerCase() === "true"
       : port === 465;
 
-  const user = (process.env.SMTP_USER ?? 'gmail').trim();
-  const pass = (process.env.SMTP_PASS ?? '').trim();
+  const user = (process.env.SMTP_USER ?? "gmail").trim();
+  const pass = (process.env.SMTP_PASS ?? "").trim();
 
   if (!pass) {
     throw new Error(
-      '[mailer] La variable d’environnement SMTP_PASS est manquante.'
+      "[mailer] La variable d’environnement SMTP_PASS est manquante.",
     );
   }
 
@@ -55,9 +58,18 @@ function readSmtpConfiguration(): SmtpConfiguration {
     secure,
     user,
     pass,
-    connectionTimeoutMs: parsePositiveInt(process.env.SMTP_CONNECTION_TIMEOUT_MS, 10_000),
-    greetingTimeoutMs: parsePositiveInt(process.env.SMTP_GREETING_TIMEOUT_MS, 10_000),
-    socketTimeoutMs: parsePositiveInt(process.env.SMTP_SOCKET_TIMEOUT_MS, 15_000),
+    connectionTimeoutMs: parsePositiveInt(
+      process.env.SMTP_CONNECTION_TIMEOUT_MS,
+      10_000,
+    ),
+    greetingTimeoutMs: parsePositiveInt(
+      process.env.SMTP_GREETING_TIMEOUT_MS,
+      10_000,
+    ),
+    socketTimeoutMs: parsePositiveInt(
+      process.env.SMTP_SOCKET_TIMEOUT_MS,
+      15_000,
+    ),
   };
 }
 
@@ -87,13 +99,23 @@ export function getEmailTransporter(): Transporter {
 
 // Permet de tester la connectivité et l'authentification SMTP sans faire planter l'app si ça échoue
 export async function verifyEmailTransporter(): Promise<boolean> {
+  if (process.env.BREVO_API_KEY?.trim()) {
+    console.info("[mailer] Mode API HTTPS Brevo activé.");
+    return true;
+  }
+
   try {
     const transporter = getEmailTransporter();
     await transporter.verify();
-    console.info('[mailer] Connexion et authentification SMTP validées avec succès.');
+    console.info(
+      "[mailer] Connexion et authentification SMTP validées avec succès.",
+    );
     return true;
   } catch (error) {
-    console.error('[mailer] Échec de la vérification du transporteur SMTP :', error);
+    console.error(
+      "[mailer] Échec de la vérification du transporteur SMTP :",
+      error,
+    );
     return false;
   }
 }
@@ -101,23 +123,26 @@ export async function verifyEmailTransporter(): Promise<boolean> {
 // Permet au worker d'emails de savoir si une erreur vaut un retry (réseau instable ou 4xx SMTP) ou si c'est coté serveur
 export function isTemporarySmtpError(error: unknown): boolean {
   const smtpError = (error ?? {}) as SmtpErrorLike;
-  const code = (smtpError.code ?? '').toUpperCase();
+  const code = (smtpError.code ?? "").toUpperCase();
 
   // Coupures réseau, DNS ou timeouts qui peuvent changer lors d'une nouvelle tentative
   if (
-    code === 'ETIMEDOUT' ||
-    code === 'ECONNRESET' ||
-    code === 'ECONNREFUSED' ||
-    code === 'EAI_AGAIN' ||
-    code === 'ESOCKET'
+    code === "ETIMEDOUT" ||
+    code === "ECONNRESET" ||
+    code === "ECONNREFUSED" ||
+    code === "EAI_AGAIN" ||
+    code === "ESOCKET"
   ) {
     return true;
   }
 
   // Les codes SMTP 4xx indiquent une erreur temporaire côté serveur mail
-  if (typeof smtpError.responseCode === 'number') {
+  if (typeof smtpError.responseCode === "number") {
     return smtpError.responseCode >= 400 && smtpError.responseCode < 500;
   }
 
-  return typeof smtpError.message === 'string' && /\b4\d{2}\b/.test(smtpError.message);
+  return (
+    typeof smtpError.message === "string" &&
+    /\b4\d{2}\b/.test(smtpError.message)
+  );
 }
