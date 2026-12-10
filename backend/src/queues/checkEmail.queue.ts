@@ -1,9 +1,11 @@
 import { Queue, Worker, UnrecoverableError } from "bullmq";
+import { AppError } from "../lib/errors.js";
 import { getEmailTransporter, isTemporarySmtpError } from "../lib/mailer.js";
 import type { VerificationEmailJobData } from "../schemas/queue.schema.js";
 import { buildMailRegisterHtml } from "../templates/mailRegister.js";
 import { buildMailForgottenPasswordHtml } from "../templates/forgottenPassword.js";
 import { buildMailVerificationHtml } from "../templates/mailVerification.js";
+import { buildMailInvoiceHtml } from "../templates/mailInvoice.js";
 
 export type { VerificationEmailJobData };
 
@@ -35,18 +37,71 @@ export function startVerificationEmailWorker(): Worker<VerificationEmailJobData>
   const emailWorker = new Worker<VerificationEmailJobData>(
     "email-verification",
     async (job) => {
-      const { recipientEmail, nom, prenom, tokenOrCode, type } = job.data;
+      const { recipientEmail, nom, prenom, tokenOrCode, type, orderId } =
+        job.data;
       const fullName = `${prenom} ${nom}`.trim();
 
       let htmlContent = "";
       let subject = "";
       let plainTextContent = "";
+      let attachments: {
+        filename: string;
+        content: Buffer;
+        contentType: string;
+      }[] = [];
 
+      const isInvoice = job.name === "send-invoice-email" || type === "INVOICE";
       const isForgotPassword =
         job.name === "send-reset-password-email" || type === "FORGOT_PASSWORD";
       const is2FA = job.name === "send-2fa-code" || type === "2FA";
 
-      if (isForgotPassword) {
+      if (isInvoice) {
+        if (!orderId) {
+          throw new UnrecoverableError(
+            `orderId manquant pour l'envoi de la facture à ${recipientEmail}.`,
+          );
+        }
+
+        let invoice: Awaited<
+          ReturnType<
+            typeof import("../invoices/invoice.service.js").generateInvoicePdfForOrder
+          >
+        >;
+        try {
+          const { generateInvoicePdfForOrder } =
+            await import("../invoices/invoice.service.js");
+          invoice = await generateInvoicePdfForOrder(orderId);
+        } catch (error) {
+          if (
+            error instanceof AppError &&
+            (error.statusCode === 400 || error.statusCode === 404)
+          ) {
+            throw new UnrecoverableError(
+              `Facture non générable pour la commande ${orderId} : ${error.message}`,
+            );
+          }
+          throw error;
+        }
+
+        subject = `Votre facture SteamCity — ${invoice.invoiceNumber}`;
+        htmlContent = buildMailInvoiceHtml({
+          prenom,
+          nom,
+          invoiceNumber: invoice.invoiceNumber,
+          orderNumber: invoice.orderNumber,
+          issuedAt: invoice.issuedAt,
+          totalAmount: invoice.totalAmount,
+          currency: invoice.currency,
+        });
+        plainTextContent = `Bonjour ${fullName},\n\nVotre paiement pour la commande ${invoice.orderNumber} (${invoice.totalAmount.toFixed(2)} ${invoice.currency}) a bien été validé.\nVous trouverez votre facture ${invoice.invoiceNumber} en pièce jointe au format PDF.\n\nMerci pour votre confiance — SteamCity`;
+        attachments = [
+          {
+            filename: invoice.fileName,
+            content: invoice.pdfBuffer,
+            contentType: "application/pdf",
+          },
+        ];
+      } else if (isForgotPassword) {
         subject = "Réinitialisation de votre mot de passe";
         htmlContent = buildMailForgottenPasswordHtml({
           tokenOrCode,
@@ -78,6 +133,7 @@ export function startVerificationEmailWorker(): Worker<VerificationEmailJobData>
           subject,
           html: htmlContent,
           text: plainTextContent,
+          ...(attachments.length > 0 ? { attachments } : {}),
         });
       } catch (error) {
         if (!isTemporarySmtpError(error)) {
@@ -95,7 +151,7 @@ export function startVerificationEmailWorker(): Worker<VerificationEmailJobData>
 
   emailWorker.on("failed", (job, error) => {
     console.error(
-      `[email-worker] Échec du job ${job?.id ?? "inconnu"} (tentative ${
+      `Échec du job ${job?.id ?? "inconnu"} (tentative ${
         job?.attemptsMade ?? 0
       }) :`,
       error,
@@ -103,7 +159,7 @@ export function startVerificationEmailWorker(): Worker<VerificationEmailJobData>
   });
 
   emailWorker.on("error", (error) => {
-    console.error("[email-worker] Erreur worker / connexion Redis :", error);
+    console.error("Erreur worker / connexion Redis :", error);
   });
 
   return emailWorker;

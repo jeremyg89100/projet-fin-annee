@@ -1,5 +1,3 @@
-import { escape } from "node:querystring";
-
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -22,7 +20,7 @@ export function buildMailInvoiceHtml({
   const greeting = fullName ? `Bonjour ${fullName},` : "Bonjour,";
   const safeInvoiceNumber = escapeHtml(invoiceNumber);
   const safeOrderNumber = escapeHtml(orderNumber);
-  const dataObj = issuedAt instanceof Date ? issuedAt : new Date(issuedAt);
+  const dateObj = issuedAt instanceof Date ? issuedAt : new Date(issuedAt);
   const formattedDate = escapeHtml(dateObj.toLocaleDateString("fr-FR"));
   const formattedTotal = escapeHtml(
     `${Number(totalAmount).toFixed(2)} ${currency}`,
