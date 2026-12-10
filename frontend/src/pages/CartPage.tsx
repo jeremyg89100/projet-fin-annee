@@ -324,10 +324,14 @@ export function CartPage() {
               id="promo-code"
               className="panier__promo"
               type="text"
-              placeholder="..."
               value={promoCode}
-              onChange={(event) => setPromoCode(event.target.value)}
-              disabled={isBusy}
+              onChange={(event) => {
+                setPromoCode(event.target.value);
+                if (appliedDiscount) {
+                  setAppliedDiscount(null);
+                }
+              }}
+              placeholder="Code promo"
             />
             <button
               type="button"

@@ -1,8 +1,8 @@
-export type PriceTrend = 'up' | 'down' | 'flat';
+export type PriceTrend = "up" | "down" | "flat";
 
-export type ProductSort = '' | 'new' | '-new' | 'price' | '-price';
+export type ProductSort = "" | "new" | "-new" | "price" | "-price";
 
-export type ProductType = 'ALIMENTAIRE' | 'EQUIPEMENT' | 'AUTRE';
+export type ProductType = "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
 
 export interface ProductSummary {
   id: string;
@@ -10,6 +10,7 @@ export interface ProductSummary {
   price: number;
   trend: PriceTrend | null;
   likes: number | null;
+  imageUrl?: string | null;
 }
 
 export interface ProductPage {
@@ -28,7 +29,7 @@ export interface Product {
   stockQuantity: number;
 }
 
-export type ProductUpdate = Omit<Product, 'id' | 'previousPrice' | 'trend'>;
+export type ProductUpdate = Omit<Product, "id" | "previousPrice" | "trend">;
 
 export interface ProductCreate {
   name: string;
@@ -46,6 +47,7 @@ export interface ProductListItemResponse {
   trend?: string | null;
   previousPrice?: number | string | null;
   likesCount?: number | null;
+  imageUrl?: string | null;
 }
 
 export interface ProductListResponse {

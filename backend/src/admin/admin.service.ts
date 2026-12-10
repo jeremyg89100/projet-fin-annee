@@ -198,11 +198,8 @@ export function addDevLog(params: Omit<DevLogEntry, "date">): Promise<void> {
 }
 
 export async function ajoutCodePromo(input: CreatePromoCodeInput) {
-  const now = new Date();
-  // Actif seulement si on est déjà dans la période
-  const isActive = input.startsAt <= now && now < input.expiresAt;
   return prisma.discount.create({
-    data: { ...input, isActive },
+    data: { ...input, isActive: true },
   });
 }
 
@@ -222,7 +219,6 @@ export async function getPromoCodes() {
   });
 }
 
-export const getPromoCode = getPromoCodes;
 export async function deleteCodePromo(id: string) {
   return prisma.discount.delete({
     where: { id },
