@@ -152,10 +152,7 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
           </div>
 
           {isLoading && (
-            <p
-              className="confirm-modal__message"
-              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-            >
+            <p className="confirm-modal__message promo-list__loading">
               <Loader2
                 className="confirm-modal__spinner"
                 size={16}
@@ -181,54 +178,25 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
           )}
 
           {!isLoading && !error && codes.length > 0 && (
-            <ul
-              style={{
-                listStyle: "none",
-                padding: 0,
-                margin: 0,
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.75rem",
-                maxHeight: "55vh",
-                overflowY: "auto",
-              }}
-            >
+            <ul className="promo-list">
               {codes.map((promo) => (
-                <li
-                  key={promo.id}
-                  style={{
-                    padding: "0.75rem 1rem",
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
-                    borderRadius: "6px",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: "1rem",
-                    flexWrap: "wrap",
-                  }}
-                >
+                <li key={promo.id} className="promo-list__item">
                   <div>
                     <strong>{promo.code}</strong> —{" "}
                     <span>{formatDiscount(promo)}</span>
-                    <div style={{ fontSize: "0.85rem", opacity: 0.8 }}>
+                    <div className="promo-list__dates">
                       Du {formatDate(promo.startsAt)} au{" "}
                       {formatDate(promo.expiresAt)}
                     </div>
                   </div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "0.75rem",
-                    }}
-                  >
-                    <span style={{ fontWeight: 600 }}>
+                  <div className="promo-list__actions">
+                    <span className="promo-list__status">
                       {getPromoStatus(promo)}
                     </span>
                     {promo.isActive && (
                       <button
                         type="button"
-                        className="confirm-modal__button confirm-modal__button--ghost"
+                        className="confirm-modal__button confirm-modal__button--ghost promo-list__icon-btn"
                         onClick={() =>
                           setPendingAction({ type: "desactivate", promo })
                         }
@@ -241,7 +209,7 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
                     )}
                     <button
                       type="button"
-                      className="confirm-modal__button confirm-modal__button--ghost"
+                      className="confirm-modal__button confirm-modal__button--ghost promo-list__icon-btn"
                       onClick={() =>
                         setPendingAction({ type: "delete", promo })
                       }
