@@ -33,6 +33,54 @@ export const verificationEmailQueue = new Queue<VerificationEmailJobData>(
   },
 );
 
+async function sendViaBrevoApi(params: {
+  apiKey: string;
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  attachments: { filename: string; content: Buffer }[];
+}): Promise<void> {
+  const payload: Record<string, unknown> = {
+    sender: { email: params.from, name: "SteamCity" },
+    to: [{ email: params.to }],
+    subject: params.subject,
+    htmlContent: params.html,
+    textContent: params.text,
+  };
+
+  if (params.attachments.length > 0) {
+    payload.attachment = params.attachments.map((file) => ({
+      name: file.filename,
+      content: file.content.toString("base64"),
+    }));
+  }
+
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "api-key": params.apiKey,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const bodyText = await response.text().catch(() => "");
+    const errorMessage = `Erreur API Brevo (${response.status}) : ${bodyText}`;
+    if (
+      response.status >= 400 &&
+      response.status < 500 &&
+      response.status !== 429
+    ) {
+      throw new UnrecoverableError(errorMessage);
+    }
+    throw new Error(errorMessage);
+  }
+}
+
 export function startVerificationEmailWorker(): Worker<VerificationEmailJobData> {
   const emailWorker = new Worker<VerificationEmailJobData>(
     "email-verification",
@@ -123,19 +171,36 @@ export function startVerificationEmailWorker(): Worker<VerificationEmailJobData>
         plainTextContent = `Hello ${fullName},\n\nVerify your email: ${tokenOrCode}`;
       }
 
+      // LUI
       try {
-        const transporter = getEmailTransporter();
         const senderAddress = process.env.SMTP_FROM ?? "onboarding@resend.dev";
+        const brevoApiKey = process.env.BREVO_API_KEY?.trim();
 
-        await transporter.sendMail({
-          from: senderAddress,
-          to: recipientEmail,
-          subject,
-          html: htmlContent,
-          text: plainTextContent,
-          ...(attachments.length > 0 ? { attachments } : {}),
-        });
+        if (brevoApiKey) {
+          await sendViaBrevoApi({
+            apiKey: brevoApiKey,
+            from: senderAddress,
+            to: recipientEmail,
+            subject,
+            html: htmlContent,
+            text: plainTextContent,
+            attachments,
+          });
+        } else {
+          const transporter = getEmailTransporter();
+          await transporter.sendMail({
+            from: senderAddress,
+            to: recipientEmail,
+            subject,
+            html: htmlContent,
+            text: plainTextContent,
+            ...(attachments.length > 0 ? { attachments } : {}),
+          });
+        }
       } catch (error) {
+        if (error instanceof UnrecoverableError) {
+          throw error;
+        }
         if (!isTemporarySmtpError(error)) {
           throw new UnrecoverableError(
             `Erreur SMTP permanente pour ${recipientEmail} : ${
