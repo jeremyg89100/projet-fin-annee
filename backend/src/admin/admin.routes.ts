@@ -25,7 +25,7 @@ router.post("/promo-code", adminController.ajoutCodePromo);
 
 router.delete("/promo-code/:id", adminController.deleteCodePromo);
 
-router.delete(
+router.patch(
   "/promo-code/:id/desactivate",
   adminController.desactivateCodePromo,
 );
