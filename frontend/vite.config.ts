@@ -17,11 +17,19 @@ export default defineConfig({
         target: apiTarget,
         changeOrigin: true,
       },
+      "/assets/products": {
+        target: apiTarget,
+        changeOrigin: true,
+      },
       "/socket.io": {
         target: apiTarget,
         changeOrigin: true,
         ws: true,
       },
     },
+  },
+  preview: {
+    host: true,
+    allowedHosts: [".onrender.com"],
   },
 });

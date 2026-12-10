@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { getToken } from "../api/tokenStorage";
+import { API_ORIGIN } from "../api/client";
 
 export interface ChatMessage {
   id: string;
@@ -39,7 +40,10 @@ export function useChat() {
     if (!token) return;
 
     // Même origine : le proxy Vite redirige /socket.io vers le backend.
-    const socket = io({ auth: { token } });
+    // En prod : connexion directe au back (API_ORIGIN). En dev : même origine via proxy Vite.
+    const socket = API_ORIGIN
+      ? io(API_ORIGIN, { auth: { token } })
+      : io({ auth: { token } });
     socketRef.current = socket;
     let typingTimeout: ReturnType<typeof setTimeout> | undefined;
 
