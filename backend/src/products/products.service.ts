@@ -14,37 +14,122 @@ const MAX_PRICE_FACTOR = 2.0;
 const ABSOLUTE_MIN_PRICE = 0.5;
 const PRICE_IMMUNE_ROLES = new Set(["ADMIN", "EDITOR"]);
 
+const VIEW_TRIGGER_THRESHOLD = 3;
+const PRICE_DECAY_INTERVAL_MS = 45_000;
+const INACTIVITY_BEFORE_DROP_MS = 45_000;
+const MAX_STEP_UP_RATIO = 0.06;
+const DECAY_COOLING_RATIO = 0.04;
+const DECAY_IDLE_DISCOUNT_RATIO = 0.02;
+
+const lastProductActivityAt = new Map<string, number>();
+
 function roundToTwoDecimals(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+function getPriceBounds(basePrice: number) {
+  const min = Math.max(ABSOLUTE_MIN_PRICE, basePrice * MIN_PRICE_FACTOR);
+  const max = Math.max(min, basePrice * MAX_PRICE_FACTOR);
+  return { min, max };
+}
+
+function clampPrice(value: number, basePrice: number): number {
+  const { min, max } = getPriceBounds(basePrice);
+  return roundToTwoDecimals(Math.max(min, Math.min(max, value)));
+}
+
+function computeTargetPrice(params: ComputeNextPriceParams): number {
+  const safeRefStock = Math.max(1, params.referenceStock);
+
+  const effectiveViews = Math.max(
+    0,
+    params.viewsCount - (VIEW_TRIGGER_THRESHOLD - 1),
+  );
+  const viewPressure =
+    effectiveViews > 0
+      ? Math.min(0.4, Math.log2(1 + effectiveViews / 2) * 0.08)
+      : 0;
+
+  const purchasePressure =
+    params.purchasesCount > 0
+      ? Math.min(0.45, Math.log2(1 + params.purchasesCount) * 0.1)
+      : 0;
+
+  const scarcityPressure =
+    params.stockQuantity < safeRefStock
+      ? ((safeRefStock - params.stockQuantity) / safeRefStock) * 0.15
+      : 0;
+
+  const targetMultiplier =
+    1 + viewPressure + purchasePressure + scarcityPressure;
+  return clampPrice(params.basePrice * targetMultiplier, params.basePrice);
 }
 
 export function computeNextPrice(
   params: ComputeNextPriceParams,
 ): PricingResult {
-  const safeRefStock = Math.max(1, params.referenceStock);
-
-  const demande = params.viewsCount * 0.05 + params.purchasesCount * 0.5;
-  const ecartStock = (params.stockQuantity - safeRefStock) / safeRefStock;
-
-  const multiplicateur = 1 + demande * 0.02 - ecartStock * 0.15;
-  const prixBrut = params.currentPrice * multiplicateur;
-
-  const prixMin = Math.max(
-    ABSOLUTE_MIN_PRICE,
-    params.basePrice * MIN_PRICE_FACTOR,
-  );
-  const prixMax = Math.max(prixMin, params.basePrice * MAX_PRICE_FACTOR);
-
-  let prixFinal = prixBrut;
-  if (prixBrut < prixMin) prixFinal = prixMin;
-  else if (prixBrut > prixMax) prixFinal = prixMax;
-
-  prixFinal = roundToTwoDecimals(prixFinal);
-
   const ancienPrix = roundToTwoDecimals(params.currentPrice);
+
+  if (
+    params.viewsCount < VIEW_TRIGGER_THRESHOLD &&
+    params.purchasesCount <= 0
+  ) {
+    return {
+      previousPrice: ancienPrix,
+      currentPrice: ancienPrix,
+      trend: "FLAT",
+    };
+  }
+
+  const targetPrice = computeTargetPrice(params);
+  let prixFinal = ancienPrix;
+
+  if (targetPrice > ancienPrix) {
+    const gap = targetPrice - ancienPrix;
+    const maxStep = Math.max(0.05, ancienPrix * MAX_STEP_UP_RATIO);
+    const step = Math.min(gap * 0.35, maxStep);
+    prixFinal = clampPrice(ancienPrix + Math.max(0.05, step), params.basePrice);
+    if (prixFinal > targetPrice) {
+      prixFinal = targetPrice;
+    }
+  }
+
   let trend: PrismaTrend = "FLAT";
   if (prixFinal > ancienPrix) trend = "UP";
   else if (prixFinal < ancienPrix) trend = "DOWN";
+
+  return {
+    previousPrice: ancienPrix,
+    currentPrice: prixFinal,
+    trend,
+  };
+}
+
+function computeDecayedPrice(params: ComputeNextPriceParams): PricingResult {
+  const ancienPrix = roundToTwoDecimals(params.currentPrice);
+  const { min: prixMin } = getPriceBounds(params.basePrice);
+  const targetPrice = computeTargetPrice(params);
+
+  let prixFinal = ancienPrix;
+
+  if (ancienPrix > targetPrice) {
+    const drop = Math.max(0.1, ancienPrix * DECAY_COOLING_RATIO);
+    prixFinal = clampPrice(
+      Math.max(targetPrice, ancienPrix - drop),
+      params.basePrice,
+    );
+  } else if (
+    params.viewsCount === 0 &&
+    params.purchasesCount === 0 &&
+    ancienPrix > prixMin
+  ) {
+    const drop = Math.max(0.05, ancienPrix * DECAY_IDLE_DISCOUNT_RATIO);
+    prixFinal = clampPrice(ancienPrix - drop, params.basePrice);
+  }
+
+  let trend: PrismaTrend = "FLAT";
+  if (prixFinal < ancienPrix) trend = "DOWN";
+  else if (prixFinal > ancienPrix) trend = "UP";
 
   return {
     previousPrice: ancienPrix,
@@ -158,22 +243,27 @@ export async function getProductById(id: string, userRole?: string) {
     return formatProductResponse(product);
   }
 
+  lastProductActivityAt.set(id, Date.now());
+
   const nextViews = product.viewsCount + 1;
+  const currentPriceNum = Number(product.currentPrice);
 
   const pricing = computeNextPrice({
     basePrice: Number(product.basePrice),
-    currentPrice: Number(product.currentPrice),
+    currentPrice: currentPriceNum,
     viewsCount: nextViews,
     purchasesCount: product.purchasesCount,
     stockQuantity: product.stockQuantity,
     referenceStock: product.referenceStock,
   });
 
+  const priceChanged = pricing.currentPrice !== currentPriceNum;
+
   const updated = await prisma.product.update({
     where: { id },
     data: {
       viewsCount: nextViews,
-      ...(pricing && {
+      ...(priceChanged && {
         previousPrice: pricing.previousPrice,
         currentPrice: pricing.currentPrice,
         trend: pricing.trend,
@@ -185,20 +275,46 @@ export async function getProductById(id: string, userRole?: string) {
 }
 
 export async function runPriceMarketDecay() {
+  const now = Date.now();
   const products = await prisma.product.findMany({ where: { isActive: true } });
 
   for (const product of products) {
-    const decayedViews = Math.floor(product.viewsCount * 0.8);
-    const decayedPurchases = Math.floor(product.purchasesCount * 0.8);
+    const lastActivity = lastProductActivityAt.get(product.id) ?? 0;
 
-    const pricing = computeNextPrice({
+    // Si quelqu'un a consulté le produit récemment, on ne fait pas baisser son prix
+    if (now - lastActivity < INACTIVITY_BEFORE_DROP_MS) {
+      continue;
+    }
+
+    const decayedViews =
+      product.viewsCount > 0
+        ? Math.max(0, Math.floor(product.viewsCount * 0.7) - 1)
+        : 0;
+    const decayedPurchases =
+      product.purchasesCount > 0
+        ? Math.max(0, Math.floor(product.purchasesCount * 0.75) - 1)
+        : 0;
+
+    const currentPriceNum = Number(product.currentPrice);
+
+    const pricing = computeDecayedPrice({
       basePrice: Number(product.basePrice),
-      currentPrice: Number(product.currentPrice),
+      currentPrice: currentPriceNum,
       viewsCount: decayedViews,
       purchasesCount: decayedPurchases,
       stockQuantity: product.stockQuantity,
       referenceStock: product.referenceStock,
     });
+
+    const hasChanged =
+      decayedViews !== product.viewsCount ||
+      decayedPurchases !== product.purchasesCount ||
+      pricing.currentPrice !== currentPriceNum ||
+      pricing.trend !== product.trend;
+
+    if (!hasChanged) {
+      continue;
+    }
 
     await prisma.product.update({
       where: { id: product.id },
@@ -213,7 +329,9 @@ export async function runPriceMarketDecay() {
   }
 }
 
-export function startPriceDecayjob(intervalMs = 60_000): NodeJS.Timeout {
+export function startPriceDecayjob(
+  intervalMs = PRICE_DECAY_INTERVAL_MS,
+): NodeJS.Timeout {
   const timer = setInterval(() => {
     void runPriceMarketDecay().catch((err) => {
       console.error("Erreur de mise à jour des prix :", err);
