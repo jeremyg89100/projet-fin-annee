@@ -122,7 +122,7 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
     confirmText = "Désactiver";
   } else if (pendingAction?.type === "delete") {
     confirmTitle = "Supprimer ce code promo ?";
-    confirmDescription = `Le code « ${pendingAction.promo.code} » sera définitivement supprimé.`;
+    confirmDescription = `Le code « ${pendingAction.promo.code} » sera supprimé définitivement. Cette action est irréversible.`;
     confirmText = "Supprimer";
     isDestructive = true;
   }
@@ -237,6 +237,7 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
         </div>
       </ModalFrame>
 
+      {/* En dehors de la ModalFrame : sinon la validation remonterait jusqu'au formulaire de la liste et la fermerait. */}
       <ConfirmModal
         isOpen={pendingAction !== null}
         onClose={closeConfirmModal}
