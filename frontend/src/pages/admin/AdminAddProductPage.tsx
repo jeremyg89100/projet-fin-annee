@@ -1,11 +1,11 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
-import { PageHeader } from '../../components/ui/PageHeader';
-import { createProduct, uploadProductImage } from '../../api/productApi';
-import type { ProductCreate } from '../../types/product';
-import '../../styles/pages/admin-add-product.css';
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { PageHeader } from "../../components/ui/PageHeader";
+import { createProduct, uploadProductImage } from "../../api/productApi";
+import type { ProductCreate } from "../../types/product";
+import "../../styles/pages/admin-add-product.css";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export function AdminAddProductPage() {
   const [isSaved, setIsSaved] = useState(false);
@@ -15,11 +15,11 @@ export function AdminAddProductPage() {
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
-    event.target.value = ''; // permet de re-sélectionner le même fichier
+    event.target.value = ""; // permet de re-sélectionner le même fichier
     if (!file) return;
 
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setError('Format non supporté (JPG, PNG ou WebP).');
+      setError("Format non supporté (JPG, PNG ou WebP).");
       return;
     }
     if (file.size > MAX_IMAGE_SIZE) {
@@ -45,12 +45,12 @@ export function AdminAddProductPage() {
       const imageUrl = imageFile ? await uploadProductImage(imageFile) : null;
 
       const product: ProductCreate = {
-        name: String(formData.get('name') ?? '').trim(),
-        currentPrice: Number(formData.get('price')),
-        stockQuantity: Number(formData.get('quantity')),
-        description: String(formData.get('description') ?? '').trim() || null,
+        name: String(formData.get("name") ?? "").trim(),
+        currentPrice: Number(formData.get("price")),
+        stockQuantity: Number(formData.get("quantity")),
+        description: String(formData.get("description") ?? "").trim() || null,
         imageUrl,
-        type: 'AUTRE',
+        type: "AUTRE",
       };
 
       await createProduct(product);
@@ -62,7 +62,7 @@ export function AdminAddProductPage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Une erreur est survenue lors de la création du produit.'
+          : "Une erreur est survenue lors de la création du produit.",
       );
     } finally {
       setIsLoading(false);
@@ -83,7 +83,7 @@ export function AdminAddProductPage() {
               id="new-product-name"
               name="name"
               type="text"
-              maxLength={150}
+              maxLength={100}
               required
             />
           </div>
@@ -127,8 +127,11 @@ export function AdminAddProductPage() {
 
           <div className="champ">
             <span className="ajout-produit__label">Image</span>
-            <label htmlFor="new-product-image" className="ajout-produit__fichier">
-              {imageFile?.name ?? 'Choisir un fichier…'}
+            <label
+              htmlFor="new-product-image"
+              className="ajout-produit__fichier"
+            >
+              {imageFile?.name ?? "Choisir un fichier…"}
             </label>
             <input
               id="new-product-image"
@@ -156,7 +159,7 @@ export function AdminAddProductPage() {
             className="bouton bouton--pointille ajout-produit__bouton"
             disabled={isLoading}
           >
-            {isLoading ? 'Enregistrement...' : 'Sauvegarder'}
+            {isLoading ? "Enregistrement..." : "Sauvegarder"}
           </button>
         </form>
       </div>

@@ -27,6 +27,8 @@ export const updateProductSchema = z.object({
   ),
 });
 
+export type UpdateProductInput = z.infer<typeof updateProductSchema>;
+
 export const createProductSchema = z.object({
   name: z.string().min(1).max(100),
   currentPrice: z.number().min(0),
@@ -35,9 +37,6 @@ export const createProductSchema = z.object({
   imageUrl: z.string().max(500).nullable().optional(),
   type: z.enum(["ALIMENTAIRE", "EQUIPEMENT", "AUTRE"]).default("AUTRE"),
 });
-
-
-export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
 export type PrismaTrend = "UP" | "DOWN" | "FLAT";
 
