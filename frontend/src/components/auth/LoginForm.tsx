@@ -64,14 +64,29 @@ export function LoginForm() {
         if (response.token) setToken(response.token, formValues.rememberMe);
         navigateWithTransition(PATHS.home);
       } catch (error) {
-        // 403 : le compte existe mais l'adresse mail n'est pas encore confirmée.
-        if (isApiError(error, 403)) {
+      if (isApiError(error, 403)) {
+        const message = error.message.toLowerCase();
+
+        if (
+          message.includes("suspendu") ||
+          message.includes("banni")
+        ) {
+          throw error;
+        }
+
+        if (
+          message.includes("vérifier") ||
+          message.includes("verification") ||
+          message.includes("non vérifiée")
+        ) {
           const state: PendingAuthState = { email };
           navigate(PATHS.emailVerification, { state });
           return;
         }
-        throw error;
       }
+
+      throw error;
+    }
     });
   };
 
