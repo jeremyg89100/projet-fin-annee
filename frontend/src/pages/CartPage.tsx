@@ -322,6 +322,7 @@ export function CartPage() {
             </label>
             <input
               id="promo-code"
+              className="panier__promo"
               type="text"
               value={promoCode}
               onChange={(event) => {

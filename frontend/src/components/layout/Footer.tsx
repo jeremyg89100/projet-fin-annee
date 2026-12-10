@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { PATHS } from '../../routes/paths';
+import logo from '../../assets/logo.svg';
 
 export function Footer() {
   return (
@@ -7,7 +8,7 @@ export function Footer() {
       <hr className="filet" />
       <div className="pied__marque">
         <Link to={PATHS.home} className="logo" aria-label="Accueil">
-          Logo
+          <img src={logo} alt="Logo du site" className="logo__image" />
         </Link>
         <div>
           <p className="pied__nom">SteamCity</p>

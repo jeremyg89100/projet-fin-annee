@@ -226,8 +226,13 @@ export async function deleteCodePromo(id: string) {
   });
 }
 
+export async function desactivateCodePromo(id: string) {
+  return prisma.discount.update({ where: { id }, data: { isActive: false } });
+}
+
 export async function toggleUserBan(userId: string) {
   try {
+    // Récupère uniquement l'identifiant et l'état actuel
     const existingUser = await prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, isBanned: true },
@@ -237,8 +242,10 @@ export async function toggleUserBan(userId: string) {
       return null;
     }
 
+    // Calcule le nouvel état de bannissement (bannir si non banni, débannir sinon)
     const nextBanStatus = !existingUser.isBanned;
 
+    // Persiste le nouvel état en base de données
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: { isBanned: nextBanStatus },
@@ -248,6 +255,7 @@ export async function toggleUserBan(userId: string) {
       },
     });
 
+    // Révoque ou rétablit l'accès/les sessions de l'utilisateur
     if (nextBanStatus) {
       await revokeUser(userId);
     } else {

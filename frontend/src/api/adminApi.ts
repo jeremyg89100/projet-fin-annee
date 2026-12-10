@@ -146,3 +146,13 @@ export async function deletePromoCode(id: string): Promise<void> {
     },
   });
 }
+
+export async function desactivatePromoCode(id: string): Promise<void> {
+  await apiRequest(`/admin/promo-code/${encodeURIComponent(id)}/desactivate`, {
+    method: "PATCH",
+    errorMessages: {
+      ...ADMIN_ERRORS,
+      404: "Ce code promo est introuvable.",
+    },
+  });
+}

@@ -1,10 +1,9 @@
-
-import { type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { usePageTransition } from '../../hooks/usePageTransition';
-import { PATHS } from '../../routes/paths';
-import logo from '../../assets/logo.svg';
-import '../../styles/components/header.css';
+import { type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { usePageTransition } from "../../hooks/usePageTransition";
+import { PATHS } from "../../routes/paths";
+import logo from "../../assets/logo.svg";
+import "../../styles/components/header.css";
 
 interface AuthMenuItem {
   label: string;
@@ -31,29 +30,8 @@ export function AuthLayout({
   return (
     <div className="colony-auth-page">
       <div className="colony-auth-shell">
-        <header
-          className="en-tete colony-header"
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'nowrap',
-            gap: '24px',
-            width: '100%',
-          }}
-        >
-          <div
-            className="colony-header__brand"
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-              gap: '14px',
-              flexShrink: 0,
-            }}
-          >
+        <header className="en-tete colony-header">
+          <div className="colony-header__brand">
             <a
               href={logoTarget}
               className="logo"
@@ -66,46 +44,18 @@ export function AuthLayout({
               <img src={logo} alt="" className="logo__image" />
             </a>
 
-            <div
-              className="colony-brand-link__text"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '3px',
-              }}
-            >
+            <div className="colony-brand-link__text">
               <span className="colony-brand-link__title">SteamCity</span>
               <span className="colony-brand-link__sub">Le dernier refuge</span>
             </div>
           </div>
 
           {menuItems.length > 0 && (
-            <nav
-              className="auth-navigation"
-              aria-label="Navigation principale"
-              style={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                flexWrap: 'nowrap',
-                gap: '28px',
-                marginLeft: 'auto',
-                flexShrink: 0,
-              }}
-            >
+            <nav className="auth-navigation" aria-label="Navigation principale">
               {menuItems.map((item) => (
                 <a
                   key={item.to}
                   href={item.to}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    whiteSpace: 'nowrap',
-                    padding: '8px 4px',
-                    textDecoration: 'none',
-                  }}
                   onClick={(event) => {
                     event.preventDefault();
                     navigateWithTransition(item.to);
