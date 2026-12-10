@@ -40,6 +40,7 @@
     "zod": "^4.6.7"
   },
   "scripts": {
+    "start:render": "npm run db:generate && npm run db:deploy && npm run dev",
     "dev": "tsx watch src/server.ts",
     "db:generate": "cross-env NODE_OPTIONS=--max-old-space-size=2048 prisma generate",
     "db:migrate": "prisma migrate dev",
