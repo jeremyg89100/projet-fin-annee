@@ -1,45 +1,58 @@
-import { Response, Request, NextFunction } from "express";
+import type { NextFunction, Request, Response } from "express";
+import { z } from "zod";
 import { UserRole } from "../generated/prisma/enums.js";
 import * as adminService from "./admin.service.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 const limit = 10;
+const uuidSchema = z.uuid("Identifiant UUID invalide.");
 
-export async function listUsers(req: Request, res: Response) {
+export async function listUsers(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
-    const page = Math.max(parseInt(req.query.page as string) || 1, 1);
+    const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
     const result = await adminService.getUsers(page, limit);
-    res.json(result);
+    return res.json(result);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erreur interne" });
+    return next(err);
   }
 }
 
-export async function listProducts(req: Request, res: Response) {
+export async function listProducts(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
-    const page = Math.max(parseInt(req.query.page as string) || 1, 1);
+    const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
     const result = await adminService.getProducts(page, limit);
-    res.json(result);
+    return res.json(result);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erreur interne" });
+    return next(err);
   }
 }
 
-export async function listOrders(req: Request, res: Response) {
+export async function listOrders(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   try {
-    const page = Math.max(parseInt(req.query.page as string) || 1, 1);
+    const page = Math.max(parseInt(req.query.page as string, 10) || 1, 1);
     const result = await adminService.getOrders(page, limit);
-    res.json(result);
+    return res.json(result);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erreur interne" });
+    return next(err);
   }
 }
 
 export async function changeRole(
   req: Request<{ userId: string }>,
   res: Response,
+  next: NextFunction,
 ) {
   try {
     const { userId } = req.params;
@@ -63,10 +76,9 @@ export async function changeRole(
       return res.status(404).json({ error: "Utilisateur introuvable" });
     }
 
-    res.json(user);
+    return res.json(user);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Erreur interne" });
+    return next(err);
   }
 }
 
@@ -80,7 +92,7 @@ export async function addProducts(
       req.body;
 
     if (typeof name !== "string" || name.trim() === "") {
-      return res.status(404).json({ error: "Le nom est obligatoire" });
+      return res.status(400).json({ error: "Le nom est obligatoire" });
     }
 
     const isValidPrice = (v: unknown) =>
@@ -116,7 +128,7 @@ export async function addProducts(
     });
     return res.status(201).json(product);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 }
 
@@ -146,7 +158,11 @@ export async function listPromoCodes(
   }
 }
 
-export async function ajoutCodePromo(req: Request, res: Response) {
+export async function ajoutCodePromo(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
   const { code, type, amount, startsAt, expiresAt } = req.body ?? {};
 
   if (
@@ -165,7 +181,7 @@ export async function ajoutCodePromo(req: Request, res: Response) {
   if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
     return res
       .status(400)
-      .json({ error: "amount doit être un nombre positif et finit" });
+      .json({ error: "amount doit être un nombre positif et fini" });
   }
   if (type === "PERCENTAGE" && amount > 100) {
     return res
@@ -204,52 +220,52 @@ export async function ajoutCodePromo(req: Request, res: Response) {
       expiresAt: end,
     });
     return res.status(201).json(discount);
-  } catch (err: any) {
-    if (err.code === "P2002") {
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
       return res.status(409).json({ error: "Ce code promo existe déjà" });
     }
-    console.error(err);
-    return res.status(500).json({ error: "Erreur interne" });
+    return next(err);
   }
 }
 
-export async function listPromoCode(req: Request, res: Response, next: NextFunction) {
+export async function deleteCodePromo(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const parsedId = uuidSchema.safeParse(req.params.id);
+  if (!parsedId.success) {
+    return res
+      .status(400)
+      .json({ error: "Identifiant de code promo invalide" });
+  }
+
   try {
-        const codes = await adminService.getPromoCode();
-        return res.status(200).json({ data: codes, total: codes.length });
-    } catch (error) {
-        return next(error);
+    const deleted = await adminService.deleteCodePromo(parsedId.data);
+    return res
+      .status(200)
+      .json({ message: "Code promo supprimé", data: deleted });
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return res.status(404).json({ error: "Code promo introuvable" });
     }
-}
-
-export async function deleteCodePromo(req: Request, res: Response, next: NextFunction) {
-    const id = req.params.id;
-
-    if (typeof id !== "string" || id.trim() === "") {
-        return res.status(400).json({ error: "id invalide" });
-    }
-    try {
-        const deleted = await adminService.deleteCodePromo(id);
-        return res.status(200).json({ message: "Code promo supprimé", data: deleted });
-    } catch (err: any) {
-        if (err.code === "P2025") {
-            return res.status(404).json({ error: "Code promo introuvable" });
-        }
-        return next(err);
-    }
+    return next(err);
+  }
 }
 
 export async function toggleBan(
   req: Request<{ userId: string }>,
   res: Response,
+  next: NextFunction,
 ) {
   try {
     const { userId } = req.params;
-    const updatedUser = await adminService.toggleUserBan(userId);
-
-    if (!updatedUser) {
-      return res.status(404).json({ error: "Utilisateur introuvable" });
-    }
 
     if (req.user?.userId === userId) {
       return res
@@ -257,9 +273,14 @@ export async function toggleBan(
         .json({ error: "Vous ne pouvez pas vous bannir vous-même" });
     }
 
+    const updatedUser = await adminService.toggleUserBan(userId);
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
+
     return res.json(updatedUser);
   } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Erreur interne" });
+    return next(err);
   }
 }

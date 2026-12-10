@@ -1,25 +1,26 @@
-import { type FormEvent, useId } from 'react';
-import { Loader2, TicketPercent } from 'lucide-react';
-import { getPromoCodes } from '../../api/adminApi';
-import { ModalFrame } from '../../components/ui/ModalFrame';
-import { useAsyncData } from '../../hooks/useAsyncData';
-import type { PromoCode } from '../../types/promoCode';
+import { type FormEvent, useId, useState } from "react";
+import { Loader2, TicketPercent, Trash2 } from "lucide-react";
+import { deletePromoCode, getPromoCodes } from "../../api/adminApi";
+import { ModalFrame } from "../../components/ui/ModalFrame";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import type { PromoCode } from "../../types/promoCode";
+import { getErrorMessage } from "../../utils/errors";
 
 function formatDiscount(promo: PromoCode): string {
   const numericAmount = Number(promo.amount);
-  if (promo.type === 'PERCENTAGE') {
+  if (promo.type === "PERCENTAGE") {
     return `-${numericAmount}%`;
   }
-  return `-${numericAmount.toFixed(2).replace('.', ',')} €`;
+  return `-${numericAmount.toFixed(2).replace(".", ",")} €`;
 }
 
 function formatDate(isoDate: string): string {
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) return isoDate;
-  return parsed.toLocaleDateString('fr-FR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
+  return parsed.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
   });
 }
 
@@ -28,9 +29,9 @@ function getPromoStatus(promo: PromoCode): string {
   const start = new Date(promo.startsAt);
   const end = new Date(promo.expiresAt);
 
-  if (end <= now) return 'Expiré';
-  if (start > now) return 'À venir';
-  return promo.isActive ? 'Actif' : 'Inactif';
+  if (end <= now) return "Expiré";
+  if (start > now) return "À venir";
+  return promo.isActive ? "Actif" : "Inactif";
 }
 
 interface PromoCodesListModalProps {
@@ -39,7 +40,14 @@ interface PromoCodesListModalProps {
 
 export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
   const titleId = useId();
-  const { data: promoCodes, error, isLoading } = useAsyncData(() => getPromoCodes(), []);
+  const {
+    data: promoCodes,
+    error,
+    isLoading,
+    setData: setPromoCodes,
+  } = useAsyncData(() => getPromoCodes(), []);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const codes = promoCodes ?? [];
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -47,11 +55,34 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
     onClose();
   };
 
+  const handleDelete = async (promo: PromoCode) => {
+    if (deletingId) return;
+    const confirmed = window.confirm(
+      `Supprimer définitivement le code promo « ${promo.code} » ?`,
+    );
+    if (!confirmed) return;
+
+    setDeleteError(null);
+    setDeletingId(promo.id);
+    try {
+      await deletePromoCode(promo.id);
+      setPromoCodes((current) =>
+        current ? current.filter((item) => item.id !== promo.id) : current,
+      );
+    } catch (err) {
+      setDeleteError(
+        getErrorMessage(err, "Impossible de supprimer ce code promo."),
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <ModalFrame
       onClose={onClose}
       onSubmit={handleSubmit}
-      isBusy={isLoading}
+      isBusy={isLoading || deletingId !== null}
       labelledBy={titleId}
       className="confirm-modal__box--formulaire"
     >
@@ -71,56 +102,89 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
         </div>
 
         {isLoading && (
-          <p className="confirm-modal__message" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Loader2 className="confirm-modal__spinner" size={16} aria-hidden="true" />
+          <p
+            className="confirm-modal__message"
+            style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
+          >
+            <Loader2
+              className="confirm-modal__spinner"
+              size={16}
+              aria-hidden="true"
+            />
             Chargement des codes promo...
           </p>
         )}
 
-        {error && (
-          <p className="confirm-modal__message confirm-modal__message--error" role="alert">
-            {error}
+        {(error || deleteError) && (
+          <p
+            className="confirm-modal__message confirm-modal__message--error"
+            role="alert"
+          >
+            {deleteError ?? error}
           </p>
         )}
 
         {!isLoading && !error && codes.length === 0 && (
-          <p className="confirm-modal__message">Aucun code promo enregistré pour le moment.</p>
+          <p className="confirm-modal__message">
+            Aucun code promo enregistré pour le moment.
+          </p>
         )}
 
         {!isLoading && !error && codes.length > 0 && (
           <ul
             style={{
-              listStyle: 'none',
+              listStyle: "none",
               padding: 0,
               margin: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.75rem',
-              maxHeight: '55vh',
-              overflowY: 'auto',
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.75rem",
+              maxHeight: "55vh",
+              overflowY: "auto",
             }}
           >
             {codes.map((promo) => (
               <li
                 key={promo.id}
                 style={{
-                  padding: '0.75rem 1rem',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  borderRadius: '6px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: '1rem',
-                  flexWrap: 'wrap',
+                  padding: "0.75rem 1rem",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  borderRadius: "6px",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "1rem",
+                  flexWrap: "wrap",
                 }}
               >
                 <div>
-                  <strong>{promo.code}</strong> — <span>{formatDiscount(promo)}</span>
-                  <div style={{ fontSize: '0.85rem', opacity: 0.8 }}>
-                    Du {formatDate(promo.startsAt)} au {formatDate(promo.expiresAt)}
+                  <strong>{promo.code}</strong> —{" "}
+                  <span>{formatDiscount(promo)}</span>
+                  <div style={{ fontSize: "0.85rem", opacity: 0.8 }}>
+                    Du {formatDate(promo.startsAt)} au{" "}
+                    {formatDate(promo.expiresAt)}
                   </div>
                 </div>
-                <span style={{ fontWeight: 600 }}>{getPromoStatus(promo)}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.75rem",
+                  }}
+                >
+                  <span style={{ fontWeight: 600 }}>
+                    {getPromoStatus(promo)}
+                  </span>
+                  <button
+                    type="button"
+                    className="confirm-modal__button confirm-modal__button--ghost"
+                    onClick={() => void handleDelete(promo)}
+                    disabled={deletingId !== null}
+                    aria-label={`Supprimer le code promo ${promo.code}`}
+                  >
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -128,7 +192,11 @@ export function PromoCodesListModal({ onClose }: PromoCodesListModalProps) {
       </div>
 
       <div className="confirm-modal__footer">
-        <button type="button" className="confirm-modal__button" onClick={onClose}>
+        <button
+          type="button"
+          className="confirm-modal__button"
+          onClick={onClose}
+        >
           Fermer
         </button>
       </div>
