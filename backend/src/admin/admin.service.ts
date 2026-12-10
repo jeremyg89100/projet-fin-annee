@@ -226,6 +226,10 @@ export async function deleteCodePromo(id: string) {
   });
 }
 
+export async function desactivateCodePromo(id: string) {
+  return prisma.discount.update({ where: { id }, data: { isActive: false } });
+}
+
 export async function toggleUserBan(userId: string) {
   try {
     const existingUser = await prisma.user.findUnique({

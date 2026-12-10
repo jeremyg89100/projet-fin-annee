@@ -259,6 +259,34 @@ export async function deleteCodePromo(
   }
 }
 
+export async function desactivateCodePromo(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  const parsedId = uuidSchema.safeParse(req.params.id);
+  if (!parsedId.success) {
+    return res
+      .status(400)
+      .json({ error: "Identifiant de code promo invalide" });
+  }
+
+  try {
+    const desactivate = await adminService.desactivateCodePromo(parsedId.data);
+    return res
+      .status(200)
+      .json({ message: "Code promo désactivé", data: desactivate });
+  } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2025"
+    ) {
+      return res.status(404).json({ error: "Code promo introuvable" });
+    }
+    return next(err);
+  }
+}
+
 export async function toggleBan(
   req: Request<{ userId: string }>,
   res: Response,
