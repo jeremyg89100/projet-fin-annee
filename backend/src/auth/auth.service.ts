@@ -360,10 +360,11 @@ export async function resendVerificationEmail(
       id: true,
       isEmailVerified: true,
       deletedAt: true,
+      isBanned: true,
     },
   });
 
-  if (!user || user.deletedAt || user.isEmailVerified) {
+  if (!user || user.deletedAt || user.isEmailVerified || user.isBanned) {
     return { success: true };
   }
 

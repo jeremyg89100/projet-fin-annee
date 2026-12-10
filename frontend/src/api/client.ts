@@ -1,7 +1,12 @@
 import { clearToken, getToken } from "./tokenStorage";
 
-/** Préfixe de toutes les routes du backend (le proxy Vite redirige /api vers le serveur). */
-export const API_BASE_URL = "/api/v1";
+const rawApiOrigin = (import.meta.env.VITE_API_URL ?? "").trim();
+
+/** Origine du backend en prod (ex: https://steamcityback.onrender.com), vide en dev (proxy Vite). */
+export const API_ORIGIN = rawApiOrigin.replace(/\/+$/, "");
+
+/** Préfixe de toutes les routes du backend. */
+export const API_BASE_URL = `${API_ORIGIN}/api/v1`;
 
 const REQUEST_TIMEOUT_MS = 10_000;
 const UPLOAD_TIMEOUT_MS = 30_000;
