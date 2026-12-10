@@ -23,7 +23,12 @@ router.get("/promo-code", adminController.listPromoCodes);
 
 router.post("/promo-code", adminController.ajoutCodePromo);
 
-router.delete('/promo-code/:id', adminController.deleteCodePromo);
+router.delete("/promo-code/:id", adminController.deleteCodePromo);
+
+router.patch(
+  "/promo-code/:id/desactivate",
+  adminController.desactivateCodePromo,
+);
 
 router.post("/userBan/:userId", adminController.toggleBan);
 

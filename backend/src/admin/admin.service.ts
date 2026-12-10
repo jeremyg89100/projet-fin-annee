@@ -226,32 +226,10 @@ export async function deleteCodePromo(id: string) {
   });
 }
 
-export async function syncDiscountStatus() {
-  const now = new Date();
-
-  await prisma.$transaction([
-    prisma.discount.updateMany({
-      where: {
-        isActive: false,
-        startsAt: { lte: now },
-        expiresAt: { gt: now },
-      },
-      data: { isActive: true },
-    }),
-    prisma.discount.updateMany({
-      where: {
-        isActive: true,
-        OR: [{ expiresAt: { lte: now } }, { startsAt: { gt: now } }],
-      },
-      data: { isActive: false },
-    }),
-  ]);
+export async function desactivateCodePromo(id: string) {
+  return prisma.discount.update({ where: { id }, data: { isActive: false } });
 }
 
-/**
- * Inverse l'état de bannissement d'un utilisateur et met à jour la révocation de ses accès.
- * Retourne `null` si l'utilisateur n'existe pas.
- */
 export async function toggleUserBan(userId: string) {
   try {
     // Récupère uniquement l'identifiant et l'état actuel
