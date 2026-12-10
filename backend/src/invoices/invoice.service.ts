@@ -337,6 +337,71 @@ export async function getInvoicesByUser(userId: string) {
   });
 }
 
+interface OrderWithItemsForinvoice {
+  orderNumber: string;
+  createdAt: Date;
+  customerName: string;
+  customerEmail: string;
+  subtotalAmount: unknown;
+  discountAmount: unknown;
+  totalAmount: unknown;
+  currency: string;
+  status: string;
+  items: InvoicePdfParams["items"];
+}
+
+async function buildInvoicePdfForOrder(order: OrderWithItemsForinvoice) {
+  const invoiceNumber = formatInvoiceNumber(order.orderNumber);
+  const amountTTC = Number(order.totalAmount);
+  const amountHT = Number((amountTTC / (1 + VAT_RATE)).toFixed(2));
+
+  const pdfBuffer = await buildInvoicePdfBuffer({
+    invoiceNumber,
+    issuedAt: order.createdAt,
+    customerName: order.customerName,
+    customerEmail: order.customerEmail,
+    items: order.items,
+    subtotalAmount: Number(order.subtotalAmount),
+    discountAmount: Number(order.discountAmount),
+    amountHT,
+    amountTTC,
+    currency: order.currency,
+    status: order.status,
+  });
+
+  const fileName = `facture-${invoiceNumber}.pdf`;
+  return {
+    pdfBuffer,
+    fileName,
+    invoiceNumber,
+    orderNumber: order.orderNumber,
+    issuedAt: order.createdAt,
+    totalAmount: amountTTC,
+    currency: order.currency,
+  };
+}
+
+export async function generateInvoicePdfForOrder(orderId: string) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { items: true },
+  });
+
+  if (!order) {
+    throw new AppError(404, "Facture Introuvable.", "INVOICE_NOT_FOUND");
+  }
+
+  if (order.status !== "PAID") {
+    throw new AppError(
+      400,
+      "La facture n'est disponible que pour les commandes payées.",
+      "ORDER_NOT_PAID",
+    );
+  }
+
+  return buildInvoicePdfForOrder(order);
+}
+
 export async function getInvoiceDownload(
   authenticatedUserId: string,
   invoiceId: string,
@@ -367,24 +432,6 @@ export async function getInvoiceDownload(
     );
   }
 
-  const invoiceNumber = formatInvoiceNumber(order.orderNumber);
-  const amountTTC = Number(order.totalAmount);
-  const amountHT = Number((amountTTC / (1 + VAT_RATE)).toFixed(2));
-
-  const pdfBuffer = await buildInvoicePdfBuffer({
-    invoiceNumber,
-    issuedAt: order.createdAt,
-    customerName: order.customerName,
-    customerEmail: order.customerEmail,
-    items: order.items,
-    subtotalAmount: Number(order.subtotalAmount),
-    discountAmount: Number(order.discountAmount),
-    amountHT,
-    amountTTC,
-    currency: order.currency,
-    status: order.status,
-  });
-
-  const fileName = `facture-${invoiceNumber}.pdf`;
+  const { pdfBuffer, fileName } = await buildInvoicePdfForOrder(order);
   return { pdfBuffer, fileName };
 }

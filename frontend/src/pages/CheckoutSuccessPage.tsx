@@ -183,7 +183,8 @@ export function CheckoutSuccessPage() {
               <p className="checkout__texte">
                 Merci pour ta commande ! Ton paiement a bien été confirmé le{" "}
                 <strong>{formatDate(result.order.createdAt)}</strong> et ton
-                panier a été vidé.
+                panier a été vidé. Ta facture PDF a également été envoyée dans
+                ta boîte mail
               </p>
 
               <ul className="checkout__articles">

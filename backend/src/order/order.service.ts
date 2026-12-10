@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { Prisma } from "../generated/prisma/client.js";
 import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
+import { verificationEmailQueue } from "../queues/checkEmail.queue.js";
 import type {
   CreateOrderInput,
   DynamicPricingOrder,
@@ -425,6 +426,30 @@ export async function markOrderAsPaid(
       }
 
       const logsToRun = await applyDynamicPricingAndLogs(tx, order);
+
+      if (order.customerEmail) {
+        logsToRun.push(() => {
+          void verificationEmailQueue
+            .add(
+              "send-invoice-email",
+              {
+                recipientEmail: order.customerEmail,
+                nom: order.user.lastName,
+                prenom: order.user.firstName,
+                tokenOrCode: order.orderNumber,
+                type: "INVOICE",
+                orderId: order.id,
+              },
+              { jobId: `invoice-${order.id}` },
+            )
+            .catch((err) => {
+              console.error(
+                `Impossible de planifier l'envoi de la facture pour la commande ${order.id} :`,
+                err,
+              );
+            });
+        });
+      }
 
       return { updatedOrder: order, deferredLogs: logsToRun };
     },

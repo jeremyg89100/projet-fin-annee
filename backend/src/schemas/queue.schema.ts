@@ -3,5 +3,6 @@ export interface VerificationEmailJobData {
   nom: string;
   prenom: string;
   tokenOrCode: string;
-  type?: "REGISTER" | "FORGOT_PASSWORD" | "2FA";
+  type?: "REGISTER" | "FORGOT_PASSWORD" | "2FA" | "INVOICE";
+  orderId?: string;
 }
