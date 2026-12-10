@@ -161,3 +161,29 @@
   }
   .panier__nom { overflow-wrap: break-word; }
 }
+
+.panier__promo {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--creme);
+  font: inherit;
+  font-size: 15px;
+  text-align: center;
+}
+
+.panier__promo:focus {
+  outline: 2px solid var(--cuivre-clair);
+  outline-offset: 2px;
+}
+
+.panier__promo::placeholder {
+  color: var(--texte-doux);
+  opacity: 1;
+}

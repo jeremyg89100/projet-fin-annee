@@ -575,10 +575,13 @@
 ========================================= */
 
 /* Les 3 préréglages forment un sélecteur segmenté cuivré */
+
 .admin__toxicite-boutons {
   display: flex;
+  flex-direction: row;
   width: 100%;
   max-width: 420px;
+  min-width: 0;
   overflow: hidden;
   border: 2px solid var(--cuivre);
   border-radius: var(--rayon);
@@ -587,20 +590,32 @@
 
 .admin__btn-toxicite {
   flex: 1 1 0;
-  display: inline-flex;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 48px;
-  padding: 10px 8px;
+
+  min-height: 100px;
+  padding: 12px 5px;
+
   border: 0;
   background: transparent;
   color: var(--creme);
+
   font-family: var(--police-titre);
-  font-size: clamp(14px, 1.5vw, 16px);
+  font-size: clamp(11px, 1.3vw, 15px);
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
+
+  /* Empêche les coupures lettre par lettre */
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -609,7 +624,6 @@
   border-left: 2px solid var(--cuivre);
 }
 
-/* Pastille de couleur devant chaque niveau */
 .admin__btn-toxicite::before {
   content: '';
   flex-shrink: 0;
@@ -634,6 +648,14 @@
 .admin__btn-toxicite:disabled {
   opacity: 0.5;
   cursor: wait;
+}
+
+/* Très petits écrans : garder les 3 boutons côte à côte */
+@media (max-width: 379px) {
+  .admin__btn-toxicite {
+    font-size: 11px;
+    padding: 10px 3px;
+  }
 }
 
 /* =========================================
@@ -682,5 +704,330 @@
   .admin__btn-toxicite + .admin__btn-toxicite {
     border-left: 0;
     border-top: 2px solid var(--cuivre);
+  }
+}
+/* =========================================
+   CORRECTION GLOBALE DES DÉBORDEMENTS
+========================================= */
+
+/* Les dimensions incluent les bordures et les espacements */
+.admin,
+.admin *,
+.admin *::before,
+.admin *::after {
+  box-sizing: border-box;
+}
+
+/* Aucun enfant ne doit imposer une largeur excessive */
+.admin,
+.admin__bloc,
+.admin__entete,
+.admin__liste,
+.admin__actions,
+.admin__requête,
+.admin__log {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Les textes longs restent dans leur rectangle */
+.admin h1,
+.admin h2,
+.admin h3,
+.admin p,
+.admin span,
+.admin a,
+.admin button,
+.admin li,
+.admin strong {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  min-width: 0;
+}
+
+/* Les images ne dépassent jamais de leur conteneur */
+.admin img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Les éléments interactifs restent dans leur carte */
+.admin button,
+.admin a {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* =========================================
+   CARTES : HAUTEUR ET CONTENU
+========================================= */
+
+.admin__bloc {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.admin__bloc > * {
+  max-width: 100%;
+}
+
+.admin__titre {
+  width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.admin__texte {
+  width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* =========================================
+   LISTES ET ÉTIQUETTES
+========================================= */
+
+.admin__liste {
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.admin__liste li {
+  flex: 1 1 110px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin__etiquette {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 58px;
+  height: auto;
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* =========================================
+   PRODUITS
+========================================= */
+
+.admin__mini-produit {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.admin__mini-image {
+  width: min(100%, 125px);
+  max-width: 100%;
+  flex-shrink: 1;
+  object-fit: contain;
+}
+
+/* =========================================
+   LIENS ET BOUTONS
+========================================= */
+
+.admin__lien,
+.admin__action {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.admin__actions {
+  width: 100%;
+  min-width: 0;
+  max-width: 320px;
+}
+
+/* =========================================
+   REQUÊTES UTILISATEURS
+========================================= */
+
+.admin__requête {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+}
+
+.admin__requête > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.admin__requête-thème {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+/* =========================================
+   LOGS
+========================================= */
+
+.admin__log {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.admin__log-id,
+.admin__log-theme,
+.admin__log-thème {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* =========================================
+   CONTRÔLE DE TOXICITÉ
+========================================= */
+
+.admin__toxicite-boutons {
+  width: 100%;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.admin__btn-toxicite {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.admin__btn-toxicite::before {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   RESPONSIVE TABLETTE
+========================================= */
+
+@media (max-width: 1023px) {
+  .admin {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .admin__bloc,
+  .admin__bloc--large,
+  .admin__bloc--tiers,
+  .admin__bloc--requêtes,
+  .admin__bloc--logs {
+    grid-column: auto;
+    min-height: 250px;
+    padding: 22px 16px;
+  }
+}
+
+/* =========================================
+   RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 639px) {
+  .admin {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .admin__bloc,
+  .admin__bloc--large,
+  .admin__bloc--tiers,
+  .admin__bloc--requêtes,
+  .admin__bloc--logs {
+    grid-column: 1;
+    width: 100%;
+    min-height: auto;
+    padding: 22px 16px;
+    gap: 18px;
+  }
+
+  .admin__titre {
+    font-size: clamp(18px, 5vw, 22px);
+  }
+
+  .admin__liste {
+    gap: 10px;
+  }
+
+  .admin__liste li {
+    flex: 1 1 100px;
+  }
+
+  .admin__requête {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .admin__requête-thème {
+    grid-column: 1;
+  }
+
+  .admin__actions {
+    max-width: none;
+  }
+
+  .admin__mini-image {
+    width: min(100%, 110px);
+  }
+
+  .admin__toxicite-boutons {
+    flex-direction: column;
+  }
+
+  .admin__btn-toxicite + .admin__btn-toxicite {
+    border-left: 0;
+    border-top: 2px solid var(--cuivre);
+  }
+}
+
+/* =========================================
+   TRÈS PETITS ÉCRANS
+========================================= */
+
+@media (max-width: 359px) {
+  .admin__bloc,
+  .admin__bloc--requêtes,
+  .admin__bloc--logs {
+    padding: 16px 10px;
+  }
+
+  .admin__liste li {
+    flex-basis: 100%;
+  }
+
+  .admin__etiquette {
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  .admin__requête,
+  .admin__log {
+    padding: 10px;
+  }
+
+  .admin__lien {
+    padding: 10px 8px;
+    font-size: 14px;
   }
 }

@@ -450,7 +450,7 @@ export function CalendarPage() {
                     {isAdmin && (
                       <button
                         type="button"
-                        className="bouton bouton--contour"
+                        className="bouton bouton--contour calendrier__btn-supprimer"
                         disabled={isSubmitting}
                         onClick={() => void handleDeleteEvent(ev.id)}
                       >
@@ -490,7 +490,7 @@ export function CalendarPage() {
                     {isAdmin && (
                       <button
                         type="button"
-                        className="bouton bouton--contour"
+                        className="bouton bouton--contour calendrier__btn-supprimer"
                         disabled={isSubmitting}
                         onClick={() => void handleDeleteNote(note.id)}
                       >
@@ -513,7 +513,7 @@ export function CalendarPage() {
                     {isAdmin && (
                       <button
                         type="button"
-                        className="bouton bouton--contour"
+                        className="bouton bouton--contour calendrier__btn-supprimer"
                         disabled={isSubmitting}
                         onClick={() => void handleDeleteNote(note.id)}
                       >
