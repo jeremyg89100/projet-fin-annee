@@ -17,6 +17,8 @@ const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
   { value: "new", label: "Plus anciens" },
   { value: "price", label: "Prix croissant" },
   { value: "-price", label: "Prix décroissant" },
+  { value: "-likes", label: "Plus likés" },
+  { value: "likes", label: "Moins likés" },
 ];
 
 export function ProductsPage() {
