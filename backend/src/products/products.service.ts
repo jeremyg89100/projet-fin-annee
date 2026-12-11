@@ -165,7 +165,7 @@ function buildProductOrderBy(
   }
 
   const orderBy: Prisma.ProductOrderByWithRelationInput[] = [];
-  const usedFields = new Set<"price" | "new">();
+  const usedFields = new Set<"price" | "new" | "likes">();
 
   const parts = sortParam
     .split(",")
@@ -182,6 +182,12 @@ function buildProductOrderBy(
     } else if (field === "new" && !usedFields.has("new")) {
       usedFields.add("new");
       orderBy.push({ createdAt: isDesc ? "desc" : "asc" });
+    } else if (field === "likes" && !usedFields.has("likes")) {
+        usedFields.add("likes");
+        orderBy.push({ likes: {
+          _count: isDesc ? "desc" : "asc" 
+        }
+      });
     }
   }
 
