@@ -1,6 +1,6 @@
 export type PriceTrend = "up" | "down" | "flat";
 
-export type ProductSort = "" | "new" | "-new" | "price" | "-price";
+export type ProductSort = "" | "new" | "-new" | "price" | "-price" | "likes" | "-likes";
 
 export type ProductType = "ALIMENTAIRE" | "EQUIPEMENT" | "AUTRE";
 
